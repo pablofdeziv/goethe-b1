@@ -1,0 +1,380 @@
+export type TabId = 'home' | 'course' | 'gym' | 'flashcards' | 'simulator';
+
+export type LevelFilter = 'A1-A2' | 'B1' | 'mixed';
+
+export type ErrorCategory = 'C' | 'I' | 'T' | 'E' | 'G' | 'V' | 'P';
+
+export const ERROR_CATEGORY_LABELS: Record<ErrorCategory, { short: string; label: string; color: string }> = {
+  C: { short: 'C', label: 'Comprensión', color: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300' },
+  I: { short: 'I', label: 'Instrucción', color: 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300' },
+  T: { short: 'T', label: 'Tiempo', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
+  E: { short: 'E', label: 'Estructura / V2', color: 'bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300' },
+  G: { short: 'G', label: 'Gramática / Casos', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300' },
+  V: { short: 'V', label: 'Vocabulario', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  P: { short: 'P', label: 'Pronunciación / Interacción', color: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300' }
+};
+
+export type DeckId =
+  | 'connectors'
+  | 'schreiben'
+  | 'sprechen'
+  | 'traps'
+  | 'verb_prep'
+  | 'vocab_b1'
+  | 'irregular_verbs';
+
+export interface Flashcard {
+  id: string;
+  deckId: DeckId;
+  level: 'A1-A2' | 'B1';
+  front: string;
+  frontHint?: string;
+  back: string;
+  audioText?: string;
+  grammarNote?: string;
+  swissNote?: string;
+  isCustom?: boolean;
+  isAI?: boolean;
+  createdAt?: number;
+}
+
+export interface SRSState {
+  cardId: string;
+  intervalDays: number; // 0 = learning/minutes, 1, 3, 7, 14, 30...
+  ease: number;
+  reps: number;
+  lapses: number;
+  dueAt: number; // timestamp ms
+  lastReviewedAt?: number;
+}
+
+export type SRSRating = 'again' | 'hard' | 'good' | 'easy';
+
+export interface ErrorLogEntry {
+  id: string;
+  category: ErrorCategory;
+  source: string; // e.g., "Constructor V2", "Hören T1", "Schreiben"
+  prompt: string;
+  userAnswer: string;
+  correctAnswer: string;
+  explanation: string;
+  createdAt: number;
+  resolved?: boolean;
+  convertedToCard?: boolean;
+}
+
+export type DrillMode = 'order' | 'cloze' | 'transform' | 'error_hunt' | 'verb_prep';
+
+export interface DrillItem {
+  id: string;
+  mode: DrillMode;
+  level: 'A1-A2' | 'B1';
+  unitId?: string;
+  errorCategory: ErrorCategory;
+  prompt: string; // Spanish instruction or source sentence
+  audioText?: string;
+  // order mode
+  tokens?: string[];
+  answerTokens?: string[];
+  // cloze mode
+  clozeParts?: string[]; // text chunks around blank(s), e.g., ["Meiner Meinung ", " ", " das sinnvoll."]
+  clozeAnswers?: string[];
+  options?: string[]; // choices for cloze, transform, or verb_prep
+  // transform mode
+  sourceSentence?: string;
+  targetCue?: string;
+  correctAnswer?: string;
+  // error_hunt mode
+  sentenceWords?: string[];
+  wrongIndex?: number;
+  correctedWord?: string;
+  // verb_prep mode
+  verbBase?: string;
+  explanation: string;
+  swissNote?: string;
+  isAI?: boolean;
+}
+
+export interface UnitTable {
+  title: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export interface UnitExample {
+  de: string;
+  es: string;
+  highlight?: string;
+  swiss?: string;
+}
+
+export interface UnitSection {
+  title: string;
+  summary: string;
+  bullets?: string[];
+  table?: UnitTable;
+  examples: UnitExample[];
+  swissTip?: string;
+}
+
+export interface CourseUnit {
+  id: string;
+  code: string;
+  title: string;
+  subtitle: string;
+  level: 'A1-A2' | 'B1';
+  complete: boolean;
+  estimatedMin: number;
+  tags: string[];
+  sections: UnitSection[];
+  swissHighlight?: string;
+}
+
+export interface UnitProgress {
+  unitId: string;
+  completed: boolean;
+  drillScore: number;
+  lastStudiedAt: number;
+}
+
+// --- Goethe B1 Exam Models ---
+
+export interface LesenT1Item {
+  id: string;
+  statement: string;
+  answer: 'R' | 'F';
+  explanation: string;
+}
+
+export interface LesenT2Item {
+  id: string;
+  question: string;
+  options: { a: string; b: string; c: string };
+  answer: 'a' | 'b' | 'c';
+  explanation: string;
+}
+
+export interface LesenT3Ad {
+  letter: string; // a..j
+  title: string;
+  body: string;
+}
+
+export interface LesenT3Item {
+  id: string;
+  situation: string;
+  answer: string; // a..j or '0'
+  explanation: string;
+}
+
+export interface LesenT4Item {
+  id: string;
+  name: string;
+  ageCity: string;
+  text: string;
+  answer: 'Ja' | 'Nein';
+  explanation: string;
+}
+
+export interface LesenT5Item {
+  id: string;
+  question: string;
+  options: { a: string; b: string; c: string };
+  answer: 'a' | 'b' | 'c';
+  explanation: string;
+}
+
+export interface LesenModule {
+  durationMin: number;
+  t1: { title: string; text: string; items: LesenT1Item[] };
+  t2: {
+    article1: { title: string; text: string; items: LesenT2Item[] };
+    article2: { title: string; text: string; items: LesenT2Item[] };
+  };
+  t3: { ads: LesenT3Ad[]; items: LesenT3Item[] };
+  t4: { question: string; items: LesenT4Item[] };
+  t5: { title: string; text: string; items: LesenT5Item[] };
+}
+
+export interface AudioLine {
+  speaker: 'A' | 'B' | 'C' | 'Narrator';
+  speakerName: string;
+  text: string;
+}
+
+export interface HoerenT1Clip {
+  id: string;
+  title: string;
+  lines: AudioLine[];
+  rfItem: { statement: string; answer: 'R' | 'F'; explanation: string };
+  mcItem: {
+    question: string;
+    options: { a: string; b: string; c: string };
+    answer: 'a' | 'b' | 'c';
+    explanation: string;
+  };
+}
+
+export interface HoerenT2Item {
+  id: string;
+  question: string;
+  options: { a: string; b: string; c: string };
+  answer: 'a' | 'b' | 'c';
+  explanation: string;
+}
+
+export interface HoerenT3Item {
+  id: string;
+  statement: string;
+  answer: 'R' | 'F';
+  explanation: string;
+}
+
+export interface HoerenT4Item {
+  id: string;
+  statement: string;
+  answer: 'a' | 'b' | 'c'; // a = Moderator, b = Gast 1, c = Gast 2
+  explanation: string;
+}
+
+export interface HoerenModule {
+  durationMin: number;
+  t1: HoerenT1Clip[]; // 5 clips x 2 items = 10
+  t2: { title: string; lines: AudioLine[]; items: HoerenT2Item[] }; // 5 items
+  t3: { title: string; lines: AudioLine[]; items: HoerenT3Item[] }; // 7 items
+  t4: {
+    title: string;
+    speakers: { a: string; b: string; c: string };
+    lines: AudioLine[];
+    items: HoerenT4Item[];
+  }; // 8 items
+}
+
+export interface SchreibenTask {
+  id: string;
+  number: 1 | 2 | 3;
+  title: string;
+  maxPoints: number;
+  targetWords: number;
+  minWordsWarning: number;
+  register: 'personal' | 'opinion' | 'formal';
+  prompt: string;
+  bullets: string[];
+  redemittel: string[];
+}
+
+export interface SprechenModel {
+  t1: {
+    title: string;
+    situation: string;
+    bullets: string[];
+    partnerName: string;
+    openingLine: string;
+    constraints: string[];
+  };
+  t2Topics: {
+    id: string;
+    title: string;
+    introQuestion: string;
+    slides: { title: string; prompt: string; redemittel: string[] }[];
+  }[];
+  t3ReversePresentation: {
+    topic: string;
+    speakerName: string;
+    text: string;
+    sampleQuestions: string[];
+  };
+}
+
+export interface ExamModel {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: number;
+  isAI?: boolean;
+  lesen: LesenModule;
+  hoeren: HoerenModule;
+  schreiben: SchreibenTask[];
+  sprechen: SprechenModel;
+}
+
+export interface ExamAttempt {
+  id: string;
+  modelId: string;
+  modelTitle: string;
+  module: 'lesen' | 'hoeren' | 'schreiben' | 'sprechen';
+  score: number;
+  maxScore: number;
+  percentage: number;
+  passed: boolean;
+  durationSec: number;
+  completedAt: number;
+  feedbackSummary?: string;
+}
+
+export interface AppSettings {
+  darkMode: boolean;
+  audioRate: number; // 0.85 or 1.0
+  preferredVoiceURI: string;
+  geminiApiKey: string;
+  geminiModel: string;
+  syncApiKeyToCloud: boolean;
+  dailyGoalCards: number;
+  swissNotesVisible: boolean;
+}
+
+export interface UserPersistedState {
+  version: number;
+  updatedAt: number;
+  streakDays: number;
+  lastStudyDate: string; // YYYY-MM-DD
+  todayReviewed: number;
+  unitProgress: Record<string, UnitProgress>;
+  srsStates: Record<string, SRSState>;
+  customCards: Flashcard[];
+  aiDrills: DrillItem[];
+  aiExams: ExamModel[];
+  errorLog: ErrorLogEntry[];
+  examHistory: ExamAttempt[];
+  settings: AppSettings;
+}
+
+export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';
+
+export interface AuthUserInfo {
+  uid: string;
+  email: string | null;
+  displayName: string | null;
+  photoURL: string | null;
+}
+
+export interface SchreibenEvaluation {
+  totalScore: number;
+  maxScore: number;
+  passed: boolean;
+  criteria: {
+    erfuellung: { score: number; max: number; comment: string };
+    kohaerenz: { score: number; max: number; comment: string };
+    wortschatz: { score: number; max: number; comment: string };
+    strukturen: { score: number; max: number; comment: string };
+  };
+  correctedText: string;
+  keyMistakes: { original: string; fix: string; reason: string; category: ErrorCategory }[];
+  summary: string;
+}
+
+export interface SprechenEvaluation {
+  totalScore: number;
+  maxScore: number;
+  passed: boolean;
+  criteria: {
+    planung: { score: number; max: number; comment: string };
+    praesentation: { score: number; max: number; comment: string };
+    fragen: { score: number; max: number; comment: string };
+    aussprache: { score: number; max: number; comment: string };
+  };
+  strengths: string[];
+  improvements: string[];
+  summary: string;
+  followUpQuestions?: string[];
+}

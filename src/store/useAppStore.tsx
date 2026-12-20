@@ -1,0 +1,535 @@
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+  AppSettings,
+  AuthUserInfo,
+  DeckId,
+  DrillItem,
+  ErrorCategory,
+  ErrorLogEntry,
+  ExamAttempt,
+  ExamModel,
+  Flashcard,
+  SRSRating,
+  SyncStatus,
+  UserPersistedState
+} from '../types';
+import { PRELOADED_FLASHCARDS } from '../data/flashcards';
+import { DEFAULT_EXAM_MODEL } from '../data/examModels';
+import {
+  createDefaultState,
+  fetchAndMergeCloudState,
+  loadLocalState,
+  mergeStates,
+  pushStateToCloud,
+  saveLocalState,
+  subscribeCloudState,
+  todayISODate
+} from '../services/sync';
+import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
+import { computeNextSRS, isCardDue } from '../services/srs';
+import { speakGerman as audioSpeak } from '../services/audio';
+
+interface AppContextValue {
+  state: UserPersistedState;
+  user: AuthUserInfo | null;
+  syncStatus: SyncStatus;
+  firebaseReady: boolean;
+  allCards: Flashcard[];
+  allExams: ExamModel[];
+  dueCards: Flashcard[];
+  toast: string | null;
+  showToast: (msg: string) => void;
+  speak: (text: string, onEnd?: () => void) => void;
+  updateSettings: (patch: Partial<AppSettings>) => void;
+  reviewCard: (cardId: string, rating: SRSRating) => void;
+  addCustomCards: (cards: Flashcard[]) => void;
+  deleteCustomCard: (cardId: string) => void;
+  addAIDrills: (drills: DrillItem[]) => void;
+  deleteAIDrill: (drillId: string) => void;
+  addAIExam: (exam: ExamModel) => void;
+  deleteAIExam: (examId: string) => void;
+  logError: (entry: Omit<ErrorLogEntry, 'id' | 'createdAt'>) => void;
+  resolveError: (errorId: string) => void;
+  deleteError: (errorId: string) => void;
+  convertErrorToCard: (errorId: string, deckId?: DeckId) => void;
+  markUnitStudied: (unitId: string, completed?: boolean, drillScore?: number) => void;
+  recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => void;
+  replaceState: (next: UserPersistedState) => void;
+  resetAllProgress: () => void;
+  signOut: () => Promise<void>;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<UserPersistedState>(() => loadLocalState());
+  const [user, setUser] = useState<AuthUserInfo | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>(isFirebaseConfigured ? 'local' : 'local');
+  const [toast, setToast] = useState<string | null>(null);
+  const pushTimerRef = useRef<number | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+  const ignoreNextRemoteRef = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  // Apply dark mode class on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.settings.darkMode) root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [state.settings.darkMode]);
+
+  // Persist locally on change + debounced push to Firestore if logged in
+  const schedulePersist = useCallback(
+    (next: UserPersistedState, activeUid?: string | null) => {
+      saveLocalState(next);
+      const uid = activeUid ?? user?.uid;
+      if (!uid || !isFirebaseConfigured) return;
+
+      setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
+      if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+      pushTimerRef.current = window.setTimeout(async () => {
+        try {
+          ignoreNextRemoteRef.current = true;
+          await pushStateToCloud(uid, next);
+          setSyncStatus('synced');
+        } catch (err) {
+          console.warn('Cloud push failed:', err);
+          setSyncStatus(navigator.onLine ? 'error' : 'offline');
+        } finally {
+          window.setTimeout(() => {
+            ignoreNextRemoteRef.current = false;
+          }, 300);
+        }
+      }, 650);
+    },
+    [user?.uid]
+  );
+
+  const mutateState = useCallback(
+    (updater: (prev: UserPersistedState) => UserPersistedState) => {
+      setState((prev) => {
+        const next = updater(prev);
+        const stamped: UserPersistedState = {
+          ...next,
+          updatedAt: Date.now()
+        };
+        schedulePersist(stamped);
+        return stamped;
+      });
+    },
+    [schedulePersist]
+  );
+
+  // Firebase auth subscription + initial merge + real-time listener
+  useEffect(() => {
+    if (!isFirebaseConfigured) return;
+    let unsubscribeSnapshot: (() => void) | null = null;
+
+    const unsubAuth = subscribeAuth(async (fbUser) => {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!fbUser) {
+        setUser(null);
+        setSyncStatus('local');
+        return;
+      }
+
+      const info: AuthUserInfo = {
+        uid: fbUser.uid,
+        email: fbUser.email,
+        displayName: fbUser.displayName,
+        photoURL: fbUser.photoURL
+      };
+      setUser(info);
+      setSyncStatus('syncing');
+
+      try {
+        const merged = await fetchAndMergeCloudState(fbUser.uid, stateRef.current);
+        setState(merged);
+        setSyncStatus('synced');
+        showToast('Progreso sincronizado en la nube');
+      } catch (err) {
+        console.warn('Error sincronizando estado inicial:', err);
+        setSyncStatus(navigator.onLine ? 'error' : 'offline');
+      }
+
+      unsubscribeSnapshot = subscribeCloudState(
+        fbUser.uid,
+        (remote) => {
+          if (ignoreNextRemoteRef.current) return;
+          setState((prev) => {
+            if (remote.updatedAt <= prev.updatedAt) return prev;
+            const merged = mergeStates(prev, remote);
+            if (!merged.settings.syncApiKeyToCloud && prev.settings.geminiApiKey) {
+              merged.settings.geminiApiKey = prev.settings.geminiApiKey;
+            }
+            saveLocalState(merged);
+            return merged;
+          });
+          setSyncStatus('synced');
+        },
+        () => setSyncStatus('offline')
+      );
+    });
+
+    return () => {
+      unsubAuth();
+      if (unsubscribeSnapshot) unsubscribeSnapshot();
+    };
+  }, [showToast]);
+
+  // Network online/offline badge refresh
+  useEffect(() => {
+    const onOffline = () => {
+      if (user) setSyncStatus('offline');
+    };
+    const onOnline = () => {
+      if (user) {
+        setSyncStatus('syncing');
+        pushStateToCloud(user.uid, stateRef.current)
+          .then(() => setSyncStatus('synced'))
+          .catch(() => setSyncStatus('error'));
+      }
+    };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, [user]);
+
+  const bumpStudyStats = (prev: UserPersistedState, amount = 1) => {
+    const today = todayISODate();
+    if (prev.lastStudyDate === today) {
+      return {
+        streakDays: Math.max(1, prev.streakDays),
+        lastStudyDate: today,
+        todayReviewed: prev.todayReviewed + amount
+      };
+    }
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(
+      yesterday.getDate()
+    ).padStart(2, '0')}`;
+    const continues = prev.lastStudyDate === yStr;
+    return {
+      streakDays: continues ? prev.streakDays + 1 : 1,
+      lastStudyDate: today,
+      todayReviewed: amount
+    };
+  };
+
+  const speak = useCallback(
+    (text: string, onEnd?: () => void) => {
+      audioSpeak(text, {
+        rate: stateRef.current.settings.audioRate,
+        preferredVoiceURI: stateRef.current.settings.preferredVoiceURI,
+        onEnd
+      });
+    },
+    []
+  );
+
+  const updateSettings = useCallback(
+    (patch: Partial<AppSettings>) => {
+      mutateState((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, ...patch }
+      }));
+    },
+    [mutateState]
+  );
+
+  const reviewCard = useCallback(
+    (cardId: string, rating: SRSRating) => {
+      mutateState((prev) => {
+        const nextSrs = computeNextSRS(cardId, prev.srsStates[cardId], rating);
+        const stats = bumpStudyStats(prev, 1);
+        return {
+          ...prev,
+          ...stats,
+          srsStates: {
+            ...prev.srsStates,
+            [cardId]: nextSrs
+          }
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const addCustomCards = useCallback(
+    (cards: Flashcard[]) => {
+      mutateState((prev) => {
+        const existing = new Set(prev.customCards.map((c) => c.id));
+        const unique = cards.filter((c) => !existing.has(c.id));
+        return {
+          ...prev,
+          customCards: [...unique, ...prev.customCards]
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const deleteCustomCard = useCallback(
+    (cardId: string) => {
+      mutateState((prev) => {
+        const nextSrs = { ...prev.srsStates };
+        delete nextSrs[cardId];
+        return {
+          ...prev,
+          customCards: prev.customCards.filter((c) => c.id !== cardId),
+          srsStates: nextSrs
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const addAIDrills = useCallback(
+    (drills: DrillItem[]) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiDrills: [...drills, ...prev.aiDrills].slice(0, 400)
+      }));
+    },
+    [mutateState]
+  );
+
+  const deleteAIDrill = useCallback(
+    (drillId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiDrills: prev.aiDrills.filter((d) => d.id !== drillId)
+      }));
+    },
+    [mutateState]
+  );
+
+  const addAIExam = useCallback(
+    (exam: ExamModel) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiExams: [exam, ...prev.aiExams].slice(0, 20)
+      }));
+    },
+    [mutateState]
+  );
+
+  const deleteAIExam = useCallback(
+    (examId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiExams: prev.aiExams.filter((e) => e.id !== examId)
+      }));
+    },
+    [mutateState]
+  );
+
+  const logError = useCallback(
+    (entry: Omit<ErrorLogEntry, 'id' | 'createdAt'>) => {
+      mutateState((prev) => {
+        const newEntry: ErrorLogEntry = {
+          ...entry,
+          id: `err-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          createdAt: Date.now()
+        };
+        const stats = bumpStudyStats(prev, 0);
+        return {
+          ...prev,
+          ...stats,
+          errorLog: [newEntry, ...prev.errorLog].slice(0, 250)
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const resolveError = useCallback(
+    (errorId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        errorLog: prev.errorLog.map((e) =>
+          e.id === errorId ? { ...e, resolved: !e.resolved } : e
+        )
+      }));
+    },
+    [mutateState]
+  );
+
+  const deleteError = useCallback(
+    (errorId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        errorLog: prev.errorLog.filter((e) => e.id !== errorId)
+      }));
+    },
+    [mutateState]
+  );
+
+  const convertErrorToCard = useCallback(
+    (errorId: string, deckId?: DeckId) => {
+      const err = stateRef.current.errorLog.find((e) => e.id === errorId);
+      if (!err) return;
+      const inferredDeck: DeckId =
+        deckId ||
+        (err.category === 'E'
+          ? 'connectors'
+          : err.category === 'G'
+            ? 'verb_prep'
+            : 'traps');
+      const card: Flashcard = {
+        id: `from-err-${Date.now()}`,
+        deckId: inferredDeck,
+        level: 'B1',
+        front: err.prompt,
+        frontHint: `Error [${err.category}] · ${err.source}`,
+        back: `${err.correctAnswer}\n(Evita: ${err.userAnswer})`,
+        audioText: err.correctAnswer,
+        grammarNote: err.explanation,
+        isCustom: true,
+        createdAt: Date.now()
+      };
+      mutateState((prev) => ({
+        ...prev,
+        customCards: [card, ...prev.customCards],
+        errorLog: prev.errorLog.map((e) =>
+          e.id === errorId ? { ...e, convertedToCard: true } : e
+        )
+      }));
+      showToast('Fallo convertido en flashcard');
+    },
+    [mutateState, showToast]
+  );
+
+  const markUnitStudied = useCallback(
+    (unitId: string, completed?: boolean, drillScore?: number) => {
+      mutateState((prev) => {
+        const cur = prev.unitProgress[unitId];
+        const stats = bumpStudyStats(prev, 1);
+        return {
+          ...prev,
+          ...stats,
+          unitProgress: {
+            ...prev.unitProgress,
+            [unitId]: {
+              unitId,
+              completed: completed ?? cur?.completed ?? false,
+              drillScore: Math.max(cur?.drillScore ?? 0, drillScore ?? 0),
+              lastStudiedAt: Date.now()
+            }
+          }
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const recordExamAttempt = useCallback(
+    (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => {
+      mutateState((prev) => {
+        const stats = bumpStudyStats(prev, 1);
+        return {
+          ...prev,
+          ...stats,
+          examHistory: [
+            { ...attempt, id: `ex-${Date.now()}`, completedAt: Date.now() },
+            ...prev.examHistory
+          ].slice(0, 100)
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const replaceState = useCallback(
+    (next: UserPersistedState) => {
+      const stamped = { ...next, updatedAt: Date.now() };
+      setState(stamped);
+      schedulePersist(stamped);
+      showToast('Copia restaurada correctamente');
+    },
+    [schedulePersist, showToast]
+  );
+
+  const resetAllProgress = useCallback(() => {
+    const fresh = createDefaultState();
+    fresh.settings = { ...stateRef.current.settings };
+    setState(fresh);
+    schedulePersist(fresh);
+    showToast('Progreso reiniciado');
+  }, [schedulePersist, showToast]);
+
+  const signOut = useCallback(async () => {
+    await signOutFirebase();
+    setUser(null);
+    setSyncStatus('local');
+    showToast('Sesión cerrada (modo local activo)');
+  }, [showToast]);
+
+  const allCards = useMemo(
+    () => [...state.customCards, ...PRELOADED_FLASHCARDS],
+    [state.customCards]
+  );
+
+  const allExams = useMemo(
+    () => [DEFAULT_EXAM_MODEL, ...state.aiExams],
+    [state.aiExams]
+  );
+
+  const dueCards = useMemo(() => {
+    const now = Date.now();
+    return allCards.filter((c) => isCardDue(state.srsStates[c.id], now));
+  }, [allCards, state.srsStates]);
+
+  const value: AppContextValue = {
+    state,
+    user,
+    syncStatus,
+    firebaseReady: isFirebaseConfigured,
+    allCards,
+    allExams,
+    dueCards,
+    toast,
+    showToast,
+    speak,
+    updateSettings,
+    reviewCard,
+    addCustomCards,
+    deleteCustomCard,
+    addAIDrills,
+    deleteAIDrill,
+    addAIExam,
+    deleteAIExam,
+    logError,
+    resolveError,
+    deleteError,
+    convertErrorToCard,
+    markUnitStudied,
+    recordExamAttempt,
+    replaceState,
+    resetAllProgress,
+    signOut
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useAppStore(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useAppStore must be used inside AppProvider');
+  return ctx;
+}

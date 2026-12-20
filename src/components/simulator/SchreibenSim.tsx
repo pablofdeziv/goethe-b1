@@ -1,0 +1,242 @@
+import React, { useEffect, useState } from 'react';
+import { ChevronLeft, Clock, Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import type { ExamModel, SchreibenEvaluation } from '../../types';
+import { useAppStore } from '../../store/useAppStore';
+import { evaluateSchreiben } from '../../services/gemini';
+
+interface Props {
+  exam: ExamModel;
+  onExit: () => void;
+  onOpenSettings: () => void;
+}
+
+export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
+  const { state, recordExamAttempt, logError, showToast } = useAppStore();
+  const [taskIdx, setTaskIdx] = useState(0);
+  const [texts, setTexts] = useState<Record<string, string>>({});
+  const [evals, setEvals] = useState<Record<string, SchreibenEvaluation>>({});
+  const [showRedemittel, setShowRedemittel] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
+
+  useEffect(() => {
+    const t = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => window.clearInterval(t);
+  }, []);
+
+  const task = exam.schreiben[taskIdx];
+  const userText = texts[task.id] || '';
+  const wordCount = userText.trim() ? userText.trim().split(/\s+/).length : 0;
+  const underHalf = wordCount > 0 && wordCount < task.minWordsWarning;
+  const evaluation = evals[task.id];
+
+  const handleEvaluate = async () => {
+    if (!state.settings.geminiApiKey) {
+      showToast('Configura tu API Key gratuita de Gemini en Ajustes');
+      onOpenSettings();
+      return;
+    }
+    if (wordCount < 10) {
+      showToast('Escribe al menos unas frases antes de evaluar');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await evaluateSchreiben({
+        apiKey: state.settings.geminiApiKey,
+        model: state.settings.geminiModel,
+        task,
+        userText
+      });
+      setEvals((p) => ({ ...p, [task.id]: result }));
+      const pct = Math.round((result.totalScore / result.maxScore) * 100);
+      recordExamAttempt({
+        modelId: exam.id,
+        modelTitle: `${exam.title} · A${task.number}`,
+        module: 'schreiben',
+        score: result.totalScore,
+        maxScore: result.maxScore,
+        percentage: pct,
+        passed: result.passed,
+        durationSec: 60 * 60 - secondsLeft,
+        feedbackSummary: result.summary
+      });
+      result.keyMistakes?.slice(0, 4).forEach((m) => {
+        logError({
+          category: m.category || 'G',
+          source: `Schreiben A${task.number}`,
+          prompt: `Revisión de redacción: ${task.title}`,
+          userAnswer: m.original,
+          correctAnswer: m.fix,
+          explanation: m.reason
+        });
+      });
+      showToast(`Evaluación lista: ${result.totalScore}/${result.maxScore}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Error evaluando con Gemini');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const ss = String(secondsLeft % 60).padStart(2, '0');
+
+  return (
+    <div className="space-y-4 animate-fade-up">
+      <div className="flex items-center justify-between gap-2">
+        <button onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
+          <ChevronLeft className="w-4 h-4" /> Simulador
+        </button>
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold">
+          <Clock className="w-3.5 h-3.5 text-violet-600" /> {mm}:{ss}
+        </span>
+      </div>
+
+      {/* Task switcher */}
+      <div className="grid grid-cols-3 gap-2">
+        {exam.schreiben.map((t, idx) => (
+          <button
+            key={t.id}
+            onClick={() => setTaskIdx(idx)}
+            className={`py-2.5 px-2 rounded-2xl text-xs font-bold border transition ${
+              taskIdx === idx
+                ? 'bg-violet-600 text-white border-violet-600'
+                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            }`}
+          >
+            Aufgabe {t.number} ({t.maxPoints}p)
+          </button>
+        ))}
+      </div>
+
+      {/* Prompt card */}
+      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-extrabold text-base">{task.title}</h2>
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
+            {task.register}
+          </span>
+        </div>
+        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{task.prompt}</p>
+        <ul className="list-disc pl-5 space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+          {task.bullets.map((b, i) => (
+            <li key={i}>{b}</li>
+          ))}
+        </ul>
+
+        {/* Collapsible Redemittel */}
+        <div className="pt-1">
+          <button
+            onClick={() => setShowRedemittel((v) => !v)}
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300"
+          >
+            <span>Panel de Redemittel ({task.redemittel.length})</span>
+            {showRedemittel ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          </button>
+          {showRedemittel && (
+            <div className="mt-2 space-y-1.5 animate-fade-up">
+              {task.redemittel.map((r, i) => (
+                <button
+                  key={i}
+                  onClick={() =>
+                    setTexts((p) => ({ ...p, [task.id]: (p[task.id] ? `${p[task.id]}\n` : '') + r }))
+                  }
+                  className="w-full text-left px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-xs font-medium text-violet-900 dark:text-violet-200 hover:bg-violet-100 transition"
+                >
+                  + {r}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Textarea + Live counter */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1 text-xs">
+          <span className={`font-bold ${underHalf ? 'text-rose-600' : wordCount >= task.targetWords ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-400'}`}>
+            Palabras: {wordCount} / ~{task.targetWords}
+          </span>
+          {underHalf && (
+            <span className="inline-flex items-center gap-1 text-rose-600 font-bold">
+              <AlertTriangle className="w-3.5 h-3.5" /> Menos del 50% (mín. {task.minWordsWarning})
+            </span>
+          )}
+        </div>
+        <textarea
+          rows={9}
+          value={userText}
+          onChange={(e) => setTexts((p) => ({ ...p, [task.id]: e.target.value }))}
+          placeholder="Escribe tu texto en alemán aquí (toca un Redemittel arriba para insertarlo)..."
+          className="w-full p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-violet-500 outline-none leading-relaxed text-sm"
+        />
+      </div>
+
+      <button
+        onClick={handleEvaluate}
+        disabled={busy}
+        className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-extrabold text-sm shadow-md disabled:opacity-60"
+      >
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+        {busy ? 'Evaluando con rúbrica oficial Goethe…' : 'Evaluar con rúbrica oficial Goethe'}
+      </button>
+
+      {evaluation && (
+        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 animate-fade-up">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase text-slate-500">Puntuación estimada</p>
+              <p className="text-2xl font-extrabold">
+                {evaluation.totalScore} / {evaluation.maxScore}
+              </p>
+            </div>
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${evaluation.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+              <CheckCircle2 className="w-4 h-4" />
+              {evaluation.passed ? 'Apto' : 'Mejorar'}
+            </span>
+          </div>
+
+          <p className="text-sm text-slate-700 dark:text-slate-300">{evaluation.summary}</p>
+
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            {(
+              [
+                ['Erfüllung', evaluation.criteria.erfuellung],
+                ['Kohärenz', evaluation.criteria.kohaerenz],
+                ['Wortschatz', evaluation.criteria.wortschatz],
+                ['Strukturen', evaluation.criteria.strukturen]
+              ] as const
+            ).map(([label, crit]) => (
+              <div key={label} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <div className="flex justify-between font-bold">
+                  <span>{label}</span>
+                  <span>{crit.score}/{crit.max}</span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">{crit.comment}</p>
+              </div>
+            ))}
+          </div>
+
+          {evaluation.keyMistakes?.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-bold uppercase text-slate-500">Errores clave (guardados en Registro)</p>
+              {evaluation.keyMistakes.map((m, i) => (
+                <div key={i} className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-xs">
+                  <span className="line-through text-rose-600">{m.original}</span> →{' '}
+                  <span className="font-bold text-emerald-700 dark:text-emerald-300">{m.fix}</span>
+                  <p className="text-slate-600 dark:text-slate-400 mt-0.5">{m.reason}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1">
+            <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Versión B1 corregida</p>
+            <p className="text-sm whitespace-pre-line">{evaluation.correctedText}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
