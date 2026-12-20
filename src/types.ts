@@ -1,4 +1,4 @@
-export type TabId = 'home' | 'course' | 'gym' | 'flashcards' | 'simulator';
+export type TabId = 'home' | 'course' | 'gym' | 'vocab' | 'flashcards' | 'simulator';
 
 export type LevelFilter = 'A1-A2' | 'B1' | 'mixed';
 
@@ -117,16 +117,25 @@ export interface UnitSection {
   swissTip?: string;
 }
 
+export interface GrammarCommonError {
+  wrong: string;
+  right: string;
+  tip: string;
+}
+
 export interface CourseUnit {
   id: string;
   code: string;
   title: string;
   subtitle: string;
   level: 'A1-A2' | 'B1';
+  cefrLevel?: 'A1' | 'A2' | 'B1';
   complete: boolean;
   estimatedMin: number;
   tags: string[];
   sections: UnitSection[];
+  commonErrors?: GrammarCommonError[];
+  recommendedDrillMode?: DrillMode;
   swissHighlight?: string;
 }
 
@@ -323,6 +332,70 @@ export interface AppSettings {
   swissNotesVisible: boolean;
 }
 
+export interface ArticleMasteryEntry {
+  correct: number;
+  wrong: number;
+  lastSeenAt: number;
+}
+
+export interface VocabTopicProgress {
+  reviewedIds: string[];
+  quizBestPct: number;
+  lastStudiedAt: number;
+}
+
+export type VocabWordKind = 'noun' | 'verb' | 'adj' | 'expr' | 'abbr';
+
+export interface VocabExample {
+  de: string;
+  es: string;
+}
+
+export interface VocabEntry {
+  id: string;
+  topicId: string;
+  kind: VocabWordKind;
+  level: 'A1' | 'A2' | 'B1';
+  // Display headline: e.g. "der Termin, die Termine" or "sich bewerben" or "zuverlässig"
+  word: string;
+  // Spanish meaning
+  meaning: string;
+  // Verbs: er/sie/es, Präteritum, Perfekt, preposición+caso
+  verbForms?: string;
+  // Adjectives/Expressions: antónimo o colocación típica
+  collocationOrAntonym?: string;
+  // Regional note (D/A/CH)
+  regionNote?: string;
+  // 1-2 real context sentences
+  examples: VocabExample[];
+  // Optional cloze target word inside examples[0].de for mini-quiz
+  quizTarget?: string;
+  isAI?: boolean;
+}
+
+export interface VocabTopic {
+  id: string;
+  number: number;
+  title: string;
+  shortTitle: string;
+  description: string;
+  badge?: string;
+  swissFocus?: boolean;
+  entries: VocabEntry[];
+}
+
+export interface ArticleContextDrill {
+  id: string;
+  before: string;
+  after: string;
+  answer: string;
+  options: string[];
+  caseLabel: 'Nominativ' | 'Akkusativ' | 'Dativ' | 'Genitiv';
+  reason: string;
+  audioText: string;
+  isAI?: boolean;
+}
+
 export interface UserPersistedState {
   version: number;
   updatedAt: number;
@@ -337,6 +410,11 @@ export interface UserPersistedState {
   errorLog: ErrorLogEntry[];
   examHistory: ExamAttempt[];
   settings: AppSettings;
+  // Optional backward-compatible fields added in modular expansion
+  articleMastery?: Record<string, ArticleMasteryEntry>;
+  vocabTopicProgress?: Record<string, VocabTopicProgress>;
+  aiVocabEntries?: VocabEntry[];
+  aiArticleDrills?: ArticleContextDrill[];
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

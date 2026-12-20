@@ -5,6 +5,7 @@ import {
   Dumbbell,
   Layers,
   Award,
+  BookMarked,
   Cloud,
   CloudOff,
   Loader2,
@@ -14,15 +15,17 @@ import { AppProvider, useAppStore } from './store/useAppStore';
 import { DashboardView } from './components/DashboardView';
 import { CourseView } from './components/CourseView';
 import { GymView } from './components/GymView';
+import { VocabView } from './components/VocabView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
 import { AccountModal } from './components/AccountModal';
-import type { LevelFilter, TabId } from './types';
+import type { DrillMode, LevelFilter, TabId } from './types';
 
 const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'home', label: 'Inicio', icon: Home },
   { id: 'course', label: 'Curso', icon: BookOpen },
-  { id: 'gym', label: 'Gimnasio', icon: Dumbbell },
+  { id: 'gym', label: 'Gym', icon: Dumbbell },
+  { id: 'vocab', label: 'Vocab', icon: BookMarked },
   { id: 'flashcards', label: 'Cards', icon: Layers },
   { id: 'simulator', label: 'Examen', icon: Award }
 ];
@@ -30,20 +33,28 @@ const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ classNa
 function AppShell() {
   const { user, syncStatus, dueCards, toast } = useAppStore();
   const [tab, setTab] = useState<TabId>('home');
+  const [courseSubTab, setCourseSubTab] = useState<'A1' | 'A2' | 'B1' | 'fundamentals' | undefined>(undefined);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<'account' | 'settings' | 'bank'>('account');
   const [gymUnitFilter, setGymUnitFilter] = useState<string | null>(null);
   const [gymLevel, setGymLevel] = useState<LevelFilter>('mixed');
+  const [gymMode, setGymMode] = useState<DrillMode | undefined>(undefined);
 
   const openModal = (initial: 'account' | 'settings' | 'bank') => {
     setModalTab(initial);
     setModalOpen(true);
   };
 
-  const handleDrillUnit = (unitId: string, level: LevelFilter) => {
+  const handleDrillUnit = (unitId: string, level: LevelFilter, mode?: DrillMode) => {
     setGymUnitFilter(unitId);
     setGymLevel(level);
+    setGymMode(mode);
     setTab('gym');
+  };
+
+  const handleOpenFundamentals = () => {
+    setCourseSubTab('fundamentals');
+    setTab('course');
   };
 
   const syncLabel = !user
@@ -88,7 +99,7 @@ function AppShell() {
                 >
                   <span className="flex items-center gap-3">
                     <Icon className="w-5 h-5" />
-                    {item.label === 'Cards' ? 'Flashcards' : item.label === 'Examen' ? 'Simulador' : item.label}
+                    {item.label === 'Cards' ? 'Flashcards' : item.label === 'Examen' ? 'Simulador' : item.label === 'Vocab' ? 'Vocabulario' : item.label === 'Gym' ? 'Gimnasio' : item.label}
                   </span>
                   {item.id === 'flashcards' && dueCards.length > 0 && (
                     <span
@@ -170,16 +181,27 @@ function AppShell() {
         </header>
 
         <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-nav-safe lg:pb-12">
-          {tab === 'home' && <DashboardView onNavigate={setTab} />}
-          {tab === 'course' && <CourseView onDrillUnit={handleDrillUnit} />}
+          {tab === 'home' && <DashboardView onNavigate={setTab} onOpenFundamentals={handleOpenFundamentals} />}
+          {tab === 'course' && (
+            <CourseView
+              onDrillUnit={handleDrillUnit}
+              onOpenSettings={() => openModal('settings')}
+              initialSubTab={courseSubTab}
+            />
+          )}
           {tab === 'gym' && (
             <GymView
               initialUnitFilter={gymUnitFilter}
               initialLevel={gymLevel}
-              onClearUnitFilter={() => setGymUnitFilter(null)}
+              initialMode={gymMode}
+              onClearUnitFilter={() => {
+                setGymUnitFilter(null);
+                setGymMode(undefined);
+              }}
               onOpenSettings={() => openModal('settings')}
             />
           )}
+          {tab === 'vocab' && <VocabView onOpenSettings={() => openModal('settings')} />}
           {tab === 'flashcards' && <FlashcardsView onOpenSettings={() => openModal('settings')} />}
           {tab === 'simulator' && <SimulatorView onOpenSettings={() => openModal('settings')} />}
         </main>
@@ -187,7 +209,7 @@ function AppShell() {
 
       {/* Mobile Bottom Tab Bar (iPhone thumb-friendly + safe-area-inset-bottom) */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 safe-bottom">
-        <div className="grid grid-cols-5 h-16 max-w-lg mx-auto">
+        <div className="grid grid-cols-6 h-16 max-w-lg mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = tab === item.id;

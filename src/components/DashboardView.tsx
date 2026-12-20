@@ -11,7 +11,9 @@ import {
   Plus,
   Check,
   Trash2,
-  AlertTriangle
+  AlertTriangle,
+  Compass,
+  BookMarked
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { COURSE_UNITS } from '../data/units';
@@ -21,9 +23,10 @@ import { ExpressSessionModal } from './ExpressSessionModal';
 
 interface Props {
   onNavigate: (tab: TabId) => void;
+  onOpenFundamentals?: () => void;
 }
 
-export function DashboardView({ onNavigate }: Props) {
+export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
   const {
     state,
     allCards,
@@ -54,7 +57,7 @@ export function DashboardView({ onNavigate }: Props) {
 
   const modules = [
     {
-      label: 'Gramática B1',
+      label: 'Gramática A1–B1',
       value: `${completedUnits}/${COURSE_UNITS.length}`,
       pct: Math.round((completedUnits / COURSE_UNITS.length) * 100),
       icon: BookOpen,
@@ -148,6 +151,34 @@ export function DashboardView({ onNavigate }: Props) {
             Ir al Gimnasio →
           </button>
         </div>
+      </div>
+
+      {/* Quick access to Fundamentos & Vocabulario por Tópicos */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button
+          onClick={() => (onOpenFundamentals ? onOpenFundamentals() : onNavigate('course'))}
+          className="text-left p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-950/30 dark:to-orange-950/20 border border-rose-200/80 dark:border-rose-900/50 hover:border-rose-400 transition flex items-center gap-3.5"
+        >
+          <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <Compass className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold">Fundamentos: der/die/das y Satzbau</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">Wortarten, Declinación, Camaleón y Entrenador</p>
+          </div>
+        </button>
+        <button
+          onClick={() => onNavigate('vocab')}
+          className="text-left p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950/30 dark:to-cyan-950/20 border border-teal-200/80 dark:border-teal-900/50 hover:border-teal-400 transition flex items-center gap-3.5"
+        >
+          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+            <BookMarked className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold">Vocabulario por Tópicos (17 bloques)</p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">Frases reales, notas CH y mini-quiz contextual</p>
+          </div>
+        </button>
       </div>
 
       {/* Progreso por módulo */}

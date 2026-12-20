@@ -1,4 +1,5 @@
 import type {
+  ArticleContextDrill,
   DeckId,
   DrillItem,
   DrillMode,
@@ -7,7 +8,8 @@ import type {
   LevelFilter,
   SchreibenEvaluation,
   SchreibenTask,
-  SprechenEvaluation
+  SprechenEvaluation,
+  VocabEntry
 } from '../types';
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -432,4 +434,91 @@ Evalúa si agradeció/comentó un detalle concreto y formuló una pregunta perti
 
   const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
   return parseJsonSafe(raw);
+}
+
+export async function generateAIVocabBatch(params: {
+  apiKey: string;
+  model: string;
+  topicId: string;
+  topicTitle: string;
+  level?: 'A1' | 'A2' | 'B1' | 'mixed';
+}): Promise<VocabEntry[]> {
+  const { apiKey, model, topicId, topicTitle, level = 'B1' } = params;
+  const levelHint = level === 'mixed' ? 'A1, A2 y B1 variados' : level;
+  const prompt = `Eres profesor experto de alemán Goethe-Zertifikat B1 para hispanohablantes (con notas de uso en Suiza CH cuando aplique).
+Genera exactamente 15 entradas de vocabulario NUEVAS y reales para el tópico "${topicTitle}", nivel ${levelHint}.
+Mezcla sustantivos (siempre "der/die/das + Palabra, + Plural"), verbos (con er/sie/es, Präteritum, Perfekt y preposición+caso) y adjetivos/expresiones (con antónimo o colocación).
+Devuelve ÚNICAMENTE un array JSON de 15 objetos con esta forma:
+[{
+  "kind": "noun" | "verb" | "adj" | "expr",
+  "level": "A1" | "A2" | "B1",
+  "word": "der Termin, die Termine",
+  "meaning": "la cita",
+  "verbForms": "opcional para verbos: lädt ein · lud ein · hat eingeladen (+ Akk)",
+  "collocationOrAntonym": "opcional para adj/expr: pünktlich ↔ unpünktlich",
+  "regionNote": "opcional: CH: Velo / D: Fahrrad",
+  "quizTarget": "palabra exacta que aparece en examples[0].de para hueco",
+  "examples": [
+    { "de": "Frase completa natural en alemán.", "es": "Traducción fiel al español." }
+  ]
+}]`;
+
+  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const items = parseJsonSafe<Partial<VocabEntry>[]>(raw);
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('Gemini no devolvió una lista válida de vocabulario. Inténtalo de nuevo.');
+  }
+  const ts = Date.now();
+  return items.slice(0, 15).map((item, idx) => ({
+    id: `ai-vocab-${topicId}-${ts}-${idx}`,
+    topicId,
+    kind: item.kind === 'verb' || item.kind === 'adj' || item.kind === 'expr' || item.kind === 'abbr' ? item.kind : 'noun',
+    level: item.level === 'A1' || item.level === 'A2' ? item.level : 'B1',
+    word: item.word || 'der Begriff, die Begriffe',
+    meaning: item.meaning || 'expresión',
+    verbForms: item.verbForms || undefined,
+    collocationOrAntonym: item.collocationOrAntonym || undefined,
+    regionNote: item.regionNote || undefined,
+    quizTarget: item.quizTarget || undefined,
+    examples: Array.isArray(item.examples) && item.examples.length > 0
+      ? item.examples.slice(0, 2)
+      : [{ de: item.word || '', es: item.meaning || '' }],
+    isAI: true
+  }));
+}
+
+export async function generateAIArticleContextDrills(params: {
+  apiKey: string;
+  model: string;
+}): Promise<ArticleContextDrill[]> {
+  const { apiKey, model } = params;
+  const prompt = `Genera exactamente 10 ejercicios de declinación de artículos alemanes EN CONTEXTO (Nominativ, Akkusativ, Dativ, Genitiv) para hispanohablantes nivel A2–B1 (con situaciones de vida cotidiana y Suiza).
+Devuelve ÚNICAMENTE un array JSON de 10 objetos:
+[{
+  "before": "Texto antes del hueco (ej. Ich verschiebe )",
+  "after": "Texto después del hueco (ej.  Termin auf Freitag.)",
+  "answer": "den",
+  "options": ["der", "den", "dem", "des"],
+  "caseLabel": "Akkusativ",
+  "reason": "Explicación de 1 línea en español",
+  "audioText": "Frase completa correcta en alemán."
+}]`;
+
+  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const items = parseJsonSafe<Partial<ArticleContextDrill>[]>(raw);
+  if (!Array.isArray(items) || items.length === 0) {
+    throw new Error('Gemini no devolvió casos válidos. Inténtalo de nuevo.');
+  }
+  const ts = Date.now();
+  return items.slice(0, 10).map((it, idx) => ({
+    id: `ai-art-${ts}-${idx}`,
+    before: it.before || 'Ich suche ',
+    after: it.after || ' Wohnung.',
+    answer: it.answer || 'eine',
+    options: Array.isArray(it.options) && it.options.length === 4 ? it.options : ['der', 'den', 'dem', 'des'],
+    caseLabel: it.caseLabel === 'Nominativ' || it.caseLabel === 'Dativ' || it.caseLabel === 'Genitiv' ? it.caseLabel : 'Akkusativ',
+    reason: it.reason || 'Revisa el caso que rige el verbo o la preposición.',
+    audioText: it.audioText || `${it.before || ''}${it.answer || ''}${it.after || ''}`,
+    isAI: true
+  }));
 }

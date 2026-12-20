@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppSettings,
+  ArticleContextDrill,
   AuthUserInfo,
   DeckId,
   DrillItem,
@@ -11,7 +12,8 @@ import type {
   Flashcard,
   SRSRating,
   SyncStatus,
-  UserPersistedState
+  UserPersistedState,
+  VocabEntry
 } from '../types';
 import { PRELOADED_FLASHCARDS } from '../data/flashcards';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
@@ -54,6 +56,13 @@ interface AppContextValue {
   convertErrorToCard: (errorId: string, deckId?: DeckId) => void;
   markUnitStudied: (unitId: string, completed?: boolean, drillScore?: number) => void;
   recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => void;
+  recordArticleAttempt: (nounKey: string, correct: boolean) => void;
+  markVocabReviewed: (topicId: string, entryId: string) => void;
+  recordVocabQuizScore: (topicId: string, pct: number) => void;
+  addAIVocabEntries: (entries: VocabEntry[]) => void;
+  deleteAIVocabEntry: (entryId: string) => void;
+  addAIArticleDrills: (drills: ArticleContextDrill[]) => void;
+  addVocabToFlashcards: (entry: VocabEntry) => void;
   replaceState: (next: UserPersistedState) => void;
   resetAllProgress: () => void;
   signOut: () => Promise<void>;
@@ -455,6 +464,118 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateState]
   );
 
+  const recordArticleAttempt = useCallback(
+    (nounKey: string, correct: boolean) => {
+      mutateState((prev) => {
+        const map = { ...(prev.articleMastery || {}) };
+        const cur = map[nounKey] || { correct: 0, wrong: 0, lastSeenAt: 0 };
+        map[nounKey] = {
+          correct: cur.correct + (correct ? 1 : 0),
+          wrong: cur.wrong + (correct ? 0 : 1),
+          lastSeenAt: Date.now()
+        };
+        const stats = bumpStudyStats(prev, 1);
+        return { ...prev, ...stats, articleMastery: map };
+      });
+    },
+    [mutateState]
+  );
+
+  const markVocabReviewed = useCallback(
+    (topicId: string, entryId: string) => {
+      mutateState((prev) => {
+        const map = { ...(prev.vocabTopicProgress || {}) };
+        const cur = map[topicId] || { reviewedIds: [], quizBestPct: 0, lastStudiedAt: 0 };
+        const reviewedSet = new Set(cur.reviewedIds);
+        reviewedSet.add(entryId);
+        map[topicId] = {
+          ...cur,
+          reviewedIds: Array.from(reviewedSet),
+          lastStudiedAt: Date.now()
+        };
+        return { ...prev, vocabTopicProgress: map };
+      });
+    },
+    [mutateState]
+  );
+
+  const recordVocabQuizScore = useCallback(
+    (topicId: string, pct: number) => {
+      mutateState((prev) => {
+        const map = { ...(prev.vocabTopicProgress || {}) };
+        const cur = map[topicId] || { reviewedIds: [], quizBestPct: 0, lastStudiedAt: 0 };
+        map[topicId] = {
+          ...cur,
+          quizBestPct: Math.max(cur.quizBestPct || 0, pct),
+          lastStudiedAt: Date.now()
+        };
+        const stats = bumpStudyStats(prev, 1);
+        return { ...prev, ...stats, vocabTopicProgress: map };
+      });
+    },
+    [mutateState]
+  );
+
+  const addAIVocabEntries = useCallback(
+    (entries: VocabEntry[]) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiVocabEntries: [...entries, ...(prev.aiVocabEntries || [])].slice(0, 600)
+      }));
+    },
+    [mutateState]
+  );
+
+  const deleteAIVocabEntry = useCallback(
+    (entryId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiVocabEntries: (prev.aiVocabEntries || []).filter((e) => e.id !== entryId)
+      }));
+    },
+    [mutateState]
+  );
+
+  const addAIArticleDrills = useCallback(
+    (drills: ArticleContextDrill[]) => {
+      mutateState((prev) => ({
+        ...prev,
+        aiArticleDrills: [...drills, ...(prev.aiArticleDrills || [])].slice(0, 120)
+      }));
+    },
+    [mutateState]
+  );
+
+  const addVocabToFlashcards = useCallback(
+    (entry: VocabEntry) => {
+      const cardId = `from-vocab-${entry.id}`;
+      if (stateRef.current.customCards.some((c) => c.id === cardId)) {
+        showToast('Esta palabra ya está en Flashcards SRS');
+        return;
+      }
+      const ex = entry.examples[0];
+      const backParts = [entry.word];
+      if (entry.verbForms) backParts.push(entry.verbForms);
+      if (entry.collocationOrAntonym) backParts.push(entry.collocationOrAntonym);
+      if (ex?.de) backParts.push(`Ejemplo: ${ex.de}`);
+      const card: Flashcard = {
+        id: cardId,
+        deckId: entry.kind === 'verb' ? 'verb_prep' : 'vocab_b1',
+        level: entry.level === 'B1' ? 'B1' : 'A1-A2',
+        front: entry.meaning,
+        frontHint: `${entry.level} · ${entry.kind === 'noun' ? 'Artículo + Plural' : entry.kind}`,
+        back: backParts.join('\n'),
+        audioText: ex?.de ? `${entry.word}. ${ex.de}` : entry.word,
+        swissNote: entry.regionNote,
+        isCustom: true,
+        createdAt: Date.now()
+      };
+      addCustomCards([card]);
+      showToast('Añadida a Flashcards SRS');
+    },
+    [addCustomCards, showToast]
+  );
+
   const replaceState = useCallback(
     (next: UserPersistedState) => {
       const stamped = { ...next, updatedAt: Date.now() };
@@ -520,6 +641,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     convertErrorToCard,
     markUnitStudied,
     recordExamAttempt,
+    recordArticleAttempt,
+    markVocabReviewed,
+    recordVocabQuizScore,
+    addAIVocabEntries,
+    deleteAIVocabEntry,
+    addAIArticleDrills,
+    addVocabToFlashcards,
     replaceState,
     resetAllProgress,
     signOut

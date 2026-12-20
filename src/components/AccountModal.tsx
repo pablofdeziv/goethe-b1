@@ -40,7 +40,8 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
     showToast,
     deleteAIDrill,
     deleteCustomCard,
-    deleteAIExam
+    deleteAIExam,
+    deleteAIVocabEntry
   } = useAppStore();
 
   const [tab, setTab] = useState<'account' | 'settings' | 'bank'>(initialTab);
@@ -134,7 +135,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
             [
               ['account', 'Cuenta'],
               ['settings', 'Ajustes & IA'],
-              ['bank', `Banco (${state.aiDrills.length + aiCards.length + state.aiExams.length})`]
+              ['bank', `Banco (${state.aiDrills.length + aiCards.length + state.aiExams.length + (state.aiVocabEntries?.length || 0)})`]
             ] as const
           ).map(([id, label]) => (
             <button
@@ -468,6 +469,26 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                       <div key={c.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
                         <span className="truncate font-medium">{c.front}</span>
                         <button onClick={() => deleteCustomCard(c.id)} className="p-1 text-rose-500 shrink-0">
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Vocabulario por Tópicos IA ({state.aiVocabEntries?.length || 0})
+                </h4>
+                {!state.aiVocabEntries?.length ? (
+                  <p className="text-xs text-slate-400">Usa "+15 IA" dentro de Vocabulario por Tópicos.</p>
+                ) : (
+                  <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                    {state.aiVocabEntries.map((v) => (
+                      <div key={v.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
+                        <span className="truncate font-medium">{v.word} — {v.meaning}</span>
+                        <button onClick={() => deleteAIVocabEntry(v.id)} className="p-1 text-rose-500 shrink-0">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>

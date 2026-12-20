@@ -28,16 +28,17 @@ const MODES: { id: DrillMode; label: string; short: string; desc: string }[] = [
 interface Props {
   initialUnitFilter?: string | null;
   initialLevel?: LevelFilter;
+  initialMode?: DrillMode;
   onClearUnitFilter?: () => void;
   onOpenSettings: () => void;
 }
 
-export function GymView({ initialUnitFilter, initialLevel, onClearUnitFilter, onOpenSettings }: Props) {
+export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearUnitFilter, onOpenSettings }: Props) {
   const { state, speak, logError, addAIDrills, markUnitStudied, showToast } = useAppStore();
-  const [mode, setMode] = useState<DrillMode>('order');
+  const [mode, setMode] = useState<DrillMode>(initialMode || 'order');
   const [level, setLevel] = useState<LevelFilter>(initialLevel || 'mixed');
   const [unitFilter, setUnitFilter] = useState<string | null>(initialUnitFilter || null);
-  const [current, setCurrent] = useState<DrillItem>(() => generateProceduralDrill('order', initialLevel || 'mixed'));
+  const [current, setCurrent] = useState<DrillItem>(() => generateProceduralDrill(initialMode || 'order', initialLevel || 'mixed'));
   const [streak, setStreak] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [correctTotal, setCorrectTotal] = useState(0);
@@ -53,8 +54,12 @@ export function GymView({ initialUnitFilter, initialLevel, onClearUnitFilter, on
     if (initialUnitFilter) {
       setUnitFilter(initialUnitFilter);
       if (initialLevel) setLevel(initialLevel);
+      if (initialMode) {
+        setMode(initialMode);
+        setCurrent(generateProceduralDrill(initialMode, initialLevel || 'mixed'));
+      }
     }
-  }, [initialUnitFilter, initialLevel]);
+  }, [initialUnitFilter, initialLevel, initialMode]);
 
   const pickNextDrill = useCallback(
     (targetMode: DrillMode, targetLevel: LevelFilter, targetUnit: string | null, cursor: number) => {

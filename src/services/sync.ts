@@ -7,7 +7,11 @@ import type {
   DrillItem,
   ExamModel,
   ErrorLogEntry,
-  ExamAttempt
+  ExamAttempt,
+  ArticleMasteryEntry,
+  VocabTopicProgress,
+  VocabEntry,
+  ArticleContextDrill
 } from '../types';
 
 const STORAGE_KEY = 'goethe_b1_pro_state_v1';
@@ -36,6 +40,10 @@ export function createDefaultState(): UserPersistedState {
     aiExams: [],
     errorLog: [],
     examHistory: [],
+    articleMastery: {},
+    vocabTopicProgress: {},
+    aiVocabEntries: [],
+    aiArticleDrills: [],
     settings: {
       darkMode: false,
       audioRate: 0.9,
@@ -85,7 +93,11 @@ export function loadLocalState(): UserPersistedState {
       aiDrills: Array.isArray(parsed.aiDrills) ? parsed.aiDrills : [],
       aiExams: Array.isArray(parsed.aiExams) ? parsed.aiExams : [],
       errorLog: Array.isArray(parsed.errorLog) ? parsed.errorLog : [],
-      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : []
+      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      articleMastery: parsed.articleMastery && typeof parsed.articleMastery === 'object' ? parsed.articleMastery : {},
+      vocabTopicProgress: parsed.vocabTopicProgress && typeof parsed.vocabTopicProgress === 'object' ? parsed.vocabTopicProgress : {},
+      aiVocabEntries: Array.isArray(parsed.aiVocabEntries) ? parsed.aiVocabEntries : [],
+      aiArticleDrills: Array.isArray(parsed.aiArticleDrills) ? parsed.aiArticleDrills : []
     };
     return merged;
   } catch {
@@ -146,6 +158,39 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
   const customCards = dedupeById<Flashcard>(remote.customCards, local.customCards);
   const aiDrills = dedupeById<DrillItem>(remote.aiDrills, local.aiDrills);
   const aiExams = dedupeById<ExamModel>(remote.aiExams, local.aiExams);
+  const aiVocabEntries = dedupeById<VocabEntry>(
+    Array.isArray(remote.aiVocabEntries) ? remote.aiVocabEntries : [],
+    Array.isArray(local.aiVocabEntries) ? local.aiVocabEntries : []
+  );
+  const aiArticleDrills = dedupeById<ArticleContextDrill>(
+    Array.isArray(remote.aiArticleDrills) ? remote.aiArticleDrills : [],
+    Array.isArray(local.aiArticleDrills) ? local.aiArticleDrills : []
+  );
+
+  // Merge optional articleMastery
+  const articleMastery: Record<string, ArticleMasteryEntry> = { ...(remote.articleMastery || {}) };
+  for (const [k, loc] of Object.entries(local.articleMastery || {})) {
+    const rem = articleMastery[k];
+    if (!rem || loc.lastSeenAt >= rem.lastSeenAt) {
+      articleMastery[k] = {
+        correct: Math.max(loc.correct, rem?.correct || 0),
+        wrong: Math.max(loc.wrong, rem?.wrong || 0),
+        lastSeenAt: Math.max(loc.lastSeenAt, rem?.lastSeenAt || 0)
+      };
+    }
+  }
+
+  // Merge optional vocabTopicProgress
+  const vocabTopicProgress: Record<string, VocabTopicProgress> = { ...(remote.vocabTopicProgress || {}) };
+  for (const [topicId, loc] of Object.entries(local.vocabTopicProgress || {})) {
+    const rem = vocabTopicProgress[topicId];
+    const reviewedSet = new Set([...(rem?.reviewedIds || []), ...(loc.reviewedIds || [])]);
+    vocabTopicProgress[topicId] = {
+      reviewedIds: Array.from(reviewedSet),
+      quizBestPct: Math.max(loc.quizBestPct || 0, rem?.quizBestPct || 0),
+      lastStudiedAt: Math.max(loc.lastStudiedAt || 0, rem?.lastStudiedAt || 0)
+    };
+  }
   const errorLog = dedupeById<ErrorLogEntry>(remote.errorLog, local.errorLog)
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 300);
@@ -181,6 +226,10 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     aiExams,
     errorLog,
     examHistory,
+    articleMastery,
+    vocabTopicProgress,
+    aiVocabEntries,
+    aiArticleDrills,
     settings: {
       ...newer.settings,
       geminiApiKey
@@ -279,6 +328,10 @@ export async function parseImportedJSON(file: File): Promise<UserPersistedState>
     aiDrills: Array.isArray(parsed.aiDrills) ? parsed.aiDrills : [],
     aiExams: Array.isArray(parsed.aiExams) ? parsed.aiExams : [],
     errorLog: Array.isArray(parsed.errorLog) ? parsed.errorLog : [],
-    examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : []
+    examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+    articleMastery: parsed.articleMastery && typeof parsed.articleMastery === 'object' ? parsed.articleMastery : {},
+    vocabTopicProgress: parsed.vocabTopicProgress && typeof parsed.vocabTopicProgress === 'object' ? parsed.vocabTopicProgress : {},
+    aiVocabEntries: Array.isArray(parsed.aiVocabEntries) ? parsed.aiVocabEntries : [],
+    aiArticleDrills: Array.isArray(parsed.aiArticleDrills) ? parsed.aiArticleDrills : []
   };
 }
