@@ -27,8 +27,7 @@ import {
   pushStateToCloud,
   saveLocalState,
   subscribeCloudState,
-  todayISODate,
-  yesterdayISODate
+  todayISODate
 } from '../services/sync';
 import { clearExamDrafts } from '../services/examDrafts';
 import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
@@ -36,6 +35,7 @@ import { computeNextSRS, isCardDue } from '../services/srs';
 import { speakGerman as audioSpeak } from '../services/audio';
 import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
 import { buildDailyPlan } from '../services/studyPlan';
+import { keepsStreak } from '../services/studySchedule';
 
 /** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
 function markDeleted(prev: UserPersistedState, id: string): Pick<UserPersistedState, 'deletedAt'> {
@@ -267,7 +267,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         todayReviewed: prev.todayReviewed + amount
       };
     }
-    const continues = prev.lastStudyDate === yesterdayISODate();
+    const continues = keepsStreak(prev.lastStudyDate, prev.studyPlan, today);
     return {
       streakDays: continues ? prev.streakDays + 1 : 1,
       lastStudyDate: today,

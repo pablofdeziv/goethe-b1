@@ -19,7 +19,7 @@ import type {
 const STORAGE_KEY = 'goethe_b1_pro_state_v1';
 const LOCAL_GEMINI_KEY = 'goethe_b1_pro_gemini_key';
 
-function toISODate(date: Date): string {
+export function toISODate(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
@@ -28,12 +28,6 @@ function toISODate(date: Date): string {
 
 export function todayISODate(): string {
   return toISODate(new Date());
-}
-
-export function yesterdayISODate(): string {
-  const date = new Date();
-  date.setDate(date.getDate() - 1);
-  return toISODate(date);
 }
 
 export function createDefaultState(): UserPersistedState {

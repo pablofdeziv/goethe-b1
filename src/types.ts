@@ -81,9 +81,22 @@ export interface ErrorLogEntry {
 
 export type StartLevel = 'A1' | 'A2' | 'B1';
 
+/** Qué días se estudia. */
+export type StudySchedule =
+  | { kind: 'daily' }
+  /** Un día sí y otro no, contando desde `startDate`. */
+  | { kind: 'alternate'; startDate: string }
+  /** Días fijos, como en `Date.getDay()`: 0 es domingo. */
+  | { kind: 'weekdays'; days: number[] }
+  /** Tantos días por semana, los que mejor vengan. */
+  | { kind: 'flexible'; perWeek: number };
+
 export interface StudyPlan {
   examDate: string; // YYYY-MM-DD
+  /** Minutos de cada sesión, es decir, de cada día que toca estudiar. */
   minutesPerDay: number;
+  /** Sin valor en los planes antiguos, que eran diarios. */
+  schedule?: StudySchedule;
   startLevel: StartLevel;
   updatedAt: number;
 }

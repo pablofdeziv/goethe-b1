@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Plus, Trash2, Zap } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { COURSE_UNITS } from '../data/units';
-import { todayISODate, yesterdayISODate } from '../services/sync';
-import { daysUntil } from '../services/studyPlan';
+import { todayISODate } from '../services/sync';
+import { EXTRA_SESSION, addDays, daysUntil, keepsStreak, scheduleOf, toDate, todayStatus } from '../services/studySchedule';
 import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
 import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Props) {
-  const { state, dueCards, dueErrors, todayPlan, togglePlanTask, resolveError, deleteError, convertErrorToCard } =
+  const { state, dueCards, dueErrors, todayPlan, togglePlanTask, setStudyPlan, showToast, resolveError, deleteError, convertErrorToCard } =
     useAppStore();
 
   const [session, setSession] = useState<'express' | 'errors' | null>(null);
@@ -29,10 +29,16 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
     [state.unitProgress]
   );
 
-  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy (o ayer, para la racha).
+  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy (o si no se ha saltado ninguna sesión, para la racha).
   const today = todayISODate();
   const todayReviewed = state.lastStudyDate === today ? state.todayReviewed : 0;
-  const streakDays = state.lastStudyDate === today || state.lastStudyDate === yesterdayISODate() ? state.streakDays : 0;
+  const streakDays = keepsStreak(state.lastStudyDate, state.studyPlan, today) ? state.streakDays : 0;
+
+  const streakUnit =
+    scheduleOf(state.studyPlan).kind === 'daily'
+      ? streakDays === 1 ? 'día seguido' : 'días seguidos'
+      : streakDays === 1 ? 'sesión' : 'sesiones sin fallar';
+  const streakText = streakDays > 0 ? `Llevas ${streakDays} ${streakUnit}. ` : '';
 
   const modules = (
     [
@@ -61,6 +67,27 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
 
   // Con plan manda su lista. Sin fecha de examen, una propuesta sencilla para hoy.
   const planActive = Boolean(state.studyPlan) && daysUntil(state.studyPlan!.examDate) > 0;
+  const schedule = scheduleOf(state.studyPlan);
+  const status = todayStatus(state, today);
+  const restDay = planActive && status.rest;
+  const nextDate = status.rest ? status.nextDate : '';
+  const nextLabel =
+    nextDate === addDays(today, 1)
+      ? 'mañana'
+      : nextDate && `el ${toDate(nextDate).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}`;
+
+  // Con días alternos, adelantar o aplazar mueve también las sesiones siguientes.
+  const moveAlternate = (startDate: string) =>
+    setStudyPlan({ ...state.studyPlan!, schedule: { kind: 'alternate', startDate } });
+  const studyToday = () => {
+    if (schedule.kind === 'alternate') moveAlternate(today);
+    else togglePlanTask(EXTRA_SESSION);
+  };
+  const postpone = () => {
+    moveAlternate(addDays(today, 1));
+    showToast('Sesión pasada a mañana');
+  };
+
   const cardsToday = Math.min(dueCards.length, 25);
   const suggestion: PlanTask[] = [];
   if (dueErrors.length > 0) {
@@ -119,11 +146,14 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
     <>
       <div className="space-y-12 animate-fade-up">
         <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-16">
-          <section className="space-y-6">
+          <section className="min-w-0 space-y-6">
             <div className="space-y-2">
-              <h1 className="text-3xl font-bold">{nextTask ? `Hoy, ${minutesLeft} minutos` : 'Por hoy, hecho'}</h1>
+              <h1 className="text-3xl font-bold">
+                {restDay ? 'Hoy no toca alemán' : nextTask ? `Hoy, ${minutesLeft} minutos` : 'Por hoy, hecho'}
+              </h1>
               <p className="text-slate-500">
-                {streakDays > 0 ? `Llevas ${streakDays} ${streakDays === 1 ? 'día seguido' : 'días seguidos'}. ` : ''}
+                {streakText}
+                {restDay ? `Tu próxima sesión es ${nextLabel}. ` : ''}
                 {todayReviewed > 0
                   ? `Hoy has respondido ${todayReviewed}.`
                   : nextTask
@@ -156,11 +186,11 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
                   )}
                   <button
                     onClick={() => openTarget(task.target)}
-                    className={`signpost ${task === nextTask ? 'is-next' : ''} ${task.done ? 'opacity-50' : ''}`}
+                    className={`signpost min-w-0 ${task === nextTask ? 'is-next' : ''} ${task.done ? 'opacity-50' : ''}`}
                   >
                     <span>
                       <span className="flex-1 min-w-0 flex flex-col">
-                        <strong className={`text-lg ${task.done ? 'line-through' : ''}`}>{task.title}</strong>
+                        <strong className={`text-lg break-words ${task.done ? 'line-through' : ''}`}>{task.title}</strong>
                         <span className="text-sm">{task.detail}</span>
                       </span>
                       <strong className="shrink-0">{task.minutes} min</strong>
@@ -169,13 +199,26 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
                 </li>
               ))}
             </ol>
+            {restDay && (
+              <button
+                onClick={studyToday}
+                className="min-h-[52px] mr-3 px-5 rounded-xl bg-brand-600 text-white font-bold"
+              >
+                Estudiar hoy de todos modos
+              </button>
+            )}
             <button
               onClick={() => setSession('express')}
               className="min-h-[52px] inline-flex items-center gap-2.5 px-5 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-semibold"
             >
               <Zap className="w-5 h-5" />
-              Solo tengo 5 minutos
+              {restDay ? 'Solo 5 minutos' : 'Solo tengo 5 minutos'}
             </button>
+            {planActive && !restDay && schedule.kind === 'alternate' && !tasks.some((t) => t.done) && (
+              <button onClick={postpone} className="block min-h-[44px] font-semibold underline underline-offset-4">
+                Hoy no puedo, pasarla a mañana
+              </button>
+            )}
           </section>
 
           <div className="space-y-10">
@@ -185,7 +228,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
               <section className="space-y-3">
                 <h2 className="text-xl font-bold">¿Cuándo es tu examen?</h2>
                 <p className="text-slate-500">
-                  Elige una fecha orientativa y cada día verás qué te toca. Puedes cambiarla cuando quieras.
+                  Elige la fecha y los días que estudias, y verás qué te toca en cada sesión. Puedes cambiarla cuando quieras.
                 </p>
                 <button
                   onClick={() => setEditingPlan(true)}

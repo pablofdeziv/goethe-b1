@@ -1,5 +1,6 @@
 import { COURSE_UNITS } from '../data/units';
 import type { ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPlan, UserPersistedState } from '../types';
+import { countSessions, daysUntil, scheduleOf, sessionsPerWeek, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
 
 export interface ExamSession {
@@ -37,17 +38,9 @@ const MODULE_MINUTES: Record<ExamAttempt['module'], number> = { lesen: 65, hoere
 /** Últimas semanas dedicadas a simulacros. */
 const FINAL_DAYS = 21;
 const CARDS_PER_DAY = 20;
+const CARDS_WHEN_SPACED = 30;
 /** A partir de este tiempo diario caben dos unidades, o un simulacro cada día al final. */
 const PLENTY_MINUTES = 90;
-
-function toDate(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, m - 1, d);
-}
-
-export function daysUntil(iso: string, today = todayISODate()): number {
-  return Math.round((toDate(iso).getTime() - toDate(today).getTime()) / 86_400_000);
-}
 
 const LEVELS: StartLevel[] = ['A1', 'A2', 'B1'];
 
@@ -63,19 +56,21 @@ function pendingUnits(state: UserPersistedState, startLevel: StartLevel) {
 
 export interface PlanForecast {
   daysLeft: number;
+  sessionsLeft: number;
   hoursAvailable: number;
   hoursNeeded: [number, number];
   unitsLeft: number;
   /** Unidades por semana para dejar libres las últimas tres semanas. */
   unitsPerWeek: number;
   verdict: 'realista' | 'justo' | 'muy_justo';
-  /** Minutos al día para llegar al mínimo orientativo. */
+  /** Minutos por sesión para llegar al mínimo orientativo. */
   minutesNeeded: number;
 }
 
 export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today = todayISODate()): PlanForecast {
   const daysLeft = Math.max(0, daysUntil(plan.examDate, today));
-  const hoursAvailable = Math.round((daysLeft * plan.minutesPerDay) / 60);
+  const sessionsLeft = countSessions(plan, state, today);
+  const hoursAvailable = Math.round((sessionsLeft * plan.minutesPerDay) / 60);
   // Las horas necesarias bajan a medida que se completan unidades del camino.
   const [min, max] = HOURS_TO_B1[plan.startLevel];
   const unitsLeft = pendingUnits(state, plan.startLevel).length;
@@ -85,6 +80,7 @@ export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today =
   const weeksForUnits = Math.max(1, (daysLeft - FINAL_DAYS) / 7);
   return {
     daysLeft,
+    sessionsLeft,
     hoursAvailable,
     hoursNeeded,
     unitsLeft,
@@ -95,7 +91,7 @@ export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today =
         : hoursAvailable >= hoursNeeded[0]
           ? 'justo'
           : 'muy_justo',
-    minutesNeeded: daysLeft > 0 ? Math.ceil((hoursNeeded[0] * 60) / daysLeft / 5) * 5 : 0
+    minutesNeeded: sessionsLeft > 0 ? Math.ceil((hoursNeeded[0] * 60) / sessionsLeft / 5) * 5 : 0
   };
 }
 
@@ -110,13 +106,16 @@ export function modulesByWeakness(history: ExamAttempt[]): ExamAttempt['module']
 
 /**
  * Lista ordenada de lo que toca hoy. Es estable durante el día: lo que se completa
- * sigue en la lista marcado como hecho.
+ * sigue en la lista marcado como hecho. Los días de descanso está vacía.
  */
 export function buildDailyPlan(state: UserPersistedState, dueErrors: number, today = todayISODate()): PlanTask[] {
   const plan = state.studyPlan;
   if (!plan) return [];
   const daysLeft = daysUntil(plan.examDate, today);
-  if (daysLeft <= 0) return [];
+  if (daysLeft <= 0 || todayStatus(state, today).rest) return [];
+  const perWeek = sessionsPerWeek(scheduleOf(plan));
+  // Las rotaciones cuentan sesiones y no días: con días alternos, los días darían siempre par o siempre impar.
+  const sessionsLeft = countSessions(plan, state, today);
 
   const log = state.dailyLog?.[today] || [];
   const isToday = (ts?: number) => Boolean(ts) && ts! >= toDate(today).getTime();
@@ -147,21 +146,25 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     });
     left -= 5;
   }
+  // Con menos sesiones se juntan más tarjetas en cada una.
+  const cardsGoal = perWeek <= 4 && plan.minutesPerDay >= 45 ? CARDS_WHEN_SPACED : CARDS_PER_DAY;
   const cardsToday = Object.values(state.srsStates).filter((s) => isToday(s.lastReviewedAt)).length;
   add(
     'cards',
     'Repasa tus tarjetas',
-    `${Math.min(cardsToday, CARDS_PER_DAY)} de ${CARDS_PER_DAY} tarjetas`,
-    10,
+    `${Math.min(cardsToday, cardsGoal)} de ${cardsGoal} tarjetas`,
+    cardsGoal / 2,
     { view: 'flashcards' },
-    cardsToday >= CARDS_PER_DAY
+    cardsToday >= cardsGoal
   );
 
   // 2. Gramática: las unidades terminadas hoy y las siguientes pendientes, salvo los días de simulacro.
   const finalStretch = daysLeft <= FINAL_DAYS;
-  const weekday = toDate(today).getDay(); // 0 = domingo
   const plenty = plan.minutesPerDay >= PLENTY_MINUTES;
-  const examToday = finalStretch ? plenty || daysLeft % 2 === 0 : weekday === 0;
+  // Un simulacro por semana: los domingos si se estudia a diario; si no, cada tantas sesiones.
+  const examEvery = Math.max(2, Math.round(perWeek));
+  const isExamSession = perWeek === 7 ? toDate(today).getDay() === 0 : sessionsLeft % examEvery === 0;
+  const examToday = finalStretch ? plenty || sessionsLeft % 2 === 0 : isExamSession;
   if (!examToday) {
     const doneToday = COURSE_UNITS.filter((u) => {
       const progress = state.unitProgress[u.id];
@@ -179,17 +182,17 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     });
   }
 
-  // 3. Simulacro: los domingos y, en la recta final, a diario o un día sí y otro no según el tiempo disponible, empezando por lo más flojo.
+  // 3. Simulacro: uno por semana y, en la recta final, en cada sesión o en una sí y otra no según el tiempo disponible, empezando por lo más flojo.
   // El orden se calcula sin los intentos de hoy, para que la tarea no cambie al terminarla.
   if (examToday && left >= 10) {
     const past = state.examHistory.filter((a) => !isToday(a.completedAt));
     const order = modulesByWeakness(past);
-    const module = order[Math.floor(daysLeft / (!finalStretch ? 7 : plenty ? 1 : 2)) % 2];
+    const module = order[Math.floor(sessionsLeft / (!finalStretch ? examEvery : plenty ? 1 : 2)) % 2];
     const fullTime = left >= MODULE_MINUTES[module];
     add(
       module,
       `Simulacro de ${MODULE_LABELS[module]}`,
-      fullTime ? 'Es uno de tus módulos más flojos' : 'Haz una parte hoy; se guarda para seguir mañana',
+      fullTime ? 'Es uno de tus módulos más flojos' : 'Haz una parte hoy; se guarda para seguir en la próxima sesión',
       fullTime ? MODULE_MINUTES[module] : left,
       { view: 'simulator' },
       state.examHistory.some((a) => a.module === module && isToday(a.completedAt))
@@ -204,7 +207,7 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     ['gym', 'Practica frases', 'Haz 10 ejercicios', 10, { view: 'gym' }],
     ['swiss', 'Vida en Suiza', 'Haz una situación real', 10, { view: 'swiss' }]
   ];
-  const offset = ((daysLeft * 2) % skills.length + skills.length) % skills.length;
+  const offset = ((sessionsLeft * 2) % skills.length + skills.length) % skills.length;
   for (let i = 0; i < skills.length && left >= 10; i += 1) {
     const [id, title, detail, minutes, target] = skills[(offset + i) % skills.length];
     add(id, title, detail, minutes, target);

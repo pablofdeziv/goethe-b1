@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goethe-b1-pro-v4';
+const CACHE_NAME = 'goethe-b1-pro-v5';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg', ...[400, 500, 600, 700].map((weight) => `/fonts/barlow-${weight}.woff2`)];
 
 // Guarda también los JS/CSS que enlaza index.html (su nombre cambia en cada build),

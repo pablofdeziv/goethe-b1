@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
-import { SEVILLA_SESSIONS, daysUntil, forecastPlan } from '../../services/studyPlan';
+import { SEVILLA_SESSIONS, forecastPlan } from '../../services/studyPlan';
+import { WEEKDAYS, addDays, daysUntil, describeSchedule, scheduleOf, sessionsPerWeek, todayStatus } from '../../services/studySchedule';
 import { todayISODate } from '../../services/sync';
-import type { StartLevel } from '../../types';
+import type { StartLevel, StudySchedule } from '../../types';
 
 const MINUTES = [30, 45, 60, 90, 120];
 const LEVELS: { id: StartLevel; label: string }[] = [
@@ -64,19 +65,27 @@ export function PlanForecastCard({ onEdit }: { onEdit: () => void }) {
       </p>
       <p className={`font-bold ${verdict.cls}`}>{verdict.label}</p>
       <p className="text-sm text-slate-500">
-        Con {plan.minutesPerDay} min al día sumas unas {forecast.hoursAvailable} h y suelen hacer falta entre{' '}
+        Con {plan.minutesPerDay} min {describeSchedule(scheduleOf(plan))} te quedan {forecast.sessionsLeft} sesiones, unas{' '}
+        {forecast.hoursAvailable} h, y suelen hacer falta entre{' '}
         {forecast.hoursNeeded[0]} y {forecast.hoursNeeded[1]}.
         {forecast.verdict === 'muy_justo' &&
-          ` Para llegar al mínimo necesitarías unos ${forecast.minutesNeeded} min al día o una fecha posterior.`}
+          ` Para llegar al mínimo necesitarías unos ${forecast.minutesNeeded} min por sesión, más días o una fecha posterior.`}
         {forecast.unitsLeft > 0 &&
           ` Te quedan ${forecast.unitsLeft} unidades, unas ${String(forecast.unitsPerWeek).replace('.', ',')} por semana.`}
       </p>
       <button onClick={onEdit} className="min-h-[44px] font-semibold underline underline-offset-4">
-        Cambiar fecha o ritmo
+        Cambiar fecha, días o tiempo
       </button>
     </section>
   );
 }
+
+const SCHEDULE_OPTIONS: { kind: StudySchedule['kind']; label: string; detail: string }[] = [
+  { kind: 'daily', label: 'Todos los días', detail: 'Siete días por semana' },
+  { kind: 'alternate', label: 'Un día sí y otro no', detail: 'Para alternar con otra actividad' },
+  { kind: 'weekdays', label: 'Días fijos', detail: 'Eliges cuáles, por ejemplo lunes y jueves' },
+  { kind: 'flexible', label: 'Varios días por semana', detail: 'Decides sobre la marcha qué días' }
+];
 
 export function PlanForm({ onDone }: { onDone: () => void }) {
   const { state, setStudyPlan, showToast } = useAppStore();
@@ -85,10 +94,29 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
   const [examDate, setExamDate] = useState(plan && daysUntil(plan.examDate) > 0 ? plan.examDate : '');
   const [minutesPerDay, setMinutesPerDay] = useState(plan?.minutesPerDay || 60);
   const [startLevel, setStartLevel] = useState<StartLevel>(plan?.startLevel || 'A2');
-  const valid = Boolean(examDate) && daysUntil(examDate) > 0;
+  const saved = scheduleOf(plan);
+  const [kind, setKind] = useState<StudySchedule['kind']>(saved.kind);
+  const [startsToday, setStartsToday] = useState(saved.kind !== 'alternate' || !todayStatus(state).rest);
+  const [weekdays, setWeekdays] = useState<number[]>(saved.kind === 'weekdays' ? saved.days : []);
+  const [perWeek, setPerWeek] = useState(saved.kind === 'flexible' ? saved.perWeek : 3);
+
+  const schedule: StudySchedule =
+    kind === 'alternate'
+      ? { kind, startDate: startsToday ? today : addDays(today, 1) }
+      : kind === 'weekdays'
+        ? { kind, days: weekdays }
+        : kind === 'flexible'
+          ? { kind, perWeek }
+          : { kind };
+  const weeklyHours = Math.round((sessionsPerWeek(schedule) * minutesPerDay) / 6) / 10;
+  const hasDays = kind !== 'weekdays' || weekdays.length > 0;
+  const valid = Boolean(examDate) && daysUntil(examDate) > 0 && hasDays;
+
+  const toggleWeekday = (day: number) =>
+    setWeekdays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
 
   const save = () => {
-    setStudyPlan({ examDate, minutesPerDay, startLevel });
+    setStudyPlan({ examDate, minutesPerDay, startLevel, schedule });
     showToast('Plan guardado');
     onDone();
   };
@@ -98,7 +126,7 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
       <div>
         <h2 className="text-2xl font-bold">Tu plan de estudio</h2>
         <p className="text-slate-600 dark:text-slate-300">
-          Elige una fecha orientativa y cada día verás qué toca. Puedes cambiarla cuando quieras.
+          Elige una fecha orientativa y qué días estudias, y verás qué toca en cada sesión. Puedes cambiarla cuando quieras.
         </p>
       </div>
 
@@ -125,7 +153,69 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="space-y-2">
-        <p className="font-bold">¿Cuánto tiempo tienes al día?</p>
+        <p className="font-bold">¿Qué días estudias?</p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {SCHEDULE_OPTIONS.map((o) => (
+            <button
+              key={o.kind}
+              onClick={() => setKind(o.kind)}
+              aria-pressed={kind === o.kind}
+              className={`w-full text-left ${chip(kind === o.kind)}`}
+            >
+              {o.label}
+              <span className={`block text-xs font-normal ${kind === o.kind ? 'text-white dark:text-ink' : 'text-slate-600 dark:text-slate-400'}`}>
+                {o.detail}
+              </span>
+            </button>
+          ))}
+        </div>
+        {kind === 'alternate' && (
+          <div className="space-y-2 pt-1">
+            <p className="text-sm">¿Cuándo es tu próxima sesión?</p>
+            <div className="flex gap-2">
+              <button onClick={() => setStartsToday(true)} aria-pressed={startsToday} className={chip(startsToday)}>
+                Hoy
+              </button>
+              <button onClick={() => setStartsToday(false)} aria-pressed={!startsToday} className={chip(!startsToday)}>
+                Mañana
+              </button>
+            </div>
+          </div>
+        )}
+        {kind === 'weekdays' && (
+          <div className="grid grid-cols-7 gap-1.5 pt-1">
+            {WEEKDAYS.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => toggleWeekday(d.id)}
+                aria-label={d.name}
+                aria-pressed={weekdays.includes(d.id)}
+                className={`${chip(weekdays.includes(d.id))} !px-0`}
+              >
+                {d.short}
+              </button>
+            ))}
+          </div>
+        )}
+        {kind === 'flexible' && (
+          <div className="grid grid-cols-6 gap-1.5 pt-1">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <button
+                key={n}
+                onClick={() => setPerWeek(n)}
+                aria-label={n === 1 ? '1 día por semana' : `${n} días por semana`}
+                aria-pressed={perWeek === n}
+                className={`${chip(perWeek === n)} !px-0`}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <p className="font-bold">¿Cuánto dura cada sesión?</p>
         <div className="flex flex-wrap gap-2">
           {MINUTES.map((m) => (
             <button key={m} onClick={() => setMinutesPerDay(m)} className={chip(minutesPerDay === m)}>
@@ -133,6 +223,9 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
             </button>
           ))}
         </div>
+        {hasDays && (
+          <p className="text-sm text-slate-500">Son unas {String(weeklyHours).replace('.', ',')} horas por semana.</p>
+        )}
       </div>
 
       <div className="space-y-2">

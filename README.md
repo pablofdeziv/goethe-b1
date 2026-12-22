@@ -7,7 +7,7 @@ Aplicación web progresiva (**PWA**) ultrarrápida, *mobile-first* y optimizada 
 - **Sincronización multi-dispositivo (Firebase Free Tier):** Login con Email/Contraseña y Google Sign-In. Al iniciar sesión, fusiona automáticamente tu progreso local con la nube en tiempo real.
 - **Motor híbrido infinito:** Generador procedural local instantáneo + botón para generar lotes de 15 ejercicios, 20 flashcards o simulacros completos con **Google Gemini (BYOK)**. Todo el contenido IA queda guardado en tu **Banco Propio**.
 - **7 mazos SRS precargados (210 flashcards reales):** Conectores, Redemittel Schreiben, Redemittel Sprechen, Palabras Trampa, Verbos + Preposición, Vocabulario B1 y **60 Verbos Irregulares**.
-- **Plan de estudio diario:** eliges la fecha del examen (se puede cambiar), los minutos al día y tu nivel, y la app ordena las tareas de cada día.
+- **Plan de estudio diario:** eliges la fecha del examen (se puede cambiar), los días que estudias (a diario, un día sí y otro no, días fijos o varios por semana), los minutos por sesión y tu nivel, y la app ordena las tareas de cada sesión.
 - **Repaso de errores:** los fallos vuelven a los 0, 1 y 4 días, con su ejercicio original, hasta acertarlos tres veces.
 - **Vocabulario por temas:** 546 palabras y expresiones con ejemplo en 17 bloques.
 - **Dictados, un minuto de habla y Vida en Suiza:** frases para escribir de oído, grabación diaria corregida con Gemini, y 8 situaciones reales más suizo alemán básico.
