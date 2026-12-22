@@ -228,12 +228,12 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
     id: 'u19',
     code: 'U19',
     title: 'Konjunktiv II, Finalidad y n-Deklination',
-    subtitle: 'um...zu vs damit, infinitivo con/sin zu y sustantivos masculinos débiles',
+    subtitle: 'um...zu vs damit, wäre/hätte/würde y sustantivos masculinos débiles',
     level: 'B1',
     cefrLevel: 'B1',
     complete: true,
     estimatedMin: 18,
-    tags: ['um...zu', 'damit', 'zu + Infinitiv', 'n-Deklination'],
+    tags: ['um...zu', 'damit', 'Konjunktiv II', 'n-Deklination'],
     recommendedDrillMode: 'transform',
     sections: [
       {
@@ -245,8 +245,32 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
         ]
       },
       {
-        title: '2. n-Deklination (solo masculinos)',
-        summary: 'Sustantivos masculinos en -e (der Kollege, der Kunde, der Name) o terminados en -ant/-ent/-ist/-oge añaden "-n/-en" en Akk, Dat y Gen.',
+        title: '2. Konjunktiv II: deseos, consejos y condiciones irreales',
+        summary: 'Con sein, haben y los modales se usa la forma propia (wäre, hätte, könnte, müsste, sollte). Con los demás verbos, "würde + Infinitiv" al final.',
+        table: {
+          title: 'Formas que necesitas para el B1',
+          headers: ['Persona', 'sein', 'haben', 'können', 'otros verbos'],
+          rows: [
+            ['ich / er / sie / es', 'wäre', 'hätte', 'könnte', 'würde ... kaufen'],
+            ['du', 'wärst', 'hättest', 'könntest', 'würdest ... kaufen'],
+            ['wir / sie / Sie', 'wären', 'hätten', 'könnten', 'würden ... kaufen'],
+            ['ihr', 'wärt', 'hättet', 'könntet', 'würdet ... kaufen']
+          ]
+        },
+        bullets: [
+          'Condición irreal: Wenn + Konjunktiv II al final, Konjunktiv II + sujeto.',
+          'Consejo: "An deiner Stelle würde ich ..." o "Du solltest ...".',
+          'Pasado irreal: hätte/wäre + Partizip II (Ich hätte dich angerufen).'
+        ],
+        examples: [
+          { de: 'Wenn ich mehr Zeit hätte, würde ich jeden Tag Deutsch lernen.', es: 'Si tuviera más tiempo, estudiaría alemán todos los días.' },
+          { de: 'An deiner Stelle würde ich den Vertrag genau lesen.', es: 'Yo en tu lugar leería bien el contrato.' },
+          { de: 'Es wäre schön, wenn du am Samstag kommen könntest.', es: 'Sería bonito que pudieras venir el sábado.' }
+        ]
+      },
+      {
+        title: '3. n-Deklination (solo masculinos)',
+        summary: 'Sustantivos masculinos en -e (der Kollege, der Kunde) o terminados en -ant/-ent/-ist/-oge añaden "-n/-en" en Akk, Dat y Gen. "Der Name" es especial: den/dem Namen, pero Genitiv "des Namens".',
         table: {
           title: 'Declinación de der Kollege / der Kunde',
           headers: ['Caso', 'Singular', 'Plural'],
@@ -265,6 +289,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
     ],
     commonErrors: [
       { wrong: 'Ich lerne, damit die Prüfung zu bestehen.', right: 'Ich lerne, um die Prüfung zu bestehen.', tip: 'Con el mismo sujeto usa siempre um...zu + Infinitiv.' },
+      { wrong: 'Wenn ich würde Zeit haben, ...', right: 'Wenn ich Zeit hätte, ...', tip: 'Con haben y sein usa hätte y wäre, y pon el verbo al final tras wenn.' },
       { wrong: 'mit dem Kunde', right: 'mit dem Kunden', tip: 'der Kunde sigue la n-Deklination (añade -n).' }
     ]
   },
@@ -294,13 +319,41 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
           ]
         },
         examples: [
-          { de: 'Die Rechnung muss bis Montag bezahlt werden.', es: 'La factura debe ser pagada antes del lunes. (Pasiva modal)' },
-          { de: 'Statt zu klagen, sollten wir eine Lösung suchen.', es: 'En lugar de quejarnos, deberíamos buscar una solución.' }
+          { de: 'Ich kann entweder am Montag oder am Dienstag kommen.', es: 'Puedo venir o el lunes o el martes.' },
+          { de: 'Die Wohnung hat weder einen Balkon noch einen Keller.', es: 'El piso no tiene ni balcón ni trastero.' },
+          { de: 'Sowohl mein Bruder als auch ich arbeiten in Zürich.', es: 'Tanto mi hermano como yo trabajamos en Zúrich.' }
+        ]
+      },
+      {
+        title: '2. Pasiva con verbo modal',
+        summary: 'Modal conjugado en posición 2 + Partizip II + "werden" al final. Es la forma típica de normas, avisos y Hausordnungen.',
+        table: {
+          title: 'De activa a pasiva modal',
+          headers: ['Activa', 'Pasiva modal'],
+          rows: [
+            ['Man muss die Rechnung bezahlen.', 'Die Rechnung muss bezahlt werden.'],
+            ['Man darf hier keine Fahrräder abstellen.', 'Hier dürfen keine Fahrräder abgestellt werden.'],
+            ['Man kann den Termin verschieben.', 'Der Termin kann verschoben werden.']
+          ]
+        },
+        examples: [
+          { de: 'Die Rechnung muss bis Montag bezahlt werden.', es: 'La factura tiene que pagarse el lunes como muy tarde.' },
+          { de: 'Das Formular kann online ausgefüllt werden.', es: 'El formulario se puede rellenar por internet.' }
+        ]
+      },
+      {
+        title: '3. statt ... zu y ohne ... zu',
+        summary: 'Funcionan como "um ... zu": mismo sujeto en las dos partes e infinitivo con "zu" al final. "statt" = en lugar de; "ohne" = sin.',
+        examples: [
+          { de: 'Statt zu klagen, sollten wir eine Lösung suchen.', es: 'En lugar de quejarnos, deberíamos buscar una solución.' },
+          { de: 'Er hat den Vertrag unterschrieben, ohne ihn zu lesen.', es: 'Firmó el contrato sin leerlo.' }
         ]
       }
     ],
     commonErrors: [
-      { wrong: 'Er trinkt nicht weder Kaffee noch Tee.', right: 'Er trinkt weder Kaffee noch Tee.', tip: 'weder...noch ya niega; no añadas nicht.' }
+      { wrong: 'Er trinkt nicht weder Kaffee noch Tee.', right: 'Er trinkt weder Kaffee noch Tee.', tip: 'weder...noch ya niega; no añadas nicht.' },
+      { wrong: 'Die Rechnung muss bezahlt sein werden.', right: 'Die Rechnung muss bezahlt werden.', tip: 'Pasiva modal = modal + Partizip II + werden.' },
+      { wrong: 'Er ging, ohne sagen etwas.', right: 'Er ging, ohne etwas zu sagen.', tip: 'El infinitivo con zu va al final, después del objeto.' }
     ]
   },
   {
@@ -320,20 +373,33 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
         summary: 'Usa "ob" en preguntas sí/no y conserva la W- en abiertas (verbo al final). Para citar fuentes en Lesen/Schreiben usa "laut + Dat/Gen" o "behaupten, dass...".',
         examples: [
           { de: 'Können Sie mir sagen, ob die Wohnung noch frei ist?', es: '¿Puede decirme si el piso sigue libre?' },
+          { de: 'Ich weiß nicht, wann der Kurs beginnt.', es: 'No sé cuándo empieza el curso.' },
           { de: 'Laut einer Studie arbeiten immer mehr Menschen mobil.', es: 'Según un estudio, cada vez más personas trabajan en remoto.' }
         ]
       },
       {
         title: '2. Relativas con preposición y participios adjetivales',
         summary: 'La preposición del verbo se coloca justo delante del pronombre relativo y decide su caso. Partizip I (Infinitiv+-d) = acción activa/en curso; Partizip II = resultado pasivo.',
+        table: {
+          title: 'Participios como adjetivo',
+          headers: ['Forma', 'Ejemplo', 'Significado'],
+          rows: [
+            ['Partizip I', 'der wartende Kunde', 'el cliente que espera'],
+            ['Partizip I', 'die steigenden Preise', 'los precios que suben'],
+            ['Partizip II', 'das reparierte Velo', 'la bici reparada'],
+            ['Partizip II', 'die verlorenen Schlüssel', 'las llaves perdidas']
+          ]
+        },
         examples: [
+          { de: 'Die Kollegin, mit der ich arbeite, kommt aus Bern.', es: 'La compañera con la que trabajo es de Berna.' },
           { de: 'Das ist die Stelle, um die ich mich beworben habe.', es: 'Este es el puesto al que me postulé.' },
           { de: 'Die unterschriebenen Verträge liegen auf dem Schreibtisch.', es: 'Los contratos firmados están sobre el escritorio.' }
         ]
       }
     ],
     commonErrors: [
-      { wrong: 'die Stelle, für die ich mich beworben habe', right: 'die Stelle, um die ich mich beworben habe', tip: 'sich bewerben rige siempre um + Akk.' }
+      { wrong: 'die Stelle, für die ich mich beworben habe', right: 'die Stelle, um die ich mich beworben habe', tip: 'sich bewerben rige siempre um + Akk.' },
+      { wrong: 'Ich weiß nicht, ob kommt er.', right: 'Ich weiß nicht, ob er kommt.', tip: 'En la pregunta indirecta el verbo conjugado va al final.' }
     ]
   },
   {
@@ -360,13 +426,16 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
         title: '2. Reformulación y negociación oral',
         summary: 'Estructuras clave para demostrar nivel B1 sólido en Sprechen Teil 1 y Schreiben Aufgabe 2.',
         examples: [
+          { de: 'Ich sehe das anders, denn der Kurs ist ziemlich teuer.', es: 'Yo lo veo de otra manera, porque el curso es bastante caro.' },
+          { de: 'Wie wäre es, wenn wir uns am Bahnhof treffen?', es: '¿Qué te parece si quedamos en la estación?' },
           { de: 'Da es schon spät ist, sollten wir uns jetzt einigen.', es: 'Ya que es tarde, deberíamos ponernos de acuerdo ahora.' },
           { de: 'Mit anderen Worten: Ein hybrides Modell wäre für alle besser.', es: 'En otras palabras: un modelo híbrido sería mejor para todos.' }
         ]
       }
     ],
     commonErrors: [
-      { wrong: 'Je mehr ich übe, desto ich spreche besser.', right: 'Je mehr ich übe, desto besser spreche ich.', tip: 'Tras desto va inmediatamente el comparativo + el verbo.' }
+      { wrong: 'Je mehr ich übe, desto ich spreche besser.', right: 'Je mehr ich übe, desto besser spreche ich.', tip: 'Tras desto va inmediatamente el comparativo + el verbo.' },
+      { wrong: 'Ich bin einverstanden mit dein Vorschlag.', right: 'Ich bin mit deinem Vorschlag einverstanden.', tip: 'mit + Dativo; einverstanden suele cerrar la frase.' }
     ]
   },
   {
@@ -395,14 +464,33 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
           ]
         },
         examples: [
-          { de: 'Ich suche eine ruhige Wohnung mit einem kleinen Balkon.', es: 'Busco un piso tranquilo con un balcón pequeño.' }
+          { de: 'Der neue Nachbar hat uns mit den schweren Kisten geholfen.', es: 'El vecino nuevo nos ha ayudado con las cajas pesadas.' }
         ]
       },
       {
-        title: '2. Checklist de supervivencia el día del examen',
+        title: '2. Declinación tras ein / kein / mein y sin artículo',
+        summary: 'Cuando "ein" no muestra el género (Nom. masc., Nom./Akk. neutro), lo muestra el adjetivo: ein guter Mann, ein gutes Buch. Sin artículo, el adjetivo toma la terminación de der/die/das: kaltes Wasser, mit frischem Brot.',
+        table: {
+          title: 'Declinación tras ein / kein / mein',
+          headers: ['Caso', 'Mask.', 'Fem.', 'Neut.', 'Plural (keine)'],
+          rows: [
+            ['Nom', 'ein guter Mann', 'eine gute Frau', 'ein gutes Buch', 'keine guten Leute'],
+            ['Akk', 'einen guten Mann', 'eine gute Frau', 'ein gutes Buch', 'keine guten Leute'],
+            ['Dat', 'einem guten Mann', 'einer guten Frau', 'einem guten Buch', 'keinen guten Leuten'],
+            ['Gen', 'eines guten Mannes', 'einer guten Frau', 'eines guten Buches', 'keiner guten Leute']
+          ]
+        },
+        examples: [
+          { de: 'Ich suche eine ruhige Wohnung mit einem kleinen Balkon.', es: 'Busco un piso tranquilo con un balcón pequeño.' },
+          { de: 'Das ist ein interessantes Angebot.', es: 'Es una oferta interesante.' },
+          { de: 'Wir suchen freundliche Mitarbeiter mit guten Deutschkenntnissen.', es: 'Buscamos empleados amables con buenos conocimientos de alemán.' }
+        ]
+      },
+      {
+        title: '3. Checklist de supervivencia el día del examen',
         summary: 'Aplica esta rutina en los 4 módulos para no perder puntos por tiempo o formato.',
         bullets: [
-          'Lesen (65 min): lee primero las opciones y deja 3 min para pasar respuestas al Antwortbogen.',
+          'Lesen (65 min): lee primero las opciones y deja unos 5 min para pasar las respuestas al Antwortbogen.',
           'Hören (40 min): detecta palabras trampa (aber, doch, nicht, erst, schon, halb zehn).',
           'Schreiben (60 min): 5 min esquema + 50 min redacción + 5 min revisión de V2, verbo final y mayúsculas.',
           'Sprechen (15 min): mantén calma, usa Redemittel de rescate y formula siempre una pregunta real en Teil 3.'
@@ -413,7 +501,8 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
       }
     ],
     commonErrors: [
-      { wrong: 'mit einem kleiner Balkon', right: 'mit einem kleinen Balkon', tip: 'En Dativo/Genitivo tras artículo, el adjetivo lleva siempre -en.' }
+      { wrong: 'mit einem kleiner Balkon', right: 'mit einem kleinen Balkon', tip: 'En Dativo/Genitivo tras artículo, el adjetivo lleva siempre -en.' },
+      { wrong: 'ein interessante Angebot', right: 'ein interessantes Angebot', tip: '"ein" no marca el neutro, así que lo marca el adjetivo (-es).' }
     ]
   }
 ];

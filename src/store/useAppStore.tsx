@@ -16,7 +16,7 @@ import type {
   VocabEntry
 } from '../types';
 import { PRELOADED_FLASHCARDS } from '../data/flashcards';
-import { DEFAULT_EXAM_MODEL } from '../data/examModels';
+import { STATIC_EXAMS } from '../data/examModels';
 import {
   createDefaultState,
   fetchAndMergeCloudState,
@@ -25,11 +25,18 @@ import {
   pushStateToCloud,
   saveLocalState,
   subscribeCloudState,
-  todayISODate
+  todayISODate,
+  yesterdayISODate
 } from '../services/sync';
+import { clearExamDrafts } from '../services/examDrafts';
 import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
 import { computeNextSRS, isCardDue } from '../services/srs';
 import { speakGerman as audioSpeak } from '../services/audio';
+
+/** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
+function markDeleted(prev: UserPersistedState, id: string): Pick<UserPersistedState, 'deletedAt'> {
+  return { deletedAt: { ...(prev.deletedAt || {}), [id]: Date.now() } };
+}
 
 interface AppContextValue {
   state: UserPersistedState;
@@ -77,7 +84,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<string | null>(null);
   const pushTimerRef = useRef<number | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const ignoreNextRemoteRef = useRef(false);
+  const uidRef = useRef<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -95,31 +102,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [state.settings.darkMode]);
 
   // Persist locally on change + debounced push to Firestore if logged in
-  const schedulePersist = useCallback(
-    (next: UserPersistedState, activeUid?: string | null) => {
-      saveLocalState(next);
-      const uid = activeUid ?? user?.uid;
-      if (!uid || !isFirebaseConfigured) return;
+  const schedulePersist = useCallback((next: UserPersistedState) => {
+    saveLocalState(next);
+    if (!uidRef.current || !isFirebaseConfigured) return;
 
-      setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
-      if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
-      pushTimerRef.current = window.setTimeout(async () => {
-        try {
-          ignoreNextRemoteRef.current = true;
-          await pushStateToCloud(uid, next);
-          setSyncStatus('synced');
-        } catch (err) {
-          console.warn('Cloud push failed:', err);
-          setSyncStatus(navigator.onLine ? 'error' : 'offline');
-        } finally {
-          window.setTimeout(() => {
-            ignoreNextRemoteRef.current = false;
-          }, 300);
-        }
-      }, 650);
-    },
-    [user?.uid]
-  );
+    setSyncStatus(navigator.onLine ? 'syncing' : 'offline');
+    if (pushTimerRef.current) window.clearTimeout(pushTimerRef.current);
+    pushTimerRef.current = window.setTimeout(async () => {
+      pushTimerRef.current = null;
+      const uid = uidRef.current;
+      if (!uid) return;
+      try {
+        await pushStateToCloud(uid, stateRef.current);
+        setSyncStatus('synced');
+      } catch (err) {
+        console.warn('Cloud push failed:', err);
+        setSyncStatus(navigator.onLine ? 'error' : 'offline');
+      }
+    }, 650);
+  }, []);
 
   const mutateState = useCallback(
     (updater: (prev: UserPersistedState) => UserPersistedState) => {
@@ -147,6 +148,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         unsubscribeSnapshot = null;
       }
 
+      uidRef.current = fbUser?.uid ?? null;
       if (!fbUser) {
         setUser(null);
         setSyncStatus('local');
@@ -163,8 +165,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSyncStatus('syncing');
 
       try {
-        const merged = await fetchAndMergeCloudState(fbUser.uid, stateRef.current);
-        setState(merged);
+        const start = stateRef.current;
+        const merged = await fetchAndMergeCloudState(fbUser.uid, start);
+        if (uidRef.current !== fbUser.uid) return;
+        setState((prev) => {
+          if (prev === start) return merged;
+          // Se ha estudiado mientras se descargaba: se conserva y se vuelve a subir.
+          const next = { ...mergeStates(prev, merged), updatedAt: Date.now() };
+          schedulePersist(next);
+          return next;
+        });
         setSyncStatus('synced');
         showToast('Progreso sincronizado en la nube');
       } catch (err) {
@@ -172,17 +182,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setSyncStatus(navigator.onLine ? 'error' : 'offline');
       }
 
+      if (uidRef.current !== fbUser.uid) return;
       unsubscribeSnapshot = subscribeCloudState(
         fbUser.uid,
         (remote) => {
-          if (ignoreNextRemoteRef.current) return;
           setState((prev) => {
-            if (remote.updatedAt <= prev.updatedAt) return prev;
+            if (remote.updatedAt === prev.updatedAt) return prev;
             const merged = mergeStates(prev, remote);
             if (!merged.settings.syncApiKeyToCloud && prev.settings.geminiApiKey) {
               merged.settings.geminiApiKey = prev.settings.geminiApiKey;
             }
-            saveLocalState(merged);
+            // Si aquí hay cambios que la nube no tiene, se sube la mezcla para que nadie los pierda.
+            if (pushTimerRef.current || prev.updatedAt > remote.updatedAt) {
+              merged.updatedAt = Math.max(prev.updatedAt, remote.updatedAt) + 1;
+              schedulePersist(merged);
+            } else {
+              saveLocalState(merged);
+            }
             return merged;
           });
           setSyncStatus('synced');
@@ -195,7 +211,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubAuth();
       if (unsubscribeSnapshot) unsubscribeSnapshot();
     };
-  }, [showToast]);
+  }, [showToast, schedulePersist]);
 
   // Network online/offline badge refresh
   useEffect(() => {
@@ -227,12 +243,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         todayReviewed: prev.todayReviewed + amount
       };
     }
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(
-      yesterday.getDate()
-    ).padStart(2, '0')}`;
-    const continues = prev.lastStudyDate === yStr;
+    const continues = prev.lastStudyDate === yesterdayISODate();
     return {
       streakDays: continues ? prev.streakDays + 1 : 1,
       lastStudyDate: today,
@@ -300,6 +311,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         delete nextSrs[cardId];
         return {
           ...prev,
+          ...markDeleted(prev, cardId),
           customCards: prev.customCards.filter((c) => c.id !== cardId),
           srsStates: nextSrs
         };
@@ -322,6 +334,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (drillId: string) => {
       mutateState((prev) => ({
         ...prev,
+        ...markDeleted(prev, drillId),
         aiDrills: prev.aiDrills.filter((d) => d.id !== drillId)
       }));
     },
@@ -340,8 +353,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const deleteAIExam = useCallback(
     (examId: string) => {
+      clearExamDrafts(examId);
       mutateState((prev) => ({
         ...prev,
+        ...markDeleted(prev, examId),
         aiExams: prev.aiExams.filter((e) => e.id !== examId)
       }));
     },
@@ -383,6 +398,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (errorId: string) => {
       mutateState((prev) => ({
         ...prev,
+        ...markDeleted(prev, errorId),
         errorLog: prev.errorLog.filter((e) => e.id !== errorId)
       }));
     },
@@ -530,6 +546,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (entryId: string) => {
       mutateState((prev) => ({
         ...prev,
+        ...markDeleted(prev, entryId),
         aiVocabEntries: (prev.aiVocabEntries || []).filter((e) => e.id !== entryId)
       }));
     },
@@ -587,8 +604,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const resetAllProgress = useCallback(() => {
-    const fresh = createDefaultState();
-    fresh.settings = { ...stateRef.current.settings };
+    const now = Date.now();
+    const fresh: UserPersistedState = {
+      ...createDefaultState(),
+      updatedAt: now,
+      resetAt: now,
+      settings: { ...stateRef.current.settings }
+    };
+    clearExamDrafts();
     setState(fresh);
     schedulePersist(fresh);
     showToast('Progreso reiniciado');
@@ -596,6 +619,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     await signOutFirebase();
+    uidRef.current = null;
     setUser(null);
     setSyncStatus('local');
     showToast('Sesión cerrada (modo local activo)');
@@ -607,7 +631,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const allExams = useMemo(
-    () => [DEFAULT_EXAM_MODEL, ...state.aiExams],
+    () => [...STATIC_EXAMS, ...state.aiExams],
     [state.aiExams]
   );
 

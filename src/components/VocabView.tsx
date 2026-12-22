@@ -16,6 +16,7 @@ import {
 import { VOCAB_TOPICS } from '../data/vocabTopics';
 import { useAppStore } from '../store/useAppStore';
 import { generateAIVocabBatch } from '../services/gemini';
+import { shuffle } from '../services/drillUtils';
 import type { VocabEntry } from '../types';
 
 interface Props {
@@ -38,7 +39,8 @@ export function VocabView({ onOpenSettings }: Props) {
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'A1' | 'A2' | 'B1'>('ALL');
   const [showEs, setShowEs] = useState<Record<string, boolean>>({});
-  const [quizOpen, setQuizOpen] = useState(false);
+  // Preguntas del mini-quiz abierto, con las opciones ya mezcladas (null = cerrado)
+  const [quiz, setQuiz] = useState<{ entry: VocabEntry; options: string[] }[] | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [quizDone, setQuizDone] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
@@ -207,15 +209,29 @@ export function VocabView({ onOpenSettings }: Props) {
     const entries = allEntriesForTopic(selectedTopic.id).filter(
       (e) => levelFilter === 'ALL' || e.level === levelFilter
     );
-    const quizItems = entries.filter((e) => e.quizTarget && e.examples[0]?.de.includes(e.quizTarget)).slice(0, 5);
-    const optionsPool = entries.map((e) => e.quizTarget || e.word.split(',')[0].split(' ').pop() || '').filter(Boolean);
+    const quizPool = entries.filter((e) => e.quizTarget && e.examples[0]?.de.includes(e.quizTarget));
+
+    const openQuiz = () => {
+      setQuiz(
+        shuffle(quizPool)
+          .slice(0, 5)
+          .map((entry) => {
+            const others = shuffle(quizPool).filter((o) => o.quizTarget !== entry.quizTarget);
+            // Primero distractores del mismo tipo (sustantivo, verbo…), que obligan a pensar más.
+            const targets = [...others.filter((o) => o.kind === entry.kind), ...others].map((o) => o.quizTarget!);
+            const distractors = Array.from(new Set(targets)).slice(0, 3);
+            return { entry, options: shuffle([entry.quizTarget!, ...distractors]) };
+          })
+      );
+    };
 
     const handleFinishQuiz = () => {
-      const correct = quizItems.filter((q) => quizAnswers[q.id] === q.quizTarget).length;
-      const pct = quizItems.length ? Math.round((correct / quizItems.length) * 100) : 0;
+      if (!quiz) return;
+      const correct = quiz.filter(({ entry }) => quizAnswers[entry.id] === entry.quizTarget).length;
+      const pct = Math.round((correct / quiz.length) * 100);
       setQuizDone(true);
       recordVocabQuizScore(selectedTopic.id, pct);
-      showToast(`Mini-quiz completado: ${correct}/${quizItems.length} (${pct}%)`);
+      showToast(`Mini-quiz completado: ${correct}/${quiz.length} (${pct}%)`);
     };
 
     return (
@@ -224,7 +240,7 @@ export function VocabView({ onOpenSettings }: Props) {
           <button
             onClick={() => {
               setSelectedTopicId(null);
-              setQuizOpen(false);
+              setQuiz(null);
               setQuizDone(false);
               setQuizAnswers({});
             }}
@@ -234,17 +250,18 @@ export function VocabView({ onOpenSettings }: Props) {
             17 Tópicos
           </button>
           <div className="flex items-center gap-2">
-            {quizItems.length >= 2 && (
+            {quizPool.length >= 2 && (
               <button
                 onClick={() => {
-                  setQuizOpen((v) => !v);
+                  if (quiz) setQuiz(null);
+                  else openQuiz();
                   setQuizDone(false);
                   setQuizAnswers({});
                 }}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                {quizOpen ? 'Ver lista' : 'Mini-quiz'}
+                {quiz ? 'Ver lista' : 'Mini-quiz'}
               </button>
             )}
             <button
@@ -264,13 +281,11 @@ export function VocabView({ onOpenSettings }: Props) {
           <p className="text-xs text-slate-500">{selectedTopic.description}</p>
         </div>
 
-        {quizOpen ? (
+        {quiz ? (
           <div className="space-y-3">
-            {quizItems.map((q, idx) => {
+            {quiz.map(({ entry: q, options: opts }) => {
               const target = q.quizTarget!;
               const sentence = q.examples[0].de.replace(target, '_____');
-              const distractors = optionsPool.filter((o) => o && o !== target).slice(idx, idx + 3);
-              const opts = Array.from(new Set([target, ...distractors])).sort();
               return (
                 <div key={q.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
                   <p className="text-xs font-bold text-slate-500">{q.meaning}</p>

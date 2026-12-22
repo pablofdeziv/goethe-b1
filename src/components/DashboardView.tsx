@@ -18,6 +18,7 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { COURSE_UNITS } from '../data/units';
 import { isCardMastered } from '../services/srs';
+import { todayISODate, yesterdayISODate } from '../services/sync';
 import { ERROR_CATEGORY_LABELS, type ErrorCategory, type TabId } from '../types';
 import { ExpressSessionModal } from './ExpressSessionModal';
 
@@ -48,6 +49,12 @@ export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
     () => COURSE_UNITS.filter((u) => state.unitProgress[u.id]?.completed).length,
     [state.unitProgress]
   );
+
+  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy (o ayer, para la racha).
+  const today = todayISODate();
+  const todayReviewed = state.lastStudyDate === today ? state.todayReviewed : 0;
+  const streakDays =
+    state.lastStudyDate === today || state.lastStudyDate === yesterdayISODate() ? state.streakDays : 0;
 
   const bestModuleScore = (mod: 'lesen' | 'hoeren' | 'schreiben' | 'sprechen') => {
     const attempts = state.examHistory.filter((a) => a.module === mod);
@@ -118,7 +125,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
           <div className="space-y-1.5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
               <Flame className="w-3.5 h-3.5 text-amber-300" />
-              Racha: {state.streakDays} {state.streakDays === 1 ? 'día' : 'días'} · Hoy: {state.todayReviewed}
+              Racha: {streakDays} {streakDays === 1 ? 'día' : 'días'} · Hoy: {todayReviewed}
             </span>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               Listo para tu Goethe B1
@@ -336,7 +343,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
         )}
       </section>
 
-      <ExpressSessionModal open={expressOpen} onClose={() => setExpressOpen(false)} />
+      {expressOpen && <ExpressSessionModal open={expressOpen} onClose={() => setExpressOpen(false)} />}
     </div>
   );
 }

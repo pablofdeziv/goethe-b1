@@ -1,38 +1,52 @@
-import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, ChevronLeft, XCircle } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { CheckCircle2, XCircle } from 'lucide-react';
 import type { ExamModel } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
+import { useCountdown, useExamDraft } from '../../services/examDrafts';
+import { SimHeader } from './SimHeader';
 
 interface Props {
   exam: ExamModel;
   onExit: () => void;
 }
 
+interface LesenDraft {
+  part: 1 | 2 | 3 | 4 | 5;
+  answers: Record<string, string>;
+  secondsLeft: number;
+  submitted: boolean;
+}
+
+const RF_LABELS: Record<string, string> = { R: 'Richtig', F: 'Falsch' };
+
 export function LesenSim({ exam, onExit }: Props) {
   const { recordExamAttempt, logError, showToast } = useAppStore();
-  const [part, setPart] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(exam.lesen.durationMin * 60);
-
-  useEffect(() => {
-    if (submitted) return;
-    const t = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(t);
-  }, [submitted]);
+  const [draft, update, restart] = useExamDraft<LesenDraft>(
+    exam.id,
+    'lesen',
+    { part: 1, answers: {}, secondsLeft: exam.lesen.durationMin * 60, submitted: false },
+    (d) => !d.submitted && Object.keys(d.answers).length > 0
+  );
+  const { part, answers, secondsLeft, submitted } = draft;
+  const setPart = (next: LesenDraft['part']) => update({ part: next });
+  useCountdown(!submitted, update);
 
   const setAns = (id: string, val: string) => {
     if (submitted) return;
-    setAnswers((prev) => ({ ...prev, [id]: val }));
+    update((prev) => ({ answers: { ...prev.answers, [id]: val } }));
   };
 
-  const allItems = [
-    ...exam.lesen.t1.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T1' })),
-    ...exam.lesen.t2.article1.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2' })),
-    ...exam.lesen.t2.article2.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2' })),
-    ...exam.lesen.t3.items.map((i) => ({ id: i.id, answer: i.answer, label: i.situation, exp: i.explanation, part: 'T3' })),
-    ...exam.lesen.t4.items.map((i) => ({ id: i.id, answer: i.answer, label: `${i.name}: ${i.text.slice(0, 60)}…`, exp: i.explanation, part: 'T4' })),
-    ...exam.lesen.t5.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T5' }))
+  // `text` traduce la letra elegida a su contenido, para que el Registro de Errores se entienda solo.
+  const adText = (letter: string) =>
+    letter === '0' ? '0 (ningún anuncio)' : `[${letter}] ${exam.lesen.t3.ads.find((a) => a.letter === letter)?.title || ''}`;
+
+  const allItems: { id: string; answer: string; label: string; exp: string; part: string; text: (a: string) => string }[] = [
+    ...exam.lesen.t1.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T1', text: (a: string) => RF_LABELS[a] })),
+    ...exam.lesen.t2.article1.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2', text: (a: string) => i.options[a as 'a' | 'b' | 'c'] })),
+    ...exam.lesen.t2.article2.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2', text: (a: string) => i.options[a as 'a' | 'b' | 'c'] })),
+    ...exam.lesen.t3.items.map((i) => ({ id: i.id, answer: i.answer, label: i.situation, exp: i.explanation, part: 'T3', text: adText })),
+    ...exam.lesen.t4.items.map((i) => ({ id: i.id, answer: i.answer, label: `${i.name}: ${i.text.slice(0, 60)}…`, exp: i.explanation, part: 'T4', text: (a: string) => a })),
+    ...exam.lesen.t5.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T5', text: (a: string) => i.options[a as 'a' | 'b' | 'c'] }))
   ];
 
   const correctCount = allItems.filter((it) => answers[it.id] === it.answer).length;
@@ -41,7 +55,7 @@ export function LesenSim({ exam, onExit }: Props) {
   const passed = correctCount >= Math.ceil(maxItems * 0.6);
 
   const handleSubmit = () => {
-    setSubmitted(true);
+    update({ submitted: true });
     recordExamAttempt({
       modelId: exam.id,
       modelTitle: exam.title,
@@ -58,33 +72,34 @@ export function LesenSim({ exam, onExit }: Props) {
           category: 'C',
           source: `Lesen ${it.part}`,
           prompt: it.label,
-          userAnswer: answers[it.id],
-          correctAnswer: it.answer,
+          userAnswer: it.text(answers[it.id]),
+          correctAnswer: it.text(it.answer),
           explanation: it.exp
         });
       }
     });
-    showToast(`Lesen corregido: ${correctCount}/${maxItems} (${pct}%)`);
+    showToast(`${secondsLeft === 0 ? 'Tiempo terminado. ' : ''}Lesen corregido: ${correctCount}/${maxItems} (${pct}%)`);
   };
 
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const ss = String(secondsLeft % 60).padStart(2, '0');
+  // Como en el examen real: al acabarse el tiempo se corrige lo que haya.
+  useEffect(() => {
+    if (secondsLeft === 0 && !submitted) handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, submitted]);
 
   return (
     <div className="space-y-4 animate-fade-up">
-      <div className="flex items-center justify-between gap-2">
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <ChevronLeft className="w-4 h-4" /> Simulador
-        </button>
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold">
-            <Clock className="w-3.5 h-3.5 text-brand-600" /> {mm}:{ss}
-          </span>
-          <span className="text-xs font-bold text-slate-500">
-            {Object.keys(answers).length}/{maxItems}
-          </span>
-        </div>
-      </div>
+      <SimHeader
+        onExit={onExit}
+        onRestart={restart}
+        confirmRestart={!submitted}
+        canRestart={submitted || Object.keys(answers).length > 0}
+        secondsLeft={secondsLeft}
+      >
+        <span className="text-xs font-bold text-slate-500">
+          {Object.keys(answers).length}/{maxItems}
+        </span>
+      </SimHeader>
 
       {submitted && (
         <div className={`p-4 rounded-2xl border flex items-center justify-between ${passed ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40 dark:border-emerald-800' : 'bg-rose-50 border-rose-200 dark:bg-rose-950/40 dark:border-rose-800'}`}>
@@ -313,7 +328,7 @@ export function LesenSim({ exam, onExit }: Props) {
 
       {!submitted && (
         <button
-          onClick={handleSubmit}
+          onClick={() => handleSubmit()}
           className="w-full py-4 rounded-2xl bg-brand-600 text-white font-extrabold text-base shadow-md"
         >
           Corregir Lesen ({Object.keys(answers).length}/{maxItems} respondidas)

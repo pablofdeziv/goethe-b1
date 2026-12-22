@@ -7,8 +7,8 @@ Aplicación web progresiva (**PWA**) ultrarrápida, *mobile-first* y optimizada 
 - **Sincronización multi-dispositivo (Firebase Free Tier):** Login con Email/Contraseña y Google Sign-In. Al iniciar sesión, fusiona automáticamente tu progreso local con la nube en tiempo real.
 - **Motor híbrido infinito:** Generador procedural local instantáneo + botón para generar lotes de 15 ejercicios, 20 flashcards o simulacros completos con **Google Gemini (BYOK)**. Todo el contenido IA queda guardado en tu **Banco Propio**.
 - **7 mazos SRS precargados (210 flashcards reales):** Conectores, Redemittel Schreiben, Redemittel Sprechen, Palabras Trampa, Verbos + Preposición, Vocabulario B1 y **60 Verbos Irregulares**.
-- **Curso B1 con audio y notas de Suiza:** Puente A1–A2 + U16, U17 y U18 completas, además de U19–U23 estructuradas.
-- **Simulador oficial Goethe B1:** Lesen (65 min, 30 ítems), Hören (40 min, 30 ítems con TTS multi-voz), Schreiben (60 min, 3 tareas + rúbrica IA) y Sprechen (15 min, 3 partes, 5 láminas, grabadora `MediaRecorder` iOS y diálogo IA).
+- **Curso A1–B1 con audio y notas de Suiza:** 24 unidades (8 de A1, 8 de A2 y 8 de B1) con ejercicios propios en el Gimnasio.
+- **Simulador en formato Goethe B1 con 2 exámenes incluidos:** guarda en el dispositivo los simulacros a medias y corrige Lesen y Hören al acabarse el tiempo. Lesen (65 min, 30 ítems), Hören (40 min, 30 ítems con TTS multi-voz), Schreiben (60 min, 3 tareas + rúbrica IA) y Sprechen (15 min, 3 partes, 5 láminas, grabadora `MediaRecorder` iOS y diálogo IA).
 
 ---
 

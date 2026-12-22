@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Clock, Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock, Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { ExamModel, SchreibenEvaluation } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 import { evaluateSchreiben } from '../../services/gemini';
+import { useCountdown, useExamDraft } from '../../services/examDrafts';
+import { SimHeader } from './SimHeader';
 
 interface Props {
   exam: ExamModel;
@@ -10,25 +12,38 @@ interface Props {
   onOpenSettings: () => void;
 }
 
+interface SchreibenDraft {
+  taskIdx: number;
+  texts: Record<string, string>;
+  evals: Record<string, SchreibenEvaluation>;
+  secondsLeft: number;
+}
+
+const DURATION_SEC = 60 * 60;
+
 export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
   const { state, recordExamAttempt, logError, showToast } = useAppStore();
-  const [taskIdx, setTaskIdx] = useState(0);
-  const [texts, setTexts] = useState<Record<string, string>>({});
-  const [evals, setEvals] = useState<Record<string, SchreibenEvaluation>>({});
+  const [draft, update, restart] = useExamDraft<SchreibenDraft>(
+    exam.id,
+    'schreiben',
+    { taskIdx: 0, texts: {}, evals: {}, secondsLeft: DURATION_SEC },
+    (d) => Object.values(d.texts).some((t) => t.trim())
+  );
+  const { taskIdx, texts, evals, secondsLeft } = draft;
+  const timeUp = secondsLeft === 0;
+  useCountdown(!timeUp, update);
   const [showRedemittel, setShowRedemittel] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(60 * 60);
-
-  useEffect(() => {
-    const t = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(t);
-  }, []);
 
   const task = exam.schreiben[taskIdx];
   const userText = texts[task.id] || '';
   const wordCount = userText.trim() ? userText.trim().split(/\s+/).length : 0;
   const underHalf = wordCount > 0 && wordCount < task.minWordsWarning;
   const evaluation = evals[task.id];
+
+  const setText = (next: (text: string) => string) => {
+    update((p) => ({ texts: { ...p.texts, [task.id]: next(p.texts[task.id] || '') } }));
+  };
 
   const handleEvaluate = async () => {
     if (!state.settings.geminiApiKey) {
@@ -48,7 +63,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
         task,
         userText
       });
-      setEvals((p) => ({ ...p, [task.id]: result }));
+      update((p) => ({ evals: { ...p.evals, [task.id]: result } }));
       const pct = Math.round((result.totalScore / result.maxScore) * 100);
       recordExamAttempt({
         modelId: exam.id,
@@ -58,7 +73,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
         maxScore: result.maxScore,
         percentage: pct,
         passed: result.passed,
-        durationSec: 60 * 60 - secondsLeft,
+        durationSec: DURATION_SEC - secondsLeft,
         feedbackSummary: result.summary
       });
       result.keyMistakes?.slice(0, 4).forEach((m) => {
@@ -79,26 +94,32 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
     }
   };
 
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const ss = String(secondsLeft % 60).padStart(2, '0');
-
   return (
     <div className="space-y-4 animate-fade-up">
-      <div className="flex items-center justify-between gap-2">
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <ChevronLeft className="w-4 h-4" /> Simulador
-        </button>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold">
-          <Clock className="w-3.5 h-3.5 text-violet-600" /> {mm}:{ss}
-        </span>
-      </div>
+      <SimHeader
+        onExit={onExit}
+        onRestart={restart}
+        confirmRestart={Object.keys(texts).length > 0}
+        canRestart={!busy && (timeUp || Object.keys(texts).length > 0)}
+        secondsLeft={secondsLeft}
+        clockClass="text-violet-600"
+      />
+
+      {timeUp && (
+        <div className="p-4 rounded-2xl border bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 flex items-start gap-2 text-sm">
+          <Clock className="w-5 h-5 shrink-0 text-amber-600" />
+          <p>
+            <strong>Tiempo terminado.</strong> Como en el examen, ya no puedes cambiar los textos, pero sí evaluarlos con la IA.
+          </p>
+        </div>
+      )}
 
       {/* Task switcher */}
       <div className="grid grid-cols-3 gap-2">
         {exam.schreiben.map((t, idx) => (
           <button
             key={t.id}
-            onClick={() => setTaskIdx(idx)}
+            onClick={() => update({ taskIdx: idx })}
             className={`py-2.5 px-2 rounded-2xl text-xs font-bold border transition ${
               taskIdx === idx
                 ? 'bg-violet-600 text-white border-violet-600'
@@ -139,9 +160,8 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
               {task.redemittel.map((r, i) => (
                 <button
                   key={i}
-                  onClick={() =>
-                    setTexts((p) => ({ ...p, [task.id]: (p[task.id] ? `${p[task.id]}\n` : '') + r }))
-                  }
+                  disabled={timeUp}
+                  onClick={() => setText((text) => (text ? `${text}\n` : '') + r)}
                   className="w-full text-left px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-xs font-medium text-violet-900 dark:text-violet-200 hover:bg-violet-100 transition"
                 >
                   + {r}
@@ -167,7 +187,8 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
         <textarea
           rows={9}
           value={userText}
-          onChange={(e) => setTexts((p) => ({ ...p, [task.id]: e.target.value }))}
+          readOnly={timeUp}
+          onChange={(e) => setText(() => e.target.value)}
           placeholder="Escribe tu texto en alemán aquí (toca un Redemittel arriba para insertarlo)..."
           className="w-full p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-violet-500 outline-none leading-relaxed text-sm"
         />

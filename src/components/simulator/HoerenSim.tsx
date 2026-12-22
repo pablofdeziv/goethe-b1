@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, Play, Square, Clock, Eye, EyeOff, CheckCircle2, XCircle, Volume2 } from 'lucide-react';
+import { Play, Square, Eye, EyeOff, CheckCircle2, XCircle, Volume2 } from 'lucide-react';
 import type { AudioLine, ExamModel } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
+import { useCountdown, useExamDraft } from '../../services/examDrafts';
+import { SimHeader } from './SimHeader';
 import { getSpeakerProfile, speakDialogue, stopSpeaking } from '../../services/audio';
 
 interface Props {
@@ -9,26 +11,41 @@ interface Props {
   onExit: () => void;
 }
 
+interface HoerenDraft {
+  part: 1 | 2 | 3 | 4;
+  answers: Record<string, string>;
+  playCounts: Record<string, number>;
+  trainingMode: boolean;
+  secondsLeft: number;
+  submitted: boolean;
+}
+
+const RF_LABELS: Record<string, string> = { R: 'Richtig', F: 'Falsch' };
+
 const OFFICIAL_PLAYS: Record<1 | 2 | 3 | 4, number> = { 1: 2, 2: 1, 3: 1, 4: 2 };
 
 export function HoerenSim({ exam, onExit }: Props) {
   const { state, recordExamAttempt, logError, showToast } = useAppStore();
-  const [part, setPart] = useState<1 | 2 | 3 | 4>(1);
-  const [trainingMode, setTrainingMode] = useState(true);
+  const [draft, update, restart] = useExamDraft<HoerenDraft>(
+    exam.id,
+    'hoeren',
+    {
+      part: 1,
+      answers: {},
+      playCounts: {},
+      trainingMode: true,
+      secondsLeft: exam.hoeren.durationMin * 60,
+      submitted: false
+    },
+    (d) => !d.submitted && Object.keys(d.answers).length > 0
+  );
+  const { part, answers, playCounts, trainingMode, secondsLeft, submitted } = draft;
   const [showTranscript, setShowTranscript] = useState<Record<string, boolean>>({});
-  const [playCounts, setPlayCounts] = useState<Record<string, number>>({});
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [activeLineIdx, setActiveLineIdx] = useState(-1);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(exam.hoeren.durationMin * 60);
   const signalRef = useRef<{ cancelled: boolean }>({ cancelled: false });
 
-  useEffect(() => {
-    if (submitted) return;
-    const t = window.setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => window.clearInterval(t);
-  }, [submitted]);
+  useCountdown(!submitted, update);
 
   useEffect(() => {
     return () => {
@@ -58,7 +75,7 @@ export function HoerenSim({ exam, onExit }: Props) {
     const signal = { cancelled: false };
     signalRef.current = signal;
     setPlayingId(key);
-    setPlayCounts((p) => ({ ...p, [key]: (p[key] || 0) + 1 }));
+    update((p) => ({ playCounts: { ...p.playCounts, [key]: (p.playCounts[key] || 0) + 1 } }));
     speakDialogue(lines, {
       rate: state.settings.audioRate,
       preferredVoiceURI: state.settings.preferredVoiceURI,
@@ -73,17 +90,18 @@ export function HoerenSim({ exam, onExit }: Props) {
 
   const setAns = (id: string, val: string) => {
     if (submitted) return;
-    setAnswers((p) => ({ ...p, [id]: val }));
+    update((p) => ({ answers: { ...p.answers, [id]: val } }));
   };
 
-  const allItems = [
+  // `text` traduce la letra elegida a su contenido, para que el Registro de Errores se entienda solo.
+  const allItems: { id: string; answer: string; label: string; exp: string; part: string; text: (a: string) => string }[] = [
     ...exam.hoeren.t1.flatMap((c) => [
-      { id: `${c.id}-rf`, answer: c.rfItem.answer, label: c.rfItem.statement, exp: c.rfItem.explanation, part: 'T1' },
-      { id: `${c.id}-mc`, answer: c.mcItem.answer, label: c.mcItem.question, exp: c.mcItem.explanation, part: 'T1' }
+      { id: `${c.id}-rf`, answer: c.rfItem.answer, label: c.rfItem.statement, exp: c.rfItem.explanation, part: 'T1', text: (a: string) => RF_LABELS[a] },
+      { id: `${c.id}-mc`, answer: c.mcItem.answer, label: c.mcItem.question, exp: c.mcItem.explanation, part: 'T1', text: (a: string) => c.mcItem.options[a as 'a' | 'b' | 'c'] }
     ]),
-    ...exam.hoeren.t2.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2' })),
-    ...exam.hoeren.t3.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T3' })),
-    ...exam.hoeren.t4.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T4' }))
+    ...exam.hoeren.t2.items.map((i) => ({ id: i.id, answer: i.answer, label: i.question, exp: i.explanation, part: 'T2', text: (a: string) => i.options[a as 'a' | 'b' | 'c'] })),
+    ...exam.hoeren.t3.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T3', text: (a: string) => RF_LABELS[a] })),
+    ...exam.hoeren.t4.items.map((i) => ({ id: i.id, answer: i.answer, label: i.statement, exp: i.explanation, part: 'T4', text: (a: string) => exam.hoeren.t4.speakers[a as 'a' | 'b' | 'c'] }))
   ];
 
   const correctCount = allItems.filter((it) => answers[it.id] === it.answer).length;
@@ -93,7 +111,7 @@ export function HoerenSim({ exam, onExit }: Props) {
 
   const handleSubmit = () => {
     handleStop();
-    setSubmitted(true);
+    update({ submitted: true });
     recordExamAttempt({
       modelId: exam.id,
       modelTitle: exam.title,
@@ -110,14 +128,20 @@ export function HoerenSim({ exam, onExit }: Props) {
           category: 'C',
           source: `Hören ${it.part}`,
           prompt: it.label,
-          userAnswer: answers[it.id],
-          correctAnswer: it.answer,
+          userAnswer: it.text(answers[it.id]),
+          correctAnswer: it.text(it.answer),
           explanation: it.exp
         });
       }
     });
-    showToast(`Hören corregido: ${correctCount}/${maxItems}`);
+    showToast(`${secondsLeft === 0 ? 'Tiempo terminado. ' : ''}Hören corregido: ${correctCount}/${maxItems}`);
   };
+
+  // Como en el examen real: al acabarse el tiempo se corrige lo que haya.
+  useEffect(() => {
+    if (secondsLeft === 0 && !submitted) handleSubmit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [secondsLeft, submitted]);
 
   const renderAudioControls = (key: string, lines: AudioLine[], maxPlays: number, title: string) => {
     const used = playCounts[key] || 0;
@@ -183,30 +207,27 @@ export function HoerenSim({ exam, onExit }: Props) {
     );
   };
 
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
-  const ss = String(secondsLeft % 60).padStart(2, '0');
-
   return (
     <div className="space-y-4 animate-fade-up">
-      <div className="flex items-center justify-between gap-2">
-        <button onClick={() => { handleStop(); onExit(); }} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <ChevronLeft className="w-4 h-4" /> Simulador
-        </button>
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-mono font-bold">
-          <Clock className="w-3.5 h-3.5 text-indigo-600" /> {mm}:{ss}
-        </span>
-      </div>
+      <SimHeader
+        onExit={() => { handleStop(); onExit(); }}
+        onRestart={() => { handleStop(); setShowTranscript({}); restart(); }}
+        confirmRestart={!submitted}
+        canRestart={submitted || Object.keys(answers).length > 0}
+        secondsLeft={secondsLeft}
+        clockClass="text-indigo-600"
+      />
 
       {/* Mode Toggle: Entrenamiento vs Examen */}
       <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
         <button
-          onClick={() => setTrainingMode(true)}
+          onClick={() => update({ trainingMode: true })}
           className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${trainingMode ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm' : 'text-slate-500'}`}
         >
           Entrenamiento (transcripción + repetir)
         </button>
         <button
-          onClick={() => { setTrainingMode(false); setShowTranscript({}); }}
+          onClick={() => { update({ trainingMode: false }); setShowTranscript({}); }}
           className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${!trainingMode ? 'bg-white dark:bg-slate-900 text-rose-600 shadow-sm' : 'text-slate-500'}`}
         >
           Examen oficial (2/1/1/2x)
@@ -228,7 +249,7 @@ export function HoerenSim({ exam, onExit }: Props) {
         {([1, 2, 3, 4] as const).map((p) => (
           <button
             key={p}
-            onClick={() => { handleStop(); setPart(p); }}
+            onClick={() => { handleStop(); update({ part: p }); }}
             className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition ${
               part === p ? 'bg-indigo-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'
             }`}

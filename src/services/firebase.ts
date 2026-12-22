@@ -76,6 +76,26 @@ export function getFirebaseDb(): Firestore | null {
   return dbInstance;
 }
 
+const AUTH_ERRORS_ES: Record<string, string> = {
+  'auth/invalid-credential': 'Email o contraseña incorrectos.',
+  'auth/wrong-password': 'Email o contraseña incorrectos.',
+  'auth/user-not-found': 'Email o contraseña incorrectos.',
+  'auth/invalid-email': 'El email no es válido.',
+  'auth/email-already-in-use': 'Ya existe una cuenta con ese email. Inicia sesión.',
+  'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+  'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+  'auth/network-request-failed': 'No hay conexión con el servidor. Revisa tu conexión a internet.',
+  'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permite las ventanas emergentes o usa email y contraseña.',
+  'auth/popup-closed-by-user': 'Se cerró la ventana de Google antes de terminar.',
+  'auth/unauthorized-domain': 'Este dominio no está autorizado en Firebase (Authentication → Settings → Authorized domains).',
+  'auth/operation-not-allowed': 'Este método de acceso no está activado en Firebase (Authentication → Sign-in method).'
+};
+
+function toSpanishAuthError(err: unknown): Error {
+  const code = (err as { code?: string } | null)?.code || '';
+  return new Error(AUTH_ERRORS_ES[code] || `No se pudo iniciar sesión${code ? ` (${code})` : ''}.`);
+}
+
 export async function signInWithGoogle(): Promise<User> {
   if (!authInstance) throw new Error('Firebase no está configurado en este despliegue (Modo Invitado activo).');
   const provider = new GoogleAuthProvider();
@@ -84,24 +104,28 @@ export async function signInWithGoogle(): Promise<User> {
     const result = await signInWithPopup(authInstance, provider);
     return result.user;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : '';
-    if (/popup-blocked|popup-closed/i.test(msg)) {
-      throw new Error('Safari/navegador bloqueó la ventana emergente. Permite popups o usa Email/Contraseña.');
-    }
-    throw err;
+    throw toSpanishAuthError(err);
   }
 }
 
 export async function signInEmail(email: string, password: string): Promise<User> {
   if (!authInstance) throw new Error('Firebase no está configurado en este despliegue.');
-  const result = await signInWithEmailAndPassword(authInstance, email, password);
-  return result.user;
+  try {
+    const result = await signInWithEmailAndPassword(authInstance, email, password);
+    return result.user;
+  } catch (err) {
+    throw toSpanishAuthError(err);
+  }
 }
 
 export async function registerEmail(email: string, password: string): Promise<User> {
   if (!authInstance) throw new Error('Firebase no está configurado en este despliegue.');
-  const result = await createUserWithEmailAndPassword(authInstance, email, password);
-  return result.user;
+  try {
+    const result = await createUserWithEmailAndPassword(authInstance, email, password);
+    return result.user;
+  } catch (err) {
+    throw toSpanishAuthError(err);
+  }
 }
 
 export async function signOutFirebase(): Promise<void> {

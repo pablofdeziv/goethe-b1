@@ -1,4 +1,5 @@
 import type { ExamModel } from '../types';
+import { EXAM_MODEL_2 } from './examModel2';
 
 export const DEFAULT_EXAM_MODEL: ExamModel = {
   id: 'modelltest-1',
@@ -114,7 +115,7 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
     },
     t5: {
       title: 'Hausordnung – Wohnanlage Lindenhof',
-      text: `1. Ruhezeiten: Von 22:00 bis 06:00 Uhr sowie sonntags ganztägig gilt Nachtruhe. Musik und laute Haushaltsgeräte (z. B. Staubsauger, Waschmaschine) sind in diesen Zeiten nicht gestattet.
+      text: `1. Ruhezeiten: Von 22:00 bis 06:00 Uhr sowie sonntags ganztägig gilt Ruhezeit. Musik und laute Haushaltsgeräte (z. B. Staubsauger, Waschmaschine) sind in diesen Zeiten nicht gestattet.
 2. Waschküche: Die Nutzung der gemeinsamen Waschmaschine ist nur nach Eintragung in den Waschplan möglich. Bitte reinigen Sie das Flusensieb nach jedem Waschgang.
 3. Fahrräder und Kinderwagen: Fahrräder müssen im Fahrradkeller abgestellt werden. Das Abstellen im Treppenhaus oder auf dem Trottoir direkt vor dem Eingang ist aus Sicherheitsgründen verboten.
 4. Abfall: Papier, Glas und PET-Flaschen sind getrennt zu entsorgen. Hausmüll darf ausschließlich in den offiziellen Gebührensäcken der Gemeinde in den Container geworfen werden.`,
@@ -384,3 +385,5 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
     }
   }
 };
+
+export const STATIC_EXAMS: ExamModel[] = [DEFAULT_EXAM_MODEL, EXAM_MODEL_2];

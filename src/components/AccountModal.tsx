@@ -18,6 +18,7 @@ import {
 import { useAppStore } from '../store/useAppStore';
 import { registerEmail, signInEmail, signInWithGoogle } from '../services/firebase';
 import { exportStateAsJSON, parseImportedJSON } from '../services/sync';
+import { GEMINI_MODELS, resolveGeminiModel } from '../services/geminiModels';
 import { getGermanVoices, type VoiceOption } from '../services/audio';
 
 interface AccountModalProps {
@@ -304,13 +305,15 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                 <div className="flex items-center justify-between gap-3">
                   <label className="text-xs text-slate-600 dark:text-slate-400">Modelo Gemini:</label>
                   <select
-                    value={state.settings.geminiModel}
+                    value={resolveGeminiModel(state.settings.geminiModel)}
                     onChange={(e) => updateSettings({ geminiModel: e.target.value })}
                     className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium"
                   >
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (recomendado)</option>
-                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    {GEMINI_MODELS.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">

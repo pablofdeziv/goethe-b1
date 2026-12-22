@@ -286,8 +286,8 @@ export const PREPOSITION_MAP: {
     title: 'Solo Acusativo',
     preps: ['durch', 'für', 'gegen', 'ohne', 'um', 'bis', 'entlang'],
     rule: 'Truco: F-U-D-G-O (für, um, durch, gegen, ohne).',
-    example: 'Ich bewerbe mich für den Job und fahre durch die Stadt.',
-    es: 'Me postulo al trabajo y cruzo la ciudad.'
+    example: 'Ich lerne für die Prüfung und fahre durch die Stadt.',
+    es: 'Estudio para el examen y cruzo la ciudad.'
   },
   {
     caseKey: 'dat',
@@ -404,9 +404,9 @@ export const ARTICLE_FLASH_POOL: ArticleNounItem[] = [
   { id: 'an-5', noun: 'Möglichkeit', article: 'die', plural: 'die Möglichkeiten', es: 'posibilidad', hint: '-keit → siempre die' },
   { id: 'an-6', noun: 'Gesundheit', article: 'die', plural: '–', es: 'salud', hint: '-heit → siempre die' },
   { id: 'an-7', noun: 'Dokument', article: 'das', plural: 'die Dokumente', es: 'documento', hint: '-ment → casi siempre das' },
-  { id: 'an-8', noun: 'Studium', article: 'das', plural: 'die Studien', es: 'estudios universitarios', hint: '-um → siempre das' },
+  { id: 'an-8', noun: 'Studium', article: 'das', plural: 'die Studien', es: 'estudios universitarios', hint: '-um → casi siempre das' },
   { id: 'an-9', noun: 'Frühling', article: 'der', plural: 'die Frühlinge', es: 'primavera', hint: '-ling y estaciones → der' },
-  { id: 'an-10', noun: 'Motor', article: 'der', plural: 'die Motoren', es: 'motor', hint: '-or → siempre der' },
+  { id: 'an-10', noun: 'Motor', article: 'der', plural: 'die Motoren', es: 'motor', hint: '-or → casi siempre der' },
   { id: 'an-11', noun: 'Ergebnis', article: 'das', plural: 'die Ergebnisse', es: 'resultado', hint: '-nis → mayoría das' },
   { id: 'an-12', noun: 'Bewerbung', article: 'die', plural: 'die Bewerbungen', es: 'candidatura / solicitud', hint: '-ung → siempre die' },
   { id: 'an-13', noun: 'Velo', article: 'das', plural: 'die Velos', es: 'bicicleta (CH)', hint: 'Préstamo neutro suizo (das Fahrrad / das Velo)' },
@@ -414,7 +414,7 @@ export const ARTICLE_FLASH_POOL: ArticleNounItem[] = [
   { id: 'an-15', noun: 'Mädchen', article: 'das', plural: 'die Mädchen', es: 'chica / niña', hint: '-chen → SIEMPRE das (diminutivo)' },
   { id: 'an-16', noun: 'Schlüssel', article: 'der', plural: 'die Schlüssel', es: 'llave', hint: 'Suele ser der; plural idéntico' },
   { id: 'an-17', noun: 'Rechnung', article: 'die', plural: 'die Rechnungen', es: 'factura', hint: '-ung → siempre die' },
-  { id: 'an-18', noun: 'Ticket', article: 'das', plural: 'die Tickets', es: 'billete (D/CH: Billet)', hint: 'Anglicismo neutro: das Ticket / das Billet' },
+  { id: 'an-18', noun: 'Ticket', article: 'das', plural: 'die Tickets', es: 'billete (CH: das Billett)', hint: 'Anglicismo neutro: das Ticket / das Billett' },
   { id: 'an-19', noun: 'Qualität', article: 'die', plural: 'die Qualitäten', es: 'calidad', hint: '-tät → siempre die' },
   { id: 'an-20', noun: 'Bahnhof', article: 'der', plural: 'die Bahnhöfe', es: 'estación de tren', hint: 'Sigue el género de der Hof' },
   { id: 'an-21', noun: 'Gemeinde', article: 'die', plural: 'die Gemeinden', es: 'ayuntamiento / municipio (CH)', hint: 'Acaba en -e → suele ser die' },
@@ -512,7 +512,7 @@ export const ARTICLE_CONTEXT_DRILLS: ArticleContextDrill[] = [
     answer: 'die',
     options: ['die', 'der', 'dem', 'den'],
     caseLabel: 'Akkusativ',
-    reason: 'sich vorbereiten auf + Akkusativo femenino (die Prüfung).',
+    reason: 'sich vorbereiten auf + Acusativo femenino (die Prüfung).',
     audioText: 'Wir bereiten uns auf die Prüfung vor.'
   },
   {

@@ -13,6 +13,7 @@ import { useAppStore } from '../store/useAppStore';
 import { DECKS } from '../data/flashcards';
 import { isCardDue, isCardMastered, previewNextIntervalLabel } from '../services/srs';
 import { generateAIFlashcardsBatch } from '../services/gemini';
+import { shuffle } from '../services/drillUtils';
 import type { DeckId, Flashcard, SRSRating } from '../types';
 
 interface Props {
@@ -24,7 +25,8 @@ export function FlashcardsView({ onOpenSettings }: Props) {
   const [selectedDeck, setSelectedDeck] = useState<DeckId | null>(null);
   const [levelFilter, setLevelFilter] = useState<'ALL' | 'A1-A2' | 'B1'>('ALL');
   const [revealed, setRevealed] = useState(false);
-  const [practiceAll, setPracticeAll] = useState(false);
+  // Ids que quedan en un repaso voluntario (cuando no hay tarjetas pendientes)
+  const [practiceIds, setPracticeIds] = useState<string[] | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
 
@@ -42,10 +44,12 @@ export function FlashcardsView({ onOpenSettings }: Props) {
   }, [allCards, selectedDeck, levelFilter]);
 
   const queue = useMemo(() => {
+    if (practiceIds) {
+      return practiceIds.flatMap((id) => deckCards.find((c) => c.id === id) || []);
+    }
     const now = Date.now();
-    const due = deckCards.filter((c) => isCardDue(state.srsStates[c.id], now));
-    return practiceAll && due.length === 0 ? deckCards : due;
-  }, [deckCards, state.srsStates, practiceAll]);
+    return deckCards.filter((c) => isCardDue(state.srsStates[c.id], now));
+  }, [deckCards, state.srsStates, practiceIds]);
 
   const activeCard: Flashcard | undefined = queue[0];
   const activeDeckMeta = DECKS.find((d) => d.id === selectedDeck);
@@ -53,6 +57,12 @@ export function FlashcardsView({ onOpenSettings }: Props) {
   const handleRate = (rating: SRSRating) => {
     if (!activeCard) return;
     reviewCard(activeCard.id, rating);
+    setPracticeIds((ids) => {
+      if (!ids) return null;
+      const rest = ids.filter((id) => id !== activeCard.id);
+      if (rating === 'again') rest.push(activeCard.id);
+      return rest.length > 0 ? rest : null;
+    });
     setRevealed(false);
   };
 
@@ -116,7 +126,7 @@ export function FlashcardsView({ onOpenSettings }: Props) {
             onClick={() => {
               setSelectedDeck(null);
               setRevealed(false);
-              setPracticeAll(false);
+              setPracticeIds(null);
             }}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300"
           >
@@ -256,7 +266,7 @@ export function FlashcardsView({ onOpenSettings }: Props) {
             </p>
             <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
               <button
-                onClick={() => setPracticeAll(true)}
+                onClick={() => setPracticeIds(shuffle(deckCards.map((c) => c.id)))}
                 className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold"
               >
                 Repasar igualmente
@@ -379,7 +389,7 @@ export function FlashcardsView({ onOpenSettings }: Props) {
               onClick={() => {
                 setSelectedDeck(deck.id);
                 setRevealed(false);
-                setPracticeAll(false);
+                setPracticeIds(null);
               }}
               className="cursor-pointer p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-400 transition shadow-sm space-y-3"
             >

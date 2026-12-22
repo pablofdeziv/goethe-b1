@@ -262,6 +262,56 @@ export function getBestRecorderMimeType(): string {
   return '';
 }
 
+const WAV_RATE = 16000;
+
+/**
+ * Convierte la grabación a WAV mono de 16 kHz: Gemini no documenta el webm/mp4 que graban los navegadores.
+ * Si el navegador no puede decodificarla, devuelve la grabación original.
+ */
+export async function toWav(blob: Blob): Promise<Blob> {
+  try {
+    const ctx = new OfflineAudioContext(1, 1, WAV_RATE);
+    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const samples = audio.getChannelData(0);
+    const view = new DataView(new ArrayBuffer(44 + samples.length * 2));
+    const writeText = (offset: number, text: string) => {
+      for (let i = 0; i < text.length; i += 1) view.setUint8(offset + i, text.charCodeAt(i));
+    };
+    writeText(0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeText(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true); // PCM
+    view.setUint16(22, 1, true); // mono
+    view.setUint32(24, audio.sampleRate, true);
+    view.setUint32(28, audio.sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeText(36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+    samples.forEach((sample, i) => {
+      const s = Math.max(-1, Math.min(1, sample));
+      view.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    });
+    return new Blob([view], { type: 'audio/wav' });
+  } catch {
+    return blob;
+  }
+}
+
+export function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const str = String(reader.result || '');
+      const idx = str.indexOf(',');
+      resolve(idx >= 0 ? str.slice(idx + 1) : str);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 export function isSpeechRecognitionAvailable(): boolean {
   if (typeof window === 'undefined') return false;
   return Boolean(

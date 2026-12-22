@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ChevronLeft,
   Mic,
   Square,
   Send,
@@ -13,7 +12,16 @@ import {
 } from 'lucide-react';
 import type { ExamModel, SprechenEvaluation } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
-import { getBestRecorderMimeType, isSpeechRecognitionAvailable, unlockSpeechForIOS } from '../../services/audio';
+import {
+  blobToBase64,
+  getBestRecorderMimeType,
+  isSpeechRecognitionAvailable,
+  stopSpeaking,
+  toWav,
+  unlockSpeechForIOS
+} from '../../services/audio';
+import { useExamDraft } from '../../services/examDrafts';
+import { SimHeader } from './SimHeader';
 import {
   evaluateSprechen,
   generateReversePresentationFeedback,
@@ -34,24 +42,60 @@ const RESCUE_PHRASES = [
   'Also, was ich eigentlich sagen wollte, ist …'
 ];
 
+interface DialogueTurn {
+  role: 'user' | 'partner';
+  text: string;
+  tip?: string;
+}
+
+interface SprechenDraft {
+  part: 1 | 2 | 3;
+  history: DialogueTurn[];
+  topicIdx: number;
+  /** Notas por lámina, con clave `tema-lámina`. */
+  notes: Record<string, string>;
+  t3Answer: string;
+  t3ReverseInput: string;
+}
+
+const PRESENTATION_SEC = 180;
+
+function hasWork(d: SprechenDraft): boolean {
+  return (
+    d.history.length > 1 ||
+    Boolean(d.t3Answer.trim() || d.t3ReverseInput.trim()) ||
+    Object.values(d.notes).some((n) => n.trim())
+  );
+}
+
 export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
   const { state, speak, recordExamAttempt, showToast } = useAppStore();
-  const [part, setPart] = useState<1 | 2 | 3>(1);
+  const [draft, update, restartDraft] = useExamDraft<SprechenDraft>(
+    exam.id,
+    'sprechen',
+    {
+      part: 1,
+      history: [{ role: 'partner', text: exam.sprechen.t1.openingLine }],
+      topicIdx: 0,
+      notes: {},
+      t3Answer: '',
+      t3ReverseInput: ''
+    },
+    hasWork
+  );
+  const { part, history, topicIdx, notes, t3Answer, t3ReverseInput } = draft;
+  const setPart = (next: SprechenDraft['part']) => update({ part: next });
   const [showRescue, setShowRescue] = useState(false);
 
   // Teil 1 dialogue state
-  const [history, setHistory] = useState<{ role: 'user' | 'partner'; text: string; tip?: string }[]>([
-    { role: 'partner', text: exam.sprechen.t1.openingLine }
-  ]);
   const [t1Input, setT1Input] = useState('');
   const [t1Busy, setT1Busy] = useState(false);
   const [listening, setListening] = useState(false);
   const recRef = useRef<{ stop: () => void } | null>(null);
+  const mountedRef = useRef(true);
 
   // Teil 2 presentation state
-  const [topicIdx, setTopicIdx] = useState<number>(0);
-  const [notes, setNotes] = useState<Record<number, string>>({});
-  const [t2Timer, setT2Timer] = useState(180);
+  const [t2Timer, setT2Timer] = useState(PRESENTATION_SEC);
   const [t2Running, setT2Running] = useState(false);
   const [recording, setRecording] = useState(false);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -62,26 +106,70 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
   const chunksRef = useRef<Blob[]>([]);
 
   // Teil 3 state
-  const [t3Answer, setT3Answer] = useState('');
-  const [t3ReverseInput, setT3ReverseInput] = useState('');
   const [t3Feedback, setT3Feedback] = useState<{ score: number; feedbackSpanish: string; improvedGerman: string } | null>(null);
   const [t3Busy, setT3Busy] = useState(false);
 
   useEffect(() => {
     if (!t2Running) return;
-    const id = window.setInterval(() => {
-      setT2Timer((s) => {
-        if (s <= 1) {
-          setT2Running(false);
-          return 0;
-        }
-        return s - 1;
-      });
-    }, 1000);
+    const id = window.setInterval(() => setT2Timer((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearInterval(id);
   }, [t2Running]);
 
-  const startDictation = (setter: React.Dispatch<React.SetStateAction<string>>) => {
+  const stopRecording = () => {
+    if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') mediaRecRef.current.stop();
+    setRecording(false);
+    setT2Running(false);
+  };
+
+  useEffect(() => {
+    if (t2Timer > 0 || !t2Running) return;
+    if (recording) showToast('Se acabaron los 3 minutos: grabación terminada');
+    stopRecording();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t2Timer, t2Running]);
+
+  // Al salir no debe quedar abierto el micrófono ni seguir sonando la voz.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      recRef.current?.stop();
+      if (mediaRecRef.current && mediaRecRef.current.state !== 'inactive') mediaRecRef.current.stop();
+      stopSpeaking();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!audioUrl) return;
+    return () => URL.revokeObjectURL(audioUrl);
+  }, [audioUrl]);
+
+  const resetPresentation = () => {
+    stopRecording();
+    setT2Timer(PRESENTATION_SEC);
+    mediaRecRef.current = null;
+    setAudioUrl(null);
+    setAudioBlob(null);
+    setT2Eval(null);
+    update({ t3Answer: '' });
+  };
+
+  const handleTopicChange = (idx: number) => {
+    if (idx === topicIdx || t2Busy) return;
+    resetPresentation();
+    update({ topicIdx: idx });
+  };
+
+  const handleRestart = () => {
+    recRef.current?.stop();
+    stopSpeaking();
+    resetPresentation();
+    setT1Input('');
+    setT3Feedback(null);
+    restartDraft();
+  };
+
+  const startDictation = (append: (text: string) => void) => {
     if (!isSpeechRecognitionAvailable()) {
       showToast('Usa el dictado del teclado iOS o escribe tu respuesta');
       return;
@@ -106,7 +194,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
     recognition.interimResults = false;
     recognition.onresult = (e) => {
       const txt = e.results[0]?.[0]?.transcript || '';
-      if (txt) setter((prev) => (prev ? `${prev} ${txt}` : txt));
+      if (txt) append(txt);
     };
     recognition.onerror = () => setListening(false);
     recognition.onend = () => setListening(false);
@@ -126,7 +214,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
     // Unlock audio strictly inside the user click gesture (never after await in Safari iOS).
     unlockSpeechForIOS();
     const nextHistory = [...history, { role: 'user' as const, text: clean }];
-    setHistory(nextHistory);
+    update({ history: nextHistory });
     setT1Input('');
     setT1Busy(true);
     try {
@@ -139,10 +227,13 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         constraints: exam.sprechen.t1.constraints,
         history: nextHistory
       });
-      setHistory((prev) => [...prev, { role: 'partner', text: res.replyGerman, tip: res.tipSpanish }]);
+      update((p) => ({ history: [...p.history, { role: 'partner', text: res.replyGerman, tip: res.tipSpanish }] }));
       // Safari iOS blocks speechSynthesis.speak() after async await; user taps the speaker button to hear.
       showToast('Respuesta recibida · Pulsa 🔊 para escucharla');
     } catch (err) {
+      // El turno no llegó: se devuelve el texto al cuadro para poder reenviarlo.
+      update({ history });
+      setT1Input(clean);
       showToast(err instanceof Error ? err.message : 'Error en turno de diálogo');
     } finally {
       setT1Busy(false);
@@ -150,10 +241,8 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
   };
 
   const toggleRecording = async () => {
-    if (recording && mediaRecRef.current) {
-      mediaRecRef.current.stop();
-      setRecording(false);
-      setT2Running(false);
+    if (recording) {
+      stopRecording();
       return;
     }
     try {
@@ -162,6 +251,11 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      stopSpeaking();
       const mimeType = getBestRecorderMimeType();
       const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       const effectiveMime = rec.mimeType || mimeType || 'audio/mp4';
@@ -170,33 +264,22 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         if (ev.data.size > 0) chunksRef.current.push(ev.data);
       };
       rec.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        // Se descarta si ya se ha salido, cambiado de tema o empezado otra grabación.
+        if (!mountedRef.current || mediaRecRef.current !== rec) return;
         const blob = new Blob(chunksRef.current, { type: effectiveMime });
         setAudioBlob(blob);
-        if (audioUrl) URL.revokeObjectURL(audioUrl);
         setAudioUrl(URL.createObjectURL(blob));
-        stream.getTracks().forEach((tr) => tr.stop());
       };
       mediaRecRef.current = rec;
       rec.start();
       setRecording(true);
-      setT2Timer(180);
+      setT2Timer(PRESENTATION_SEC);
       setT2Running(true);
     } catch {
       showToast('Permite el acceso al micrófono en Safari para grabarte');
     }
   };
-
-  const blobToBase64 = (blob: Blob): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const str = String(reader.result || '');
-        const idx = str.indexOf(',');
-        resolve(idx >= 0 ? str.slice(idx + 1) : str);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
 
   const handleEvaluateT2 = async () => {
     if (!state.settings.geminiApiKey) {
@@ -205,8 +288,10 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
       return;
     }
     const topic = exam.sprechen.t2Topics[topicIdx];
-    const combinedNotes = Object.entries(notes)
-      .map(([k, v]) => `Folie ${Number(k) + 1}: ${v}`)
+    const combinedNotes = topic.slides
+      .map((_, idx) => ({ idx, note: (notes[`${topicIdx}-${idx}`] || '').trim() }))
+      .filter(({ note }) => note)
+      .map(({ idx, note }) => `Folie ${idx + 1}: ${note}`)
       .join('\n');
     if (!audioBlob && combinedNotes.trim().length < 8) {
       showToast('Graba un audio o escribe tus notas/texto antes de evaluar');
@@ -217,8 +302,9 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
       let audioBase64: string | undefined;
       let audioMimeType: string | undefined;
       if (audioBlob) {
-        audioBase64 = await blobToBase64(audioBlob);
-        audioMimeType = audioBlob.type || 'audio/mp4';
+        const audio = await toWav(audioBlob);
+        audioBase64 = await blobToBase64(audio);
+        audioMimeType = audio.type.split(';')[0] || 'audio/mp4';
       }
       const res = await evaluateSprechen({
         apiKey: state.settings.geminiApiKey,
@@ -237,7 +323,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         maxScore: 100,
         percentage: res.totalScore,
         passed: res.passed,
-        durationSec: 180 - t2Timer,
+        durationSec: PRESENTATION_SEC - t2Timer,
         feedbackSummary: res.summary
       });
       showToast(`Sprechen evaluado: ${res.totalScore}/100`);
@@ -277,17 +363,14 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
   return (
     <div className="space-y-4 animate-fade-up">
-      <div className="flex items-center justify-between gap-2">
-        <button onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-          <ChevronLeft className="w-4 h-4" /> Simulador
-        </button>
+      <SimHeader onExit={onExit} onRestart={handleRestart} confirmRestart canRestart={!t2Busy && !t1Busy && (hasWork(draft) || audioUrl !== null)}>
         <button
           onClick={() => setShowRescue((v) => !v)}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-bold"
         >
           <LifeBuoy className="w-3.5 h-3.5" /> Rescate
         </button>
-      </div>
+      </SimHeader>
 
       {showRescue && (
         <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2 animate-fade-up">
@@ -362,7 +445,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
           <div className="flex gap-2">
             <button
-              onClick={() => startDictation(setT1Input)}
+              onClick={() => startDictation((txt) => setT1Input((prev) => (prev ? `${prev} ${txt}` : txt)))}
               className={`p-3 rounded-2xl border shrink-0 ${listening ? 'bg-rose-600 text-white border-rose-600 animate-pulse' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}`}
               title="Hablar / Dictar (Safari iOS)"
             >
@@ -393,7 +476,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             {exam.sprechen.t2Topics.map((tp, idx) => (
               <button
                 key={tp.id}
-                onClick={() => setTopicIdx(idx)}
+                onClick={() => handleTopicChange(idx)}
                 className={`p-3 rounded-2xl text-left border text-xs font-bold transition ${
                   topicIdx === idx
                     ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-200'
@@ -411,7 +494,10 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             </div>
             <div className="flex gap-2">
               <button
-                onClick={() => setT2Running((r) => !r)}
+                onClick={() => {
+                  if (t2Timer === 0) setT2Timer(PRESENTATION_SEC);
+                  setT2Running((r) => !r);
+                }}
                 className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"
               >
                 {t2Running ? 'Pausar' : 'Timer'}
@@ -449,8 +535,8 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
                   ))}
                 </div>
                 <input
-                  value={notes[idx] || ''}
-                  onChange={(e) => setNotes((p) => ({ ...p, [idx]: e.target.value }))}
+                  value={notes[`${topicIdx}-${idx}`] || ''}
+                  onChange={(e) => update((p) => ({ notes: { ...p.notes, [`${topicIdx}-${idx}`]: e.target.value } }))}
                   placeholder="Palabras clave (máx. 5–8)…"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
                 />
@@ -510,7 +596,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
               <textarea
                 rows={3}
                 value={t3Answer}
-                onChange={(e) => setT3Answer(e.target.value)}
+                onChange={(e) => update({ t3Answer: e.target.value })}
                 placeholder="Practica tu respuesta en alemán…"
                 className="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
               />
@@ -536,14 +622,16 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             </p>
             <div className="flex gap-2">
               <button
-                onClick={() => startDictation(setT3ReverseInput)}
+                onClick={() => startDictation((txt) =>
+                  update((p) => ({ t3ReverseInput: p.t3ReverseInput ? `${p.t3ReverseInput} ${txt}` : txt }))
+                )}
                 className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
               >
                 <Mic className="w-4 h-4" />
               </button>
               <input
                 value={t3ReverseInput}
-                onChange={(e) => setT3ReverseInput(e.target.value)}
+                onChange={(e) => update({ t3ReverseInput: e.target.value })}
                 placeholder="Deine Präsentation hat mir gefallen, weil… Frage?"
                 className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
               />

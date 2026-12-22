@@ -1,8 +1,10 @@
+import { ERROR_CATEGORY_LABELS } from '../types';
 import type {
   ArticleContextDrill,
   DeckId,
   DrillItem,
   DrillMode,
+  ErrorCategory,
   ExamModel,
   Flashcard,
   LevelFilter,
@@ -11,50 +13,84 @@ import type {
   SprechenEvaluation,
   VocabEntry
 } from '../types';
+import {
+  assignExamIds,
+  isValidHoeren,
+  isValidLesen,
+  isValidSchreiben,
+  isValidSprechen
+} from './examValidation';
+import { isPlayableDrill, shuffle } from './drillUtils';
+import { GEMINI_MODELS, resolveGeminiModel } from './geminiModels';
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-async function callGemini(
-  apiKey: string,
-  model: string,
-  parts: Array<{ text?: string; inlineData?: { mimeType: string; data: string } }>,
-  expectJson = true
-): Promise<string> {
+const REQUEST_TIMEOUT_MS = 180_000;
+
+type GeminiPart = { text?: string; inlineData?: { mimeType: string; data: string } };
+
+async function requestModel(apiKey: string, model: string, parts: GeminiPart[]): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(`${GEMINI_BASE}/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { responseMimeType: 'application/json' }
+      }),
+      signal: controller.signal
+    });
+  } catch {
+    throw new Error(
+      controller.signal.aborted
+        ? 'Gemini ha tardado demasiado en responder. Inténtalo de nuevo.'
+        : 'No se pudo conectar con Gemini. Revisa tu conexión a internet.'
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callGemini(apiKey: string, model: string, parts: GeminiPart[]): Promise<string> {
   const cleanKey = apiKey.trim();
   if (!cleanKey) {
     throw new Error('Pega primero tu API Key gratuita de Google Gemini en Ajustes.');
   }
 
-  const endpoint = `${GEMINI_BASE}/${model || 'gemini-2.5-flash'}:generateContent?key=${encodeURIComponent(cleanKey)}`;
-
-  const body: Record<string, unknown> = {
-    contents: [{ role: 'user', parts }],
-    generationConfig: {
-      temperature: 0.7,
-      // Force valid JSON responses whenever structured output is expected
-      ...(expectJson ? { responseMimeType: 'application/json' } : {})
-    }
-  };
-
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
-  });
+  // Si Google retira el modelo elegido (404), se prueba con los demás.
+  const preferred = resolveGeminiModel(model);
+  const candidates = [preferred, ...GEMINI_MODELS.map((m) => m.id).filter((id) => id !== preferred)];
+  let res = await requestModel(cleanKey, candidates[0], parts);
+  for (const candidate of candidates.slice(1)) {
+    if (res.status !== 404) break;
+    res = await requestModel(cleanKey, candidate, parts);
+  }
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    if (res.status === 400 || res.status === 403) {
+    if (res.status === 401 || res.status === 403 || /API[_ ]key/i.test(errText)) {
       throw new Error('API Key de Gemini inválida o sin permisos. Revísala en Ajustes.');
     }
+    if (res.status === 404) {
+      throw new Error('Ningún modelo de Gemini de la app está disponible con tu API Key.');
+    }
     if (res.status === 429) {
-      throw new Error('Límite gratuito de Gemini alcanzado temporalmente. Espera un minuto.');
+      throw new Error('Límite gratuito de Gemini alcanzado. Espera un minuto; si continúa, vuelve mañana.');
+    }
+    if (res.status >= 500) {
+      throw new Error('Gemini está saturado ahora mismo. Inténtalo en unos minutos.');
     }
     throw new Error(`Error de Gemini (${res.status}): ${errText.slice(0, 140)}`);
   }
 
   const data = await res.json();
-  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  const answerParts: Array<{ text?: string; thought?: boolean }> = data?.candidates?.[0]?.content?.parts || [];
+  const text = answerParts
+    .filter((p) => !p.thought)
+    .map((p) => p.text || '')
+    .join('');
   if (!text) {
     throw new Error('Gemini no devolvió contenido. Inténtalo de nuevo.');
   }
@@ -101,14 +137,47 @@ function parseJsonSafe<T>(raw: string): T {
   }
 }
 
+function toErrorCategory(value: unknown, fallback: ErrorCategory): ErrorCategory {
+  return typeof value === 'string' && value in ERROR_CATEGORY_LABELS ? (value as ErrorCategory) : fallback;
+}
+
+/** Recalcula total y aprobado a partir de los criterios: el modelo a veces suma mal. */
+function scoreCriteria<K extends string>(
+  raw: unknown,
+  maxByKey: Record<K, number>
+): {
+  criteria: Record<K, { score: number; max: number; comment: string }>;
+  totalScore: number;
+  maxScore: number;
+  passed: boolean;
+} {
+  const source = (raw || {}) as Record<string, { score?: unknown; comment?: unknown } | undefined>;
+  const criteria = {} as Record<K, { score: number; max: number; comment: string }>;
+  let totalScore = 0;
+  let maxScore = 0;
+  for (const key of Object.keys(maxByKey) as K[]) {
+    const max = maxByKey[key];
+    const value = Number(source[key]?.score);
+    if (!Number.isFinite(value)) {
+      throw new Error('Gemini devolvió una evaluación incompleta. Pulsa de nuevo para reintentar.');
+    }
+    const score = Math.max(0, Math.min(max, Math.round(value)));
+    criteria[key] = { score, max, comment: String(source[key]?.comment || '') };
+    totalScore += score;
+    maxScore += max;
+  }
+  return { criteria, totalScore, maxScore, passed: totalScore >= maxScore * 0.6 };
+}
+
 export async function generateAIDrillsBatch(params: {
   apiKey: string;
   model: string;
   mode: DrillMode;
   level: LevelFilter;
   topicHint?: string;
+  unitId?: string;
 }): Promise<DrillItem[]> {
-  const { apiKey, model, mode, level, topicHint } = params;
+  const { apiKey, model, mode, level, topicHint, unitId } = params;
   const levelLabel = level === 'A1-A2' ? 'Bases A1-A2' : level === 'B1' ? 'Goethe B1' : 'A2-B1 mixto';
 
   const modeSchemaDesc: Record<DrillMode, string> = {
@@ -122,9 +191,10 @@ export async function generateAIDrillsBatch(params: {
     }`,
     cloze: `{
       "prompt": "Instrucción corta o contexto en español",
-      "clozeParts": ["parte antes del hueco", "parte después del hueco"] (o 3 partes si hay 2 huecos),
-      "clozeAnswers": ["respuesta1"] (o 2 respuestas),
+      "clozeParts": ["parte antes del hueco", "parte después del hueco"] (exactamente un hueco),
+      "clozeAnswers": ["opción correcta"],
       "options": ["opción correcta", "distractor1", "distractor2", "distractor3"],
+      "correctAnswer": "opción correcta",
       "errorCategory": "V",
       "explanation": "Explicación en 1 línea",
       "audioText": "Frase completa correcta en alemán"
@@ -167,22 +237,34 @@ Devuelve ÚNICAMENTE un array JSON de 15 objetos con esta estructura exacta:
 ${modeSchemaDesc[mode]}
 Asegúrate de que las frases sean 100% naturales, correctas gramaticalmente, y que no haya ambigüedad en las opciones.`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   const items = parseJsonSafe<Partial<DrillItem>[]>(raw);
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('Gemini no devolvió una lista válida de ejercicios. Inténtalo de nuevo.');
   }
   const ts = Date.now();
-  return items.slice(0, 15).map((item, idx) => ({
-    ...item,
-    id: `ai-drill-${mode}-${ts}-${idx}`,
-    mode,
-    level: level === 'A1-A2' ? 'A1-A2' : 'B1',
-    errorCategory: item.errorCategory || (mode === 'order' || mode === 'transform' ? 'E' : 'G'),
-    prompt: item.prompt || 'Completa la estructura',
-    explanation: item.explanation || 'Revisa el orden verbal y el caso.',
-    isAI: true
-  }));
+  const drills = items
+    .slice(0, 15)
+    .map(
+      (item, idx): DrillItem => ({
+        ...item,
+        id: `ai-drill-${mode}-${ts}-${idx}`,
+        mode,
+        unitId,
+        level: level === 'A1-A2' ? 'A1-A2' : 'B1',
+        errorCategory: toErrorCategory(item.errorCategory, mode === 'order' || mode === 'transform' ? 'E' : 'G'),
+        tokens: item.answerTokens,
+        correctAnswer: item.correctAnswer || item.clozeAnswers?.[0],
+        prompt: item.prompt || 'Completa la estructura',
+        explanation: item.explanation || 'Revisa el orden verbal y el caso.',
+        isAI: true
+      })
+    )
+    .filter(isPlayableDrill);
+  if (drills.length === 0) {
+    throw new Error('Los ejercicios de Gemini no eran válidos. Inténtalo de nuevo.');
+  }
+  return drills;
 }
 
 export async function generateAIFlashcardsBatch(params: {
@@ -209,13 +291,13 @@ Devuelve ÚNICAMENTE un array JSON de 20 objetos:
   "swissNote": "Opcional: equivalente en Suiza si es relevante, o vacío"
 }]`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   const cards = parseJsonSafe<Partial<Flashcard>[]>(raw);
   if (!Array.isArray(cards) || cards.length === 0) {
     throw new Error('Gemini no devolvió una lista válida de flashcards. Inténtalo de nuevo.');
   }
   const ts = Date.now();
-  return cards.slice(0, 20).map((c, idx) => ({
+  return cards.slice(0, 20).filter((c) => c.front && c.back).map((c, idx) => ({
     id: `ai-card-${deckId}-${ts}-${idx}`,
     deckId,
     level: levelTarget,
@@ -238,6 +320,13 @@ export async function evaluateSchreiben(params: {
 }): Promise<SchreibenEvaluation> {
   const { apiKey, model, task, userText } = params;
   const maxTotal = task.maxPoints;
+  const maxByKey = {
+    erfuellung: Math.round(maxTotal * 0.28),
+    kohaerenz: Math.round(maxTotal * 0.24),
+    wortschatz: Math.round(maxTotal * 0.24),
+    strukturen: 0
+  };
+  maxByKey.strukturen = maxTotal - maxByKey.erfuellung - maxByKey.kohaerenz - maxByKey.wortschatz;
   const prompt = `Evalúa esta redacción del Goethe-Zertifikat B1 (Schreiben Aufgabe ${task.number}, máximo ${maxTotal} puntos) como examinador oficial del Goethe-Institut para un hispanohablante.
 
 Consigna:
@@ -257,10 +346,10 @@ Devuelve ÚNICAMENTE este JSON (los comentarios y summary en español):
   "maxScore": ${maxTotal},
   "passed": true,
   "criteria": {
-    "erfuellung": { "score": 0, "max": ${Math.round(maxTotal * 0.28)}, "comment": "..." },
-    "kohaerenz": { "score": 0, "max": ${Math.round(maxTotal * 0.24)}, "comment": "..." },
-    "wortschatz": { "score": 0, "max": ${Math.round(maxTotal * 0.24)}, "comment": "..." },
-    "strukturen": { "score": 0, "max": ${maxTotal - Math.round(maxTotal * 0.28) - Math.round(maxTotal * 0.24) - Math.round(maxTotal * 0.24)}, "comment": "..." }
+    "erfuellung": { "score": 0, "max": ${maxByKey.erfuellung}, "comment": "..." },
+    "kohaerenz": { "score": 0, "max": ${maxByKey.kohaerenz}, "comment": "..." },
+    "wortschatz": { "score": 0, "max": ${maxByKey.wortschatz}, "comment": "..." },
+    "strukturen": { "score": 0, "max": ${maxByKey.strukturen}, "comment": "..." }
   },
   "correctedText": "Versión B1 natural corregida en alemán",
   "keyMistakes": [
@@ -269,8 +358,16 @@ Devuelve ÚNICAMENTE este JSON (los comentarios y summary en español):
   "summary": "Resumen directo y accionable en español (2-3 frases)"
 }`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
-  return parseJsonSafe<SchreibenEvaluation>(raw);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
+  const result = parseJsonSafe<Partial<SchreibenEvaluation>>(raw);
+  return {
+    ...scoreCriteria(result.criteria, maxByKey),
+    correctedText: result.correctedText || '',
+    keyMistakes: (Array.isArray(result.keyMistakes) ? result.keyMistakes : [])
+      .filter((m) => m?.original && m.fix)
+      .map((m) => ({ ...m, reason: m.reason || '', category: toErrorCategory(m.category, 'G') })),
+    summary: result.summary || ''
+  };
 }
 
 export async function nextSprechenPartnerTurn(params: {
@@ -303,7 +400,7 @@ Devuelve ÚNICAMENTE este JSON:
   "coveredPoints": 1
 }`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   return parseJsonSafe(raw);
 }
 
@@ -353,62 +450,108 @@ Devuelve ÚNICAMENTE este JSON (en español salvo followUpQuestions en alemán):
     });
   }
 
-  const raw = await callGemini(apiKey, model, parts, true);
-  return parseJsonSafe<SprechenEvaluation>(raw);
+  const raw = await callGemini(apiKey, model, parts);
+  const result = parseJsonSafe<Partial<SprechenEvaluation>>(raw);
+  return {
+    ...scoreCriteria(result.criteria, { planung: 28, praesentation: 40, fragen: 16, aussprache: 16 }),
+    strengths: Array.isArray(result.strengths) ? result.strengths : [],
+    improvements: Array.isArray(result.improvements) ? result.improvements : [],
+    summary: result.summary || '',
+    followUpQuestions: Array.isArray(result.followUpQuestions) ? result.followUpQuestions : []
+  };
+}
+
+/** Pide un bloque del examen con un ejemplo completo y lo reintenta una vez si no respeta el formato. */
+async function generateExamBlock<T>(params: {
+  apiKey: string;
+  model: string;
+  label: string;
+  rules: string;
+  example: T;
+  isValid: (value: unknown) => value is T;
+}): Promise<T> {
+  const { apiKey, model, label, rules, example, isValid } = params;
+  const prompt = `Eres autor de exámenes Goethe-Zertifikat B1. Crea el bloque "${label}" de un modelo de examen NUEVO, con temas cotidianos de Alemania y Suiza.
+${rules}
+Los textos, diálogos y preguntas van en alemán natural de nivel B1. Las explicaciones ("explanation") van en español.
+Cada pregunta debe tener una sola respuesta correcta, que se pueda justificar con el texto. Reparte las respuestas correctas entre las distintas opciones.
+Devuelve ÚNICAMENTE JSON con exactamente la misma estructura, las mismas claves y el mismo número de elementos que este ejemplo. Escribe contenido 100% nuevo: no copies ni sus temas ni sus frases.
+${JSON.stringify(example)}`;
+
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const raw = await callGemini(apiKey, model, [{ text: prompt }]);
+    let block: unknown;
+    try {
+      block = parseJsonSafe<unknown>(raw);
+    } catch {
+      continue;
+    }
+    if (isValid(block)) return block;
+  }
+  throw new Error(`Gemini no ha generado bien la parte de ${label}. No se ha guardado nada; inténtalo de nuevo.`);
 }
 
 export async function generateAIExamModel(params: {
   apiKey: string;
   model: string;
   baseTemplate: ExamModel;
-  themeHint?: string;
 }): Promise<ExamModel> {
-  const { apiKey, model, baseTemplate, themeHint } = params;
-  const prompt = `Genera un NUEVO modelo compacto del examen Goethe-Zertifikat B1 (con temas cotidianos de Alemania y Suiza${themeHint ? `, enfocado en: ${themeHint}` : ''}).
-Respeta EXACTAMENTE la misma estructura JSON que el ejemplo de referencia, pero con textos, anuncios, diálogos, tareas de Schreiben y temas de Sprechen 100% NUEVOS.
-Devuelve ÚNICAMENTE un objeto JSON válido con las claves: title, description, lesen, hoeren, schreiben, sprechen.
-Referencia abreviada:
-- lesen.t1: 6 ítems R/F; lesen.t2: article1 (3 ítems a/b/c) y article2 (3 ítems a/b/c); lesen.t3: 10 ads (a..j) y 7 items (answer a..j o "0"); lesen.t4: 7 opinions (Ja/Nein); lesen.t5: 4 ítems a/b/c.
-- hoeren.t1: 5 clips (rfItem + mcItem); hoeren.t2: 5 ítems a/b/c; hoeren.t3: 7 ítems R/F; hoeren.t4: 8 ítems a/b/c.
-- schreiben: 3 tareas (40, 40, 20 pts; 80, 80, 40 palabras).
-- sprechen: t1 (situation, 4 bullets, constraints), t2Topics (2 temas con 5 slides), t3ReversePresentation.
-Ejemplo de esquema (solo usa la forma, inventa todo el contenido):
-${JSON.stringify({
-  title: 'Modelltest B1 (IA)',
-  description: '...',
-  lesen: {
-    durationMin: 65,
-    t1: baseTemplate.lesen.t1.items.slice(0, 1),
-    t2: baseTemplate.lesen.t2.article1.items.slice(0, 1),
-    t3: { ads: baseTemplate.lesen.t3.ads.slice(0, 1), items: baseTemplate.lesen.t3.items.slice(0, 1) },
-    t4: { question: '...', items: baseTemplate.lesen.t4.items.slice(0, 1) },
-    t5: baseTemplate.lesen.t5.items.slice(0, 1)
-  },
-  hoeren: {
-    durationMin: 40,
-    t1: baseTemplate.hoeren.t1.slice(0, 1),
-    t2: { title: '...', lines: baseTemplate.hoeren.t2.lines.slice(0, 1), items: baseTemplate.hoeren.t2.items.slice(0, 1) },
-    t3: { title: '...', lines: baseTemplate.hoeren.t3.lines.slice(0, 2), items: baseTemplate.hoeren.t3.items.slice(0, 1) },
-    t4: { title: '...', speakers: baseTemplate.hoeren.t4.speakers, lines: baseTemplate.hoeren.t4.lines.slice(0, 2), items: baseTemplate.hoeren.t4.items.slice(0, 1) }
-  },
-  schreiben: baseTemplate.schreiben.slice(0, 1),
-  sprechen: baseTemplate.sprechen
-})}`;
+  const { apiKey, model, baseTemplate } = params;
+  const [lesen, hoeren, schreiben, sprechen] = await Promise.all([
+    generateExamBlock({
+      apiKey,
+      model,
+      label: 'Lesen',
+      rules:
+        't1: 6 frases R/F. t2: 2 artículos con 3 preguntas a/b/c cada uno. t3: 10 anuncios (letras a-j) y 7 situaciones; cada anuncio se usa como máximo una vez y exactamente una situación tiene la respuesta "0". t4: 7 opiniones Ja/Nein. t5: un reglamento con 4 preguntas a/b/c.',
+      example: baseTemplate.lesen,
+      isValid: isValidLesen
+    }),
+    generateExamBlock({
+      apiKey,
+      model,
+      label: 'Hören',
+      rules:
+        't1: 5 audios cortos, cada uno con rfItem y mcItem. t2: un monólogo con 5 preguntas a/b/c. t3: una conversación entre 2 personas (A y B) con 7 frases R/F. t4: un debate entre 3 personas con 8 frases; en las respuestas a, b y c son las personas que hablan como A, B y C.',
+      example: baseTemplate.hoeren,
+      isValid: isValidHoeren
+    }),
+    generateExamBlock({
+      apiKey,
+      model,
+      label: 'Schreiben',
+      rules:
+        'Un array de 3 tareas: correo personal (40 puntos, 80 palabras), opinión en un foro (40 puntos, 80 palabras) y mensaje formal corto (20 puntos, 40 palabras).',
+      example: baseTemplate.schreiben,
+      isValid: isValidSchreiben
+    }),
+    generateExamBlock({
+      apiKey,
+      model,
+      label: 'Sprechen',
+      rules:
+        't1: planificar algo en pareja. t2Topics: 2 temas con 5 láminas cada uno. t3ReversePresentation: una presentación corta de otra persona. Los títulos y las instrucciones de las láminas van en español.',
+      example: baseTemplate.sprechen,
+      isValid: isValidSprechen
+    })
+  ]);
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
-  const generated = parseJsonSafe<Partial<ExamModel>>(raw);
   const ts = Date.now();
-  return {
+  return assignExamIds({
     id: `ai-exam-${ts}`,
-    title: generated.title || `Modelltest IA #${String(ts).slice(-4)}`,
-    description: generated.description || 'Modelo B1 generado por Gemini IA',
+    title: `Modelltest IA · ${lesen.t1.title}`,
+    description: 'Modelo B1 generado por Gemini IA',
     createdAt: ts,
     isAI: true,
-    lesen: generated.lesen?.t1?.items?.length ? (generated.lesen as ExamModel['lesen']) : baseTemplate.lesen,
-    hoeren: generated.hoeren?.t1?.length ? (generated.hoeren as ExamModel['hoeren']) : baseTemplate.hoeren,
-    schreiben: generated.schreiben?.length === 3 ? generated.schreiben : baseTemplate.schreiben,
-    sprechen: generated.sprechen?.t2Topics?.length ? generated.sprechen : baseTemplate.sprechen
-  };
+    lesen: { ...lesen, durationMin: baseTemplate.lesen.durationMin },
+    hoeren: { ...hoeren, durationMin: baseTemplate.hoeren.durationMin },
+    // La puntuación, la extensión y el registro son fijos en el formato oficial.
+    schreiben: schreiben.map((task, i) => {
+      const { number, maxPoints, targetWords, minWordsWarning, register } = baseTemplate.schreiben[i];
+      return { ...task, number, maxPoints, targetWords, minWordsWarning, register };
+    }),
+    sprechen
+  });
 }
 
 export async function generateReversePresentationFeedback(params: {
@@ -432,7 +575,7 @@ Evalúa si agradeció/comentó un detalle concreto y formuló una pregunta perti
   "improvedGerman": "Versión más natural B1 en alemán"
 }`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   return parseJsonSafe(raw);
 }
 
@@ -463,7 +606,7 @@ Devuelve ÚNICAMENTE un array JSON de 15 objetos con esta forma:
   ]
 }]`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   const items = parseJsonSafe<Partial<VocabEntry>[]>(raw);
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('Gemini no devolvió una lista válida de vocabulario. Inténtalo de nuevo.');
@@ -504,21 +647,35 @@ Devuelve ÚNICAMENTE un array JSON de 10 objetos:
   "audioText": "Frase completa correcta en alemán."
 }]`;
 
-  const raw = await callGemini(apiKey, model, [{ text: prompt }], true);
+  const raw = await callGemini(apiKey, model, [{ text: prompt }]);
   const items = parseJsonSafe<Partial<ArticleContextDrill>[]>(raw);
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('Gemini no devolvió casos válidos. Inténtalo de nuevo.');
   }
   const ts = Date.now();
-  return items.slice(0, 10).map((it, idx) => ({
-    id: `ai-art-${ts}-${idx}`,
-    before: it.before || 'Ich suche ',
-    after: it.after || ' Wohnung.',
-    answer: it.answer || 'eine',
-    options: Array.isArray(it.options) && it.options.length === 4 ? it.options : ['der', 'den', 'dem', 'des'],
-    caseLabel: it.caseLabel === 'Nominativ' || it.caseLabel === 'Dativ' || it.caseLabel === 'Genitiv' ? it.caseLabel : 'Akkusativ',
-    reason: it.reason || 'Revisa el caso que rige el verbo o la preposición.',
-    audioText: it.audioText || `${it.before || ''}${it.answer || ''}${it.after || ''}`,
-    isAI: true
-  }));
+  const drills = items
+    .slice(0, 10)
+    .filter(
+      (it) =>
+        typeof it.before === 'string' &&
+        typeof it.after === 'string' &&
+        it.answer &&
+        Array.isArray(it.options) &&
+        it.options.includes(it.answer)
+    )
+    .map((it, idx): ArticleContextDrill => ({
+      id: `ai-art-${ts}-${idx}`,
+      before: it.before!,
+      after: it.after!,
+      answer: it.answer!,
+      options: shuffle(Array.from(new Set(it.options))),
+      caseLabel: it.caseLabel === 'Nominativ' || it.caseLabel === 'Dativ' || it.caseLabel === 'Genitiv' ? it.caseLabel : 'Akkusativ',
+      reason: it.reason || 'Revisa el caso que rige el verbo o la preposición.',
+      audioText: it.audioText || `${it.before}${it.answer}${it.after}`,
+      isAI: true
+    }));
+  if (drills.length === 0) {
+    throw new Error('Gemini no devolvió casos válidos. Inténtalo de nuevo.');
+  }
+  return drills;
 }

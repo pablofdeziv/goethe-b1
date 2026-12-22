@@ -1,9 +1,19 @@
-const CACHE_NAME = 'goethe-b1-pro-v1';
+const CACHE_NAME = 'goethe-b1-pro-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+
+// Guarda también los JS/CSS que enlaza index.html (su nombre cambia en cada build),
+// para que la app abra sin conexión desde la primera visita.
+async function precache() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(APP_SHELL);
+  const html = await (await cache.match('/index.html')).text();
+  const assets = Array.from(html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g), (match) => match[1]);
+  await cache.addAll(assets);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
+    precache().then(() => self.skipWaiting())
   );
 });
 
@@ -15,6 +25,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// ignoreVary: algunos servidores responden "Vary: Origin" y la copia guardada no coincidiría.
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -27,17 +38,19 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() => caches.match('/index.html', { ignoreVary: true }))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreVary: true }).then((cached) => {
       const fetchPromise = fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {

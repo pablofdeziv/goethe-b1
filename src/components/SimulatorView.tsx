@@ -3,6 +3,7 @@ import { FileText, Headphones, PenTool, Mic, Sparkles, Loader2, CheckCircle2, Cl
 import { useAppStore } from '../store/useAppStore';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
 import { generateAIExamModel } from '../services/gemini';
+import { hasExamDraft } from '../services/examDrafts';
 import { LesenSim } from './simulator/LesenSim';
 import { HoerenSim } from './simulator/HoerenSim';
 import { SchreibenSim } from './simulator/SchreibenSim';
@@ -127,11 +128,18 @@ export function SimulatorView({ onOpenSettings }: Props) {
                 <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center shadow-sm`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                {best !== null && (
-                  <span className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${best >= 60 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}`}>
-                    Mejor: {best}%
-                  </span>
-                )}
+                <div className="flex flex-col items-end gap-1">
+                  {best !== null && (
+                    <span className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${best >= 60 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}`}>
+                      Mejor: {best}%
+                    </span>
+                  )}
+                  {hasExamDraft(activeExam.id, m.id) && (
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
+                      A medias · Continuar
+                    </span>
+                  )}
+                </div>
               </div>
               <div>
                 <h2 className="text-lg font-extrabold">{m.title}</h2>

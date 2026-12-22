@@ -42,7 +42,7 @@ const VERBS: VerbSpec[] = [
   { inf: 'wissen', prat: 'wusste', perf: 'hat gewusst', es: 'saber (un dato)', ex: 'Das habe ich leider nicht gewusst.', level: 'A1-A2', note: 'ich/er weiß en presente.' },
   { inf: 'tun', prat: 'tat', perf: 'hat getan', es: 'hacer', ex: 'Was hast du gestern getan?', level: 'A1-A2' },
   { inf: 'denken', prat: 'dachte', perf: 'hat gedacht', es: 'pensar', ex: 'Ich habe sofort an dich gedacht.', level: 'A1-A2', note: 'Verbo mixto (dachte/gedacht).' },
-  { inf: 'bringen', prat: 'brachte', perf: 'hat gebracht', es: 'traer / llevar', ex: 'Er hat den Ausweis mitgebracht.', level: 'A1-A2', note: 'Verbo mixto.' },
+  { inf: 'bringen', prat: 'brachte', perf: 'hat gebracht', es: 'traer / llevar', ex: 'Er hat mir die Unterlagen gebracht.', level: 'A1-A2', note: 'Verbo mixto.' },
   { inf: 'kennen', prat: 'kannte', perf: 'hat gekannt', es: 'conocer (personas/lugares)', ex: 'Ich habe diese Regel früher nicht gekannt.', level: 'A1-A2', note: 'Verbo mixto.' },
   { inf: 'nennen', prat: 'nannte', perf: 'hat genannt', es: 'nombrar / mencionar', ex: 'Er hat drei wichtige Vorteile genannt.', level: 'B1', note: 'Verbo mixto.' },
   { inf: 'bitten', prat: 'bat', perf: 'hat gebeten', es: 'pedir / rogar (um + Akk)', ex: 'Ich habe um eine Bestätigung gebeten.', level: 'B1', note: '¡No confundir con bieten!' },

@@ -1,5 +1,6 @@
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { getFirebaseDb } from './firebase';
+import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from './geminiModels';
 import type {
   UserPersistedState,
   SRSState,
@@ -17,19 +18,29 @@ import type {
 const STORAGE_KEY = 'goethe_b1_pro_state_v1';
 const LOCAL_GEMINI_KEY = 'goethe_b1_pro_gemini_key';
 
-export function todayISODate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
+function toISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
+}
+
+export function todayISODate(): string {
+  return toISODate(new Date());
+}
+
+export function yesterdayISODate(): string {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  return toISODate(date);
 }
 
 export function createDefaultState(): UserPersistedState {
   const savedKey = safeGetLocal(LOCAL_GEMINI_KEY) || '';
   return {
     version: 1,
-    updatedAt: Date.now(),
+    // 0 = sin datos propios: los ajustes de la nube tienen prioridad en un dispositivo nuevo.
+    updatedAt: 0,
     streakDays: 0,
     lastStudyDate: '',
     todayReviewed: 0,
@@ -49,7 +60,7 @@ export function createDefaultState(): UserPersistedState {
       audioRate: 0.9,
       preferredVoiceURI: '',
       geminiApiKey: savedKey,
-      geminiModel: 'gemini-2.5-flash',
+      geminiModel: DEFAULT_GEMINI_MODEL,
       syncApiKeyToCloud: true,
       dailyGoalCards: 25,
       swissNotesVisible: true
@@ -85,7 +96,8 @@ export function loadLocalState(): UserPersistedState {
       settings: {
         ...defaults.settings,
         ...(parsed.settings || {}),
-        geminiApiKey: parsed.settings?.geminiApiKey || defaults.settings.geminiApiKey
+        geminiApiKey: parsed.settings?.geminiApiKey || defaults.settings.geminiApiKey,
+        geminiModel: resolveGeminiModel(parsed.settings?.geminiModel)
       },
       unitProgress: parsed.unitProgress || {},
       srsStates: parsed.srsStates || {},
@@ -122,6 +134,9 @@ export function saveLocalState(state: UserPersistedState): void {
   }
 }
 
+const MAX_DELETED_MARKS = 1000;
+
+/** Une ambas listas; si un id se repite, gana la versión de `b`. */
 function dedupeById<T extends { id: string }>(a: T[], b: T[]): T[] {
   const map = new Map<string, T>();
   for (const item of a) map.set(item.id, item);
@@ -135,6 +150,26 @@ function dedupeById<T extends { id: string }>(a: T[], b: T[]): T[] {
  * error logs, and exam history.
  */
 export function mergeStates(local: UserPersistedState, remote: UserPersistedState): UserPersistedState {
+  // Lo anterior a un «Reiniciar progreso» hecho en otro dispositivo se descarta.
+  if ((local.resetAt || 0) > remote.updatedAt) return { ...local, settings: { ...local.settings } };
+  if ((remote.resetAt || 0) > local.updatedAt) {
+    return {
+      ...remote,
+      settings: { ...remote.settings, geminiApiKey: remote.settings.geminiApiKey || local.settings.geminiApiKey }
+    };
+  }
+
+  const [older, newer] = local.updatedAt >= remote.updatedAt ? [remote, local] : [local, remote];
+
+  const deletedAt = Object.fromEntries(
+    Object.entries({ ...(older.deletedAt || {}), ...(newer.deletedAt || {}) })
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, MAX_DELETED_MARKS)
+  );
+  // Un elemento vuelto a crear después de borrarlo se conserva.
+  const mergeItems = <T extends { id: string; createdAt?: number }>(a: T[] | undefined, b: T[] | undefined): T[] =>
+    dedupeById(a || [], b || []).filter((item) => !deletedAt[item.id] || (item.createdAt || 0) > deletedAt[item.id]);
+
   const srsStates: Record<string, SRSState> = { ...remote.srsStates };
   for (const [cardId, localSrs] of Object.entries(local.srsStates)) {
     const remSrs = srsStates[cardId];
@@ -155,17 +190,11 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     }
   }
 
-  const customCards = dedupeById<Flashcard>(remote.customCards, local.customCards);
-  const aiDrills = dedupeById<DrillItem>(remote.aiDrills, local.aiDrills);
-  const aiExams = dedupeById<ExamModel>(remote.aiExams, local.aiExams);
-  const aiVocabEntries = dedupeById<VocabEntry>(
-    Array.isArray(remote.aiVocabEntries) ? remote.aiVocabEntries : [],
-    Array.isArray(local.aiVocabEntries) ? local.aiVocabEntries : []
-  );
-  const aiArticleDrills = dedupeById<ArticleContextDrill>(
-    Array.isArray(remote.aiArticleDrills) ? remote.aiArticleDrills : [],
-    Array.isArray(local.aiArticleDrills) ? local.aiArticleDrills : []
-  );
+  const customCards = mergeItems<Flashcard>(older.customCards, newer.customCards);
+  const aiDrills = mergeItems<DrillItem>(older.aiDrills, newer.aiDrills);
+  const aiExams = mergeItems<ExamModel>(older.aiExams, newer.aiExams);
+  const aiVocabEntries = mergeItems<VocabEntry>(older.aiVocabEntries, newer.aiVocabEntries);
+  const aiArticleDrills = mergeItems<ArticleContextDrill>(older.aiArticleDrills, newer.aiArticleDrills);
 
   // Merge optional articleMastery
   const articleMastery: Record<string, ArticleMasteryEntry> = { ...(remote.articleMastery || {}) };
@@ -191,14 +220,13 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
       lastStudiedAt: Math.max(loc.lastStudiedAt || 0, rem?.lastStudiedAt || 0)
     };
   }
-  const errorLog = dedupeById<ErrorLogEntry>(remote.errorLog, local.errorLog)
+  const errorLog = mergeItems<ErrorLogEntry>(older.errorLog, newer.errorLog)
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 300);
   const examHistory = dedupeById<ExamAttempt>(remote.examHistory, local.examHistory)
     .sort((a, b) => b.completedAt - a.completedAt)
     .slice(0, 100);
 
-  const newer = local.updatedAt >= remote.updatedAt ? local : remote;
   const geminiApiKey =
     newer.settings.geminiApiKey || remote.settings.geminiApiKey || local.settings.geminiApiKey;
 
@@ -215,7 +243,12 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
   return {
     version: 1,
     updatedAt: Math.max(local.updatedAt, remote.updatedAt),
-    streakDays: Math.max(local.streakDays, remote.streakDays),
+    streakDays:
+      local.lastStudyDate === remote.lastStudyDate
+        ? Math.max(local.streakDays, remote.streakDays)
+        : local.lastStudyDate > remote.lastStudyDate
+          ? local.streakDays
+          : remote.streakDays,
     lastStudyDate:
       local.lastStudyDate >= remote.lastStudyDate ? local.lastStudyDate : remote.lastStudyDate,
     todayReviewed,
@@ -232,8 +265,11 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     aiArticleDrills,
     settings: {
       ...newer.settings,
-      geminiApiKey
-    }
+      geminiApiKey,
+      geminiModel: resolveGeminiModel(newer.settings.geminiModel)
+    },
+    deletedAt,
+    resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }
 
@@ -321,7 +357,11 @@ export async function parseImportedJSON(file: File): Promise<UserPersistedState>
     ...defaults,
     ...parsed,
     updatedAt: Date.now(),
-    settings: { ...defaults.settings, ...(parsed.settings || {}) },
+    settings: {
+      ...defaults.settings,
+      ...(parsed.settings || {}),
+      geminiModel: resolveGeminiModel(parsed.settings?.geminiModel)
+    },
     unitProgress: parsed.unitProgress || {},
     srsStates: parsed.srsStates || {},
     customCards: Array.isArray(parsed.customCards) ? parsed.customCards : [],

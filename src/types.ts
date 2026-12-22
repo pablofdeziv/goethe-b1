@@ -415,6 +415,9 @@ export interface UserPersistedState {
   vocabTopicProgress?: Record<string, VocabTopicProgress>;
   aiVocabEntries?: VocabEntry[];
   aiArticleDrills?: ArticleContextDrill[];
+  // Marcas para que la sincronización no recupere lo que se borró en otro dispositivo
+  deletedAt?: Record<string, number>;
+  resetAt?: number;
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

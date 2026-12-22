@@ -1,4 +1,5 @@
 import type { DrillItem, DrillMode, LevelFilter } from '../types';
+import { shuffle } from './drillUtils';
 
 function pick<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -8,24 +9,22 @@ function pickN<T>(arr: T[], count: number): T[] {
   return shuffle(arr).slice(0, count);
 }
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
 let seq = 1;
 const uid = (prefix: string) => `${prefix}-${Date.now()}-${seq++}`;
+
+type EsForms = Record<'yo' | 'tú' | 'él' | 'ella' | 'nosotros', string>;
+
+/** Formas en español: yo, tú, él/ella, nosotros. */
+function esForms(yo: string, tu: string, el: string, nosotros: string): EsForms {
+  return { yo, 'tú': tu, 'él': el, ella: el, nosotros };
+}
 
 type SubjectKey = 'ich' | 'du' | 'er' | 'sie' | 'wir' | 'ihr';
 
 interface SubjectSpec {
   key: SubjectKey;
   de: string;
-  es: string;
+  es: keyof EsForms;
   possAkkM: string;
   possDatN: string;
   refl: string;
@@ -50,40 +49,45 @@ const TIME_ADVERBS = [
   { de: 'Am Montag', es: 'El lunes' },
   { de: 'Am Wochenende', es: 'El fin de semana' },
   { de: 'Nach dem Kurs', es: 'Después del curso' },
-  { de: 'Jeden Abend', es: 'Cada tarde' },
+  { de: 'Jeden Abend', es: 'Todas las noches' },
   { de: 'Nächste Woche', es: 'La semana que viene' }
 ];
 
 const V2_ACTIONS = [
   {
-    es: 'estudia alemán',
+    es: esForms('estudio', 'estudias', 'estudia', 'estudiamos'),
     conj: { ich: 'lerne', du: 'lernst', er: 'lernt', sie: 'lernt', wir: 'lernen', ihr: 'lernt' },
     obj: 'intensiv Deutsch',
-    places: ['zu Hause.', 'in der Bibliothek.', 'im Sprachcafé.', 'online.']
+    objEs: 'alemán de forma intensiva',
+    places: [{ de: 'zu Hause.', es: 'en casa' }, { de: 'in der Bibliothek.', es: 'en la biblioteca' }, { de: 'im Sprachcafé.', es: 'en el café de idiomas' }, { de: 'online.', es: 'online' }]
   },
   {
-    es: 'trabaja',
+    es: esForms('trabajo', 'trabajas', 'trabaja', 'trabajamos'),
     conj: { ich: 'arbeite', du: 'arbeitest', er: 'arbeitet', sie: 'arbeitet', wir: 'arbeiten', ihr: 'arbeitet' },
     obj: '',
-    places: ['im Büro.', 'im Homeoffice.', 'in Zürich.', 'am Projekt.']
+    objEs: '',
+    places: [{ de: 'im Büro.', es: 'en la oficina' }, { de: 'im Homeoffice.', es: 'en teletrabajo' }, { de: 'in Zürich.', es: 'en Zúrich' }, { de: 'am Projekt.', es: 'en el proyecto' }]
   },
   {
-    es: 'va',
+    es: esForms('voy', 'vas', 'va', 'vamos'),
     conj: { ich: 'gehe', du: 'gehst', er: 'geht', sie: 'geht', wir: 'gehen', ihr: 'geht' },
     obj: '',
-    places: ['zur Einwohnerkontrolle.', 'zur Gemeinde.', 'ins Fitnessstudio.', 'zum Arzt.']
+    objEs: '',
+    places: [{ de: 'zur Einwohnerkontrolle.', es: 'a la oficina de empadronamiento' }, { de: 'zur Gemeinde.', es: 'al ayuntamiento' }, { de: 'ins Fitnessstudio.', es: 'al gimnasio' }, { de: 'zum Arzt.', es: 'al médico' }]
   },
   {
-    es: 'viaja',
+    es: esForms('viajo', 'viajas', 'viaja', 'viajamos'),
     conj: { ich: 'fahre', du: 'fährst', er: 'fährt', sie: 'fährt', wir: 'fahren', ihr: 'fahrt' },
     obj: 'mit dem Zug',
-    places: ['nach Bern.', 'nach Basel.', 'nach Zürich.', 'zur Arbeit.']
+    objEs: 'en tren',
+    places: [{ de: 'nach Bern.', es: 'a Berna' }, { de: 'nach Basel.', es: 'a Basilea' }, { de: 'nach Zürich.', es: 'a Zúrich' }, { de: 'zur Arbeit.', es: 'al trabajo' }]
   },
   {
-    es: 'va en bici',
+    es: esForms('voy', 'vas', 'va', 'vamos'),
     conj: { ich: 'fahre', du: 'fährst', er: 'fährt', sie: 'fährt', wir: 'fahren', ihr: 'fahrt' },
     obj: 'mit dem Velo',
-    places: ['in die Stadt.', 'zum Bahnhof.', 'an den See.', 'ins Büro.']
+    objEs: 'en bici',
+    places: [{ de: 'in die Stadt.', es: 'a la ciudad' }, { de: 'zum Bahnhof.', es: 'a la estación' }, { de: 'an den See.', es: 'al lago' }, { de: 'ins Büro.', es: 'a la oficina' }]
   }
 ];
 
@@ -107,7 +111,7 @@ const MAIN_FRAMES: Record<string, { de: string; es: string }[]> = {
     { de: 'Sie nimmt den Kurs,', es: 'Ella hace el curso' }
   ],
   dass: [
-    { de: 'Ich bin sicher,', es: 'Estoy seguro de' },
+    { de: 'Ich bin sicher,', es: 'Tengo claro' },
     { de: 'Der Lehrer sagt,', es: 'El profesor dice' },
     { de: 'Alle hoffen,', es: 'Todos esperan' }
   ],
@@ -123,27 +127,27 @@ const MAIN_FRAMES: Record<string, { de: string; es: string }[]> = {
 
 const SUB_EVENTS = [
   {
-    es: 'tiene que trabajar mañana',
-    build: (s: SubjectSpec) => [s.de, 'morgen', 'früh', 'arbeiten', s.muss + '.']
+    es: esForms('tengo que trabajar mañana temprano', 'tienes que trabajar mañana temprano', 'tiene que trabajar mañana temprano', 'tenemos que trabajar mañana temprano'),
+    build: (s: SubjectSpec) => [s.de, 'morgen früh', 'arbeiten', s.muss + '.']
   },
   {
-    es: 'quiere aprobar el examen B1',
+    es: esForms('quiero aprobar el examen B1', 'quieres aprobar el examen B1', 'quiere aprobar el examen B1', 'queremos aprobar el examen B1'),
     build: (s: SubjectSpec) => [s.de, 'die', 'B1-Prüfung', 'bestehen', s.will + '.']
   },
   {
-    es: 'puede pagar la factura hoy',
-    build: (s: SubjectSpec) => [s.de, 'die', 'Rechnung', 'heute', 'bezahlen', s.kann + '.']
+    es: esForms('puedo pagar hoy la factura', 'puedes pagar hoy la factura', 'puede pagar hoy la factura', 'podemos pagar hoy la factura'),
+    build: (s: SubjectSpec) => [s.de, 'heute die Rechnung', 'bezahlen', s.kann + '.']
   },
   {
-    es: 'ya ha firmado el contrato',
-    build: (s: SubjectSpec) => [s.de, 'den', 'Vertrag', 'schon', 'unterschrieben', s.haben + '.']
+    es: esForms('ya he firmado el contrato', 'ya has firmado el contrato', 'ya ha firmado el contrato', 'ya hemos firmado el contrato'),
+    build: (s: SubjectSpec) => [s.de, 'den Vertrag schon', 'unterschrieben', s.haben + '.']
   },
   {
-    es: 'llegó puntual en tren',
-    build: (s: SubjectSpec) => [s.de, 'pünktlich', 'mit dem Zug', 'gekommen', s.sein + '.']
+    es: esForms('he llegado puntual en tren', 'has llegado puntual en tren', 'ha llegado puntual en tren', 'hemos llegado puntuales en tren'),
+    build: (s: SubjectSpec) => [s.de, 'pünktlich mit dem Zug', 'gekommen', s.sein + '.']
   },
   {
-    es: 'no tiene mucho tiempo',
+    es: esForms('por desgracia no tengo tiempo', 'por desgracia no tienes tiempo', 'por desgracia no tiene tiempo', 'por desgracia no tenemos tiempo'),
     build: (s: SubjectSpec) => [s.de, 'leider', 'keine', 'Zeit', s.haben + '.']
   }
 ];
@@ -165,11 +169,11 @@ const ADVERB_CONTEXTS: Record<string, string[]> = {
 };
 
 const ADVERB_CONSEQUENCES = [
-  { es: 'llega antes', build: (s: SubjectSpec) => [s.key === 'ich' ? 'komme' : s.key === 'du' ? 'kommst' : s.key === 'wir' ? 'kommen' : 'kommt', s.de, 'etwas früher.'] },
-  { es: 'estudia más', build: (s: SubjectSpec) => [s.key === 'ich' ? 'lerne' : s.key === 'du' ? 'lernst' : s.key === 'wir' ? 'lernen' : 'lernt', s.de, 'heute mehr.'] },
-  { es: 'toma el autobús', build: (s: SubjectSpec) => [s.key === 'ich' ? 'nehme' : s.key === 'du' ? 'nimmst' : s.key === 'wir' ? 'nehmen' : 'nimmt', s.de, 'lieber den Bus.'] },
-  { es: 'tiene que llamar', build: (s: SubjectSpec) => [s.muss, s.de, 'sofort anrufen.'] },
-  { es: 'ha pedido una cita', build: (s: SubjectSpec) => [s.haben, s.de, 'einen Termin vereinbart.'] }
+  { es: esForms('vengo un poco antes', 'vienes un poco antes', 'viene un poco antes', 'venimos un poco antes'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'komme' : s.key === 'du' ? 'kommst' : s.key === 'wir' ? 'kommen' : 'kommt', s.de, 'etwas früher.'] },
+  { es: esForms('estudio más hoy', 'estudias más hoy', 'estudia más hoy', 'estudiamos más hoy'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'lerne' : s.key === 'du' ? 'lernst' : s.key === 'wir' ? 'lernen' : 'lernt', s.de, 'heute mehr.'] },
+  { es: esForms('prefiero coger el autobús', 'prefieres coger el autobús', 'prefiere coger el autobús', 'preferimos coger el autobús'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'nehme' : s.key === 'du' ? 'nimmst' : s.key === 'wir' ? 'nehmen' : 'nimmt', s.de, 'lieber den Bus.'] },
+  { es: esForms('tengo que llamar enseguida', 'tienes que llamar enseguida', 'tiene que llamar enseguida', 'tenemos que llamar enseguida'), build: (s: SubjectSpec) => [s.muss, s.de, 'sofort anrufen.'] },
+  { es: esForms('he concertado una cita', 'has concertado una cita', 'ha concertado una cita', 'hemos concertado una cita'), build: (s: SubjectSpec) => [s.haben, s.de, 'einen Termin vereinbart.'] }
 ];
 
 // --- Combinatorial Passive Data (with singular/plural agreement) ---
@@ -180,15 +184,16 @@ const PASSIV_OBJECTS = [
   { nom: 'die Bewerbung', Nom: 'Die Bewerbung', plural: false, gender: 'f' as const, es: 'la candidatura' },
   { nom: 'das Formular', Nom: 'Das Formular', plural: false, gender: 'n' as const, es: 'el formulario' },
   { nom: 'die Unterlagen', Nom: 'Die Unterlagen', plural: true, gender: 'p' as const, es: 'los documentos' },
-  { nom: 'die Termine', Nom: 'Die Termine', plural: true, gender: 'p' as const, es: 'las citas' }
+  { nom: 'die Termine', Nom: 'Die Termine', plural: true, gender: 'p' as const, es: 'las citas' },
+  { nom: 'der Termin', Nom: 'Der Termin', plural: false, gender: 'm' as const, es: 'la cita' }
 ];
 
 const PASSIV_ACTIONS = [
-  { pp: 'geschickt', es: 'enviado/s', agents: ['von der Gemeinde', 'vom Büro', 'per Post'] },
-  { pp: 'geprüft', es: 'revisado/s', agents: ['von der Firma', 'vom Chef', 'von den Kollegen'] },
-  { pp: 'bezahlt', es: 'pagado/s', agents: ['vom Kunden', 'von der Krankenkasse', 'online'] },
-  { pp: 'unterschrieben', es: 'firmado/s', agents: ['von beiden Seiten', 'vom Mieter', 'im Termin'] },
-  { pp: 'verschoben', es: 'aplazado/s', agents: ['vom Arzt', 'von der Schule', 'wegen des Wetters'] }
+  { pp: 'geschickt', objects: ['der Brief', 'der Vertrag', 'die Rechnung', 'die Bewerbung', 'das Formular', 'die Unterlagen'], es: 'enviado/s', agents: ['von der Gemeinde', 'vom Büro', 'per Post'] },
+  { pp: 'geprüft', objects: ['der Vertrag', 'die Rechnung', 'die Bewerbung', 'das Formular', 'die Unterlagen'], es: 'revisado/s', agents: ['von der Firma', 'vom Chef', 'von den Kollegen'] },
+  { pp: 'bezahlt', objects: ['die Rechnung'], es: 'pagado/s', agents: ['vom Kunden', 'von der Krankenkasse', 'online'] },
+  { pp: 'unterschrieben', objects: ['der Brief', 'der Vertrag', 'das Formular', 'die Unterlagen'], es: 'firmado/s', agents: ['von beiden Seiten', 'vom Mieter', 'im Termin'] },
+  { pp: 'verschoben', objects: ['der Termin', 'die Termine'], es: 'aplazado/s', agents: ['vom Arzt', 'von der Schule', 'wegen des Wetters'] }
 ];
 
 // --- Combinatorial Declension (Akk / Dat / Gen / Wechselpräpositionen) ---
@@ -242,6 +247,8 @@ interface VerbPrepSpec {
   objects: { akk: string; dat: string; es: string }[];
   distractors: string[];
   level: 'A1-A2' | 'B1';
+  /** El verbo solo suena natural con "das" como sujeto. */
+  impersonal?: boolean;
 }
 
 const VERB_PREP_SPECS: VerbPrepSpec[] = [
@@ -271,7 +278,7 @@ const VERB_PREP_SPECS: VerbPrepSpec[] = [
     conj: { ich: 'beschwere', du: 'beschwerst', er: 'beschwert', sie: 'beschwert', wir: 'beschweren', ihr: 'beschwert' },
     refl: true, prep: 'über', caseName: 'Akk', wo: 'Worüber?', da: 'Darüber', es: 'quejarse de',
     objects: [{ akk: 'den Lärm', dat: 'dem Lärm', es: 'el ruido' }, { akk: 'die Heizung', dat: 'der Heizung', es: 'la calefacción' }, { akk: 'die Verspätung', dat: 'der Verspätung', es: 'el retraso' }],
-    distractors: ['von (+ Dat)', 'wegen (+ Gen)', 'auf (+ Akk)', 'an (+ Dat)'], level: 'B1'
+    distractors: ['von (+ Dat)', 'um (+ Akk)', 'auf (+ Akk)', 'an (+ Dat)'], level: 'B1'
   },
   {
     verb: 'sich interessieren',
@@ -297,7 +304,7 @@ const VERB_PREP_SPECS: VerbPrepSpec[] = [
   {
     verb: 'bitten',
     conj: { ich: 'bitte', du: 'bittest', er: 'bittet', sie: 'bittet', wir: 'bitten', ihr: 'bittet' },
-    prep: 'um', caseName: 'Akk', wo: 'Worum?', da: 'Darum', es: 'pedir / rogar',
+    prep: 'um', caseName: 'Akk', wo: 'Worum?', da: 'Darum', es: 'pedir',
     objects: [{ akk: 'eine Bestätigung', dat: 'einer Bestätigung', es: 'una confirmación' }, { akk: 'Ihr Verständnis', dat: 'Ihrem Verständnis', es: 'su comprensión' }, { akk: 'einen neuen Termin', dat: 'einem neuen Termin', es: 'una nueva cita' }],
     distractors: ['für (+ Akk)', 'nach (+ Dat)', 'auf (+ Akk)', 'über (+ Akk)'], level: 'B1'
   },
@@ -318,11 +325,17 @@ const VERB_PREP_SPECS: VerbPrepSpec[] = [
   {
     verb: 'abhängen',
     conj: { ich: 'hänge', du: 'hängst', er: 'hängt', sie: 'hängt', wir: 'hängen', ihr: 'hängt' },
-    sepEnd: ' ab', prep: 'von', caseName: 'Dat', wo: 'Wovon?', da: 'Davon', es: 'depender de',
+    sepEnd: ' ab', impersonal: true, prep: 'von', caseName: 'Dat', wo: 'Wovon?', da: 'Davon', es: 'depender de',
     objects: [{ akk: 'das Wetter', dat: 'dem Wetter', es: 'el tiempo' }, { akk: 'die Saison', dat: 'der Saison', es: 'la temporada' }, { akk: 'den Preis', dat: 'dem Preis', es: 'el precio' }],
     distractors: ['über (+ Akk)', 'auf (+ Akk)', 'um (+ Akk)', 'aus (+ Dat)'], level: 'B1'
   }
 ];
+
+/** Cuatro formas distintas: en femenino, Dativo y Genitivo coinciden. */
+function caseOptions(noun: string, gender: 'm' | 'f' | 'n'): string[] {
+  const articles = gender === 'n' ? ['das', 'dem', 'den', 'der'] : ['der', 'die', 'den', 'dem'];
+  return articles.map((article) => `${article} ${noun}`);
+}
 
 const CLOZE_DYNAMIC = [
   () => {
@@ -360,13 +373,13 @@ const CLOZE_DYNAMIC = [
   },
   () => {
     const w = pick(WECHSEL_ITEMS);
-    const d = pick(DECL_NOUNS);
+    const d = pick(DECL_NOUNS.filter((n) => n.noun !== 'Büro'));
     const isMotion = Math.random() < 0.5;
     if (isMotion) {
       return {
         parts: [`Ich lege ${w.objAkk} auf `, `.`],
         ans: d.akk,
-        opts: [d.akk, d.dat, d.gen, d.noun],
+        opts: caseOptions(d.noun, d.gender),
         exp: `Wohin? (movimiento con "legen") → Acusativo: auf ${d.akk}.`,
         level: 'A1-A2' as const
       };
@@ -374,8 +387,42 @@ const CLOZE_DYNAMIC = [
     return {
       parts: [`${w.obj.charAt(0).toUpperCase() + w.obj.slice(1)} liegt auf `, `.`],
       ans: d.dat,
-      opts: [d.dat, d.akk, d.gen, d.noun],
+      opts: caseOptions(d.noun, d.gender),
       exp: `Wo? (posición estática con "liegen") → Dativo: auf ${d.dat}.`,
+      level: 'A1-A2' as const
+    };
+  },
+  () => {
+    const n = pick([
+      { noun: 'Zeit', ans: 'keine' },
+      { noun: 'Auto', ans: 'kein' },
+      { noun: 'Termin', ans: 'keinen' },
+      { noun: 'Wohnung', ans: 'keine' },
+      { noun: 'Schlüssel', ans: 'keinen' }
+    ]);
+    return {
+      parts: ['Ich habe leider ', ` ${n.noun}.`],
+      ans: n.ans,
+      opts: ['kein', 'keine', 'keinen', 'nicht'],
+      exp: `Un sustantivo sin artículo se niega con "kein". En Acusativo: ${n.ans} ${n.noun}.`,
+      level: 'A1-A2' as const
+    };
+  },
+  () => {
+    const v = pick([
+      { rest: ' gestern nach Bern gefahren.', ans: 'bin' },
+      { rest: ' gestern lange gearbeitet.', ans: 'habe' },
+      { rest: ' am Samstag zu Hause geblieben.', ans: 'bin' },
+      { rest: ' heute Morgen Kaffee getrunken.', ans: 'habe' }
+    ]);
+    return {
+      parts: ['Ich ', v.rest],
+      ans: v.ans,
+      opts: ['bin', 'habe', 'ist', 'hat'],
+      exp:
+        v.ans === 'bin'
+          ? 'Perfekt con "sein": movimiento de A a B, cambio de estado o "bleiben".'
+          : 'Perfekt con "haben": es el auxiliar normal cuando no hay movimiento de A a B.',
       level: 'A1-A2' as const
     };
   }
@@ -402,13 +449,13 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       const act = pick(V2_ACTIONS);
       const place = pick(act.places);
       const verb = act.conj[subj.key];
-      const answerTokens = [adv.de, verb, subj.de, ...(act.obj ? [act.obj] : []), place];
+      const answerTokens = [adv.de, verb, subj.de, ...(act.obj ? [act.obj] : []), place.de];
       return {
         id: uid('proc-ord'),
         mode: 'order',
         level: 'A1-A2',
         errorCategory: 'E',
-        prompt: `${adv.es}, ${subj.es} ${act.es} (${place.replace('.', '')}).`,
+        prompt: `${[adv.es, subj.es, act.es[subj.es], act.objEs, place.es].filter(Boolean).join(' ')}.`,
         tokens: shuffle(answerTokens),
         answerTokens,
         audioText: answerTokens.join(' '),
@@ -427,7 +474,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         mode: 'order',
         level: 'B1',
         errorCategory: 'E',
-        prompt: `Une con "${adv.conn.toLowerCase()}" (${adv.es}) · sujeto: ${subj.es} (${cons.es}).`,
+        prompt: `Une con "${adv.conn.toLowerCase()}" (${adv.es}): ${subj.es} ${cons.es[subj.es]}.`,
         tokens: shuffle(answerTokens),
         answerTokens,
         audioText: answerTokens.join(' '),
@@ -445,7 +492,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       mode: 'order',
       level: 'B1',
       errorCategory: 'E',
-      prompt: `${frame.es}, ${sub.es} ${subj.es} ${ev.es}.`,
+      prompt: `${frame.es}${sub.conn === 'dass' ? '' : ','} ${sub.es} ${subj.es} ${ev.es[subj.es]}.`,
       tokens: shuffle(answerTokens),
       answerTokens,
       audioText: answerTokens.join(' '),
@@ -455,12 +502,11 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
 
   // --- 2. CLOZE (Dynamic opinions, Genitive, Wo/Wohin declension, polite requests) ---
   if (mode === 'cloze') {
-    const gen = pick(CLOZE_DYNAMIC);
-    const c = gen();
+    const c = pick(CLOZE_DYNAMIC.map((build) => build()).filter((item) => item.level === effectiveLevel));
     return {
       id: uid('proc-clz'),
       mode: 'cloze',
-      level: level === 'A1-A2' ? 'A1-A2' : c.level,
+      level: c.level,
       errorCategory: c.exp.includes('Genitivo') || c.exp.includes('Dativo') || c.exp.includes('Acusativo') ? 'G' : 'V',
       prompt: 'Completa el bloque con la forma exacta:',
       clozeParts: c.parts,
@@ -476,10 +522,11 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
   if (mode === 'transform') {
     const roll = Math.random();
     if (effectiveLevel === 'B1' && roll < 0.6) {
-      const obj = pick(PASSIV_OBJECTS);
       const act = pick(PASSIV_ACTIONS);
-      const agent = pick(act.agents);
+      const obj = pick(PASSIV_OBJECTS.filter((o) => act.objects.includes(o.nom)));
       const tense = pick(['praesens', 'praeteritum', 'zustand', 'modal'] as const);
+      // La pasiva de estado describe un resultado, así que no lleva agente.
+      const agent = tense === 'zustand' ? 'schon' : pick(act.agents);
       const aux =
         tense === 'praesens' ? (obj.plural ? 'werden' : 'wird')
         : tense === 'praeteritum' ? (obj.plural ? 'wurden' : 'wurde')
@@ -508,7 +555,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         level: 'B1',
         errorCategory: 'G',
         prompt: `Elige la ${label} correcta:`,
-        sourceSentence: `${cap(obj.es)} — acción: ${act.es} (${agent})`,
+        sourceSentence: `${cap(obj.es)} — acción: ${act.es}${tense === 'zustand' ? ', ya terminada' : ` (${agent})`}`,
         targetCue: `${obj.Nom} ...`,
         options: shuffle([ok, wrong1, wrong2]),
         correctAnswer: ok,
@@ -589,7 +636,11 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
 
   // --- 4. ERROR HUNT (Dynamically injects real Spanish-speaker errors into combined sentences) ---
   if (mode === 'error_hunt') {
-    const kind = pick(['v2', 'weil', 'wechsel', 'nicht_kein', 'perfekt_sein', 'genitiv'] as const);
+    const kind = pick(
+      effectiveLevel === 'B1'
+        ? (['weil', 'genitiv', 'genitiv'] as const)
+        : (['v2', 'weil', 'wechsel', 'nicht_kein', 'perfekt_sein'] as const)
+    );
     if (kind === 'v2') {
       const adv = pick(TIME_ADVERBS);
       const subj = pick(SUBJECTS);
@@ -597,24 +648,29 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       const verb = act.conj[subj.key];
       const place = pick(act.places);
       const advWords = adv.de.split(' ');
-      const words = [...advWords, subj.de, verb, ...(act.obj ? [act.obj] : []), place];
+      const words = [...advWords, subj.de, verb, ...(act.obj ? [act.obj] : []), place.de];
       return {
         id: uid('proc-err'),
         mode: 'error_hunt',
         level: 'A1-A2',
         errorCategory: 'E',
-        prompt: 'Toca la palabra que rompe el orden verbal (V2):',
+        prompt: 'Toca la palabra que ocupa el sitio del verbo (regla V2):',
         sentenceWords: words,
         wrongIndex: advWords.length,
         correctedWord: `${verb} ${subj.de}`,
-        audioText: `${adv.de} ${verb} ${subj.de} ${act.obj ? act.obj + ' ' : ''}${place}`,
+        audioText: `${adv.de} ${verb} ${subj.de} ${act.obj ? act.obj + ' ' : ''}${place.de}`,
         explanation: `Tras "${adv.de}", el verbo conjugado "${verb}" debe ir inmediatamente en posición 2.`
       };
     }
     if (kind === 'weil') {
       const subj = pick(SUBJECTS);
-      const conn = pick(['weil', 'obwohl', 'dass']);
-      const words = ['Er', 'sagt,', conn, subj.de, subj.muss, 'heute', 'arbeiten.'];
+      const { conn, main } = pick([
+        { conn: 'weil', main: 'Das geht nicht,' },
+        { conn: 'obwohl', main: 'Es klappt,' },
+        { conn: 'dass', main: 'Er sagt,' }
+      ]);
+      const mainWords = main.split(' ');
+      const words = [...mainWords, conn, subj.de, subj.muss, 'heute', 'arbeiten.'];
       return {
         id: uid('proc-err'),
         mode: 'error_hunt',
@@ -622,9 +678,9 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         errorCategory: 'E',
         prompt: `Toca el verbo mal colocado tras "${conn}":`,
         sentenceWords: words,
-        wrongIndex: 4,
+        wrongIndex: mainWords.length + 2,
         correctedWord: `...arbeiten ${subj.muss}.`,
-        audioText: `Er sagt, ${conn} ${subj.de} heute arbeiten ${subj.muss}.`,
+        audioText: `${main} ${conn} ${subj.de} heute arbeiten ${subj.muss}.`,
         explanation: `En subordinadas con "${conn}", el verbo conjugado "${subj.muss}" va siempre al final.`
       };
     }
@@ -698,7 +754,9 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
   // --- 5. VERB + PREPOSITION + CASE (Dynamic subject × verb × object OR da-/wo- question!) ---
   const vpPool = VERB_PREP_SPECS.filter((v) => level === 'mixed' || v.level === effectiveLevel);
   const spec = pick(vpPool.length ? vpPool : VERB_PREP_SPECS);
-  const subj = pick(SUBJECTS);
+  const subj = spec.impersonal
+    ? { key: 'er' as const, de: 'das', es: 'eso', refl: 'sich' }
+    : pick(SUBJECTS);
   const obj = pick(spec.objects);
   const nounForm = spec.caseName === 'Akk' ? obj.akk : obj.dat;
   const conj = spec.conj[subj.key];
@@ -732,7 +790,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
     level: spec.level,
     errorCategory: 'G',
     verbBase: `${spec.verb} + ?`,
-    prompt: `${subj.es}: ${spec.es} ${obj.es} (${spec.wo} → ${spec.da})`,
+    prompt: `${cap(subj.es)}: ${`${spec.es} ${obj.es}`.replace(/\ba el\b/, 'al').replace(/\bde el\b/, 'del')}`,
     clozeParts: [`${cap(subj.de)} ${conj}${reflPart} `, ` ${nounForm}${sepPart}.`],
     clozeAnswers: [spec.prep],
     options: shuffle([correctText, ...pickN(spec.distractors, 3)]),

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   Flame,
   Volume2,
@@ -14,6 +14,7 @@ import { useAppStore } from '../store/useAppStore';
 import { STATIC_DRILLS } from '../data/drills';
 import { COURSE_UNITS } from '../data/units';
 import { generateProceduralDrill } from '../services/proceduralDrills';
+import { shuffleDrill } from '../services/drillUtils';
 import { generateAIDrillsBatch } from '../services/gemini';
 import type { DrillItem, DrillMode, LevelFilter } from '../types';
 
@@ -33,12 +34,45 @@ interface Props {
   onOpenSettings: () => void;
 }
 
+interface DrillRequest {
+  /** null = cualquier tipo de ejercicio de la unidad */
+  mode: DrillMode | null;
+  level: LevelFilter;
+  unitId: string | null;
+  cursor: number;
+}
+
+function pickDrill(aiDrills: DrillItem[], { mode, level, unitId, cursor }: DrillRequest): DrillItem {
+  const curated = [...aiDrills, ...STATIC_DRILLS].filter(
+    (d) =>
+      (!mode || d.mode === mode) &&
+      (unitId ? d.unitId === unitId : level === 'mixed' || d.level === level)
+  );
+
+  // Con una unidad elegida, primero todos sus ejercicios; después se intercalan variaciones nuevas.
+  if (unitId && cursor < curated.length) return shuffleDrill(curated[cursor]);
+  if (curated.length > 0 && cursor % 2 === 0) {
+    return shuffleDrill(curated[Math.floor(cursor / 2) % curated.length]);
+  }
+  const unit = COURSE_UNITS.find((u) => u.id === unitId);
+  return generateProceduralDrill(mode || unit?.recommendedDrillMode || 'order', unit?.level || level);
+}
+
 export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearUnitFilter, onOpenSettings }: Props) {
   const { state, speak, logError, addAIDrills, markUnitStudied, showToast } = useAppStore();
-  const [mode, setMode] = useState<DrillMode>(initialMode || 'order');
   const [level, setLevel] = useState<LevelFilter>(initialLevel || 'mixed');
   const [unitFilter, setUnitFilter] = useState<string | null>(initialUnitFilter || null);
-  const [current, setCurrent] = useState<DrillItem>(() => generateProceduralDrill(initialMode || 'order', initialLevel || 'mixed'));
+  // Al entrar desde una unidad se practican todos sus tipos hasta que se elige una pestaña.
+  const [anyMode, setAnyMode] = useState(Boolean(initialUnitFilter));
+  const [current, setCurrent] = useState<DrillItem>(() =>
+    pickDrill(state.aiDrills, {
+      mode: initialUnitFilter ? null : initialMode || 'order',
+      level: initialLevel || 'mixed',
+      unitId: initialUnitFilter || null,
+      cursor: 0
+    })
+  );
+  const mode = current.mode;
   const [streak, setStreak] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [correctTotal, setCorrectTotal] = useState(0);
@@ -50,38 +84,6 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
   const [aiBusy, setAiBusy] = useState(false);
   const [poolCursor, setPoolCursor] = useState(0);
 
-  useEffect(() => {
-    if (initialUnitFilter) {
-      setUnitFilter(initialUnitFilter);
-      if (initialLevel) setLevel(initialLevel);
-      if (initialMode) {
-        setMode(initialMode);
-        setCurrent(generateProceduralDrill(initialMode, initialLevel || 'mixed'));
-      }
-    }
-  }, [initialUnitFilter, initialLevel, initialMode]);
-
-  const pickNextDrill = useCallback(
-    (targetMode: DrillMode, targetLevel: LevelFilter, targetUnit: string | null, cursor: number) => {
-      const matchingAI = state.aiDrills.filter(
-        (d) => d.mode === targetMode && (targetLevel === 'mixed' || d.level === targetLevel)
-      );
-      const matchingStatic = STATIC_DRILLS.filter(
-        (d) =>
-          d.mode === targetMode &&
-          (targetUnit ? d.unitId === targetUnit : targetLevel === 'mixed' || d.level === targetLevel)
-      );
-      const curated = [...matchingAI, ...matchingStatic];
-
-      // Alternate curated/AI items with fresh infinite procedural variations
-      if (curated.length > 0 && cursor % 2 === 0) {
-        return curated[Math.floor(cursor / 2) % curated.length];
-      }
-      return generateProceduralDrill(targetMode, targetLevel);
-    },
-    [state.aiDrills]
-  );
-
   const resetRound = useCallback(() => {
     setRevealed(false);
     setIsCorrect(false);
@@ -90,33 +92,25 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
     setSelectedWordIdx(null);
   }, []);
 
-  const loadNext = useCallback(
-    (overrideMode?: DrillMode, overrideLevel?: LevelFilter, overrideUnit?: string | null) => {
-      const m = overrideMode ?? mode;
-      const l = overrideLevel ?? level;
-      const u = overrideUnit !== undefined ? overrideUnit : unitFilter;
-      const nextCursor = poolCursor + 1;
-      setPoolCursor(nextCursor);
-      setCurrent(pickNextDrill(m, l, u, nextCursor));
-      resetRound();
-    },
-    [mode, level, unitFilter, poolCursor, pickNextDrill, resetRound]
-  );
+  const showDrill = (request: DrillRequest) => {
+    setPoolCursor(request.cursor);
+    setCurrent(pickDrill(state.aiDrills, request));
+    resetRound();
+  };
+
+  const loadNext = () =>
+    showDrill({ mode: anyMode && unitFilter ? null : mode, level, unitId: unitFilter, cursor: poolCursor + 1 });
 
   const handleModeChange = (nextMode: DrillMode) => {
-    setMode(nextMode);
-    setPoolCursor(0);
-    setCurrent(pickNextDrill(nextMode, level, unitFilter, 0));
-    resetRound();
+    setAnyMode(false);
+    showDrill({ mode: nextMode, level, unitId: unitFilter, cursor: 0 });
   };
 
   const handleLevelChange = (nextLevel: LevelFilter) => {
     setLevel(nextLevel);
     setUnitFilter(null);
     onClearUnitFilter?.();
-    setPoolCursor(0);
-    setCurrent(pickNextDrill(mode, nextLevel, null, 0));
-    resetRound();
+    showDrill({ mode, level: nextLevel, unitId: null, cursor: 0 });
   };
 
   const finalizeAnswer = (ok: boolean, userAnswer: string, correctAnswer: string) => {
@@ -126,7 +120,7 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
     if (ok) {
       setStreak((s) => s + 1);
       setCorrectTotal((c) => c + 1);
-      if (unitFilter) markUnitStudied(unitFilter, undefined, 100);
+      if (unitFilter && current.unitId === unitFilter) markUnitStudied(unitFilter, undefined, 100);
     } else {
       setStreak(0);
       logError({
@@ -174,12 +168,13 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
         apiKey: state.settings.geminiApiKey,
         model: state.settings.geminiModel,
         mode,
-        level,
+        level: unitObj?.level || level,
+        unitId: unitObj?.id,
         topicHint: unitObj ? `${unitObj.code}: ${unitObj.title}` : undefined
       });
       addAIDrills(batch);
       if (batch.length > 0) {
-        setCurrent(batch[0]);
+        setCurrent(shuffleDrill(batch[0]));
         resetRound();
       }
       showToast(`${batch.length} ejercicios IA guardados en tu Banco Propio`);
