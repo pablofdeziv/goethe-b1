@@ -53,7 +53,7 @@ Dabei profitieren auch die Älteren. Der 71-jährige Kurt Frei erzählt, dass er
       },
       article2: {
         title: 'Artikel 2: Eine Woche ohne Bildschirm',
-        text: `Sieben Tage ohne Handy, Computer und Fernsehen: Das hat eine Klasse am Gymnasium in Lübeck ausprobiert. Die Idee kam nicht von den Lehrern, sondern von den Jugendlichen selbst. „Wir wollten wissen, ob wir das überhaupt schaffen“, sagt die 15-jährige Nele. Am Montagmorgen legten alle ihre Geräte in eine Kiste, die der Hausmeister in seinem Büro einschloss. Nur für Notfälle gab es im Sekretariat ein Telefon.
+        text: `Sieben Tage ohne Handy, Computer und Fernsehen: Das hat eine Klasse an einem Gymnasium in Lübeck ausprobiert. Die Idee kam nicht von den Lehrern, sondern von den Jugendlichen selbst. „Wir wollten wissen, ob wir das überhaupt schaffen“, sagt die 15-jährige Nele. Am Montagmorgen legten alle ihre Geräte in eine Kiste, die der Hausmeister in seinem Büro einschloss. Nur für Notfälle gab es im Sekretariat ein Telefon.
 
 Von 26 Schülerinnen und Schülern haben 19 bis zum Ende durchgehalten. Schwer war für viele weniger die Langeweile als das Gefühl, etwas zu verpassen. Einige kamen zu spät zu Verabredungen, weil sie keine Nachricht schicken konnten. Ein Junge musste zum ersten Mal in seinem Leben einen Stadtplan aus Papier lesen. Andere entdeckten alte Hobbys wieder oder schliefen besser.
 
@@ -121,7 +121,7 @@ Und was ist geblieben? Die meisten benutzen ihr Handy wieder wie früher. Neles 
     t1: [
       clip(
         'Ansage 1: Nachricht vom Kindergarten',
-        line('B', 'Frau Winter', 'Guten Tag, Herr Romero, hier ist Frau Winter vom Kindergarten Sonnenblume. Ihr Sohn Leo hat seit einer Stunde Bauchschmerzen. Fieber hat er nicht, aber er möchte nichts essen. Könnten Sie ihn bitte schon um zwölf statt um drei abholen? Seine Jacke und sein Rucksack stehen dann bereit.'),
+        line('B', 'Frau Winter', 'Guten Tag, Herr Romero, hier ist Frau Winter vom Kindergarten Sonnenblume. Ihr Sohn Leo hat seit einer Stunde Bauchschmerzen. Fieber hat er nicht, aber er möchte nichts essen. Könnten Sie ihn bitte schon um zwölf statt um drei abholen? Seine Jacke und seinen Rucksack legen wir schon bereit.'),
         rf('F', 'Leo hat Fieber.', '"Fieber hat er nicht".'),
         mc('a', 'Was soll Herr Romero tun?', ['Seinen Sohn früher abholen.', 'Medikamente bringen.', 'Den Arzt anrufen.'], '"schon um zwölf statt um drei".')
       ),

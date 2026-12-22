@@ -16,6 +16,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { GeminiCheck } from './GeminiCheck';
 import { registerEmail, signInEmail, signInWithGoogle } from '../services/firebase';
 import { exportStateAsJSON, parseImportedJSON } from '../services/sync';
 import { GEMINI_MODELS, resolveGeminiModel } from '../services/geminiModels';
@@ -307,7 +308,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                   <select
                     value={resolveGeminiModel(state.settings.geminiModel)}
                     onChange={(e) => updateSettings({ geminiModel: e.target.value })}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium"
+                    className="min-w-0 flex-1 min-h-[44px] px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium"
                   >
                     {GEMINI_MODELS.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -328,6 +329,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                 <p className="text-xs text-slate-500">
                   Desbloquea lotes de 15 ejercicios IA, 20 flashcards IA, simulacros nuevos, evaluación oficial de Schreiben y tutor oral en Sprechen.
                 </p>
+                <GeminiCheck />
               </div>
 
               {/* Audio iOS */}

@@ -197,9 +197,9 @@ Geöffnet ist zurzeit nur am Donnerstagabend und am Samstagvormittag. An diesen 
         id: 'm2-ht1-3',
         title: 'Ansage 3: Nachricht von einem Freund',
         lines: [
-          { speaker: 'A', speakerName: 'Jan', text: 'Hi Mira, hier ist Jan. Du, wegen heute Abend: Das Konzert fällt leider aus, weil die Sängerin krank ist. Die Karten bekommen wir aber zurückbezahlt. Hast du Lust, stattdessen bei mir etwas zu kochen? Du musst nichts mitbringen, ich gehe gleich einkaufen. Ruf mich kurz an, wenn du nicht kannst.' }
+          { speaker: 'A', speakerName: 'Jan', text: 'Hi Mira, hier ist Jan. Du, wegen heute Abend: Das Konzert fällt leider aus, weil die Sängerin krank ist. Das Geld für die Karten bekommen wir aber zurück. Hast du Lust, stattdessen bei mir etwas zu kochen? Du musst nichts mitbringen, ich gehe gleich einkaufen. Ruf mich kurz an, wenn du nicht kannst.' }
         ],
-        rfItem: { statement: 'Mira und Jan verlieren das Geld für die Karten.', answer: 'F', explanation: '"Die Karten bekommen wir aber zurückbezahlt".' },
+        rfItem: { statement: 'Mira und Jan verlieren das Geld für die Karten.', answer: 'F', explanation: '"Das Geld für die Karten bekommen wir aber zurück".' },
         mcItem: { question: 'Was schlägt Jan vor?', options: { a: 'Bei ihm zu Hause zu essen.', b: 'Ein anderes Konzert zu besuchen.', c: 'Zusammen einkaufen zu gehen.' }, answer: 'a', explanation: 'Propone cocinar en su casa; a comprar va él solo.' }
       },
       {

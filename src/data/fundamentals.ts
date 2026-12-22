@@ -41,9 +41,9 @@ export const WORTARTEN_CARDS: WortartCard[] = [
       { text: 'Ich', role: 'nom' },
       { text: 'habe', role: 'verb' },
       { text: 'einen Vertrag', role: 'akk' },
-      { text: 'gefunden.', role: 'verb' }
+      { text: 'unterschrieben.', role: 'verb' }
     ],
-    es: 'He encontrado un contrato.'
+    es: 'He firmado un contrato.'
   },
   {
     id: 'verb',
@@ -138,7 +138,7 @@ export const GENDER_RULES: GenderRule[] = [
   },
   {
     article: 'das',
-    endings: '-chen, -lein, -ment, -um, -ma, -nis (mayoría)',
+    endings: '-chen, -lein, -ment, -um, -ma (das Thema, pero die Firma), -nis (mayoría)',
     semantic: 'Infinitivos sustantivados (das Essen, das Lernen), colores, idiomas, letras, diminutivos y préstamos (das Ticket, das Projekt, das Velo).',
     examples: 'das Mädchen, das Brötchen, das Dokument, das Studium, das Thema, das Ergebnis',
     pluralTip: 'En préstamos suele ser -s (das Auto → die Autos); en -chen/-lein no cambia.'
@@ -284,7 +284,7 @@ export const PREPOSITION_MAP: {
   {
     caseKey: 'akk',
     title: 'Solo Acusativo',
-    preps: ['durch', 'für', 'gegen', 'ohne', 'um', 'bis', 'entlang'],
+    preps: ['durch', 'für', 'gegen', 'ohne', 'um', 'bis', 'entlang (detrás del sustantivo)'],
     rule: 'Truco: F-U-D-G-O (für, um, durch, gegen, ohne).',
     example: 'Ich lerne für die Prüfung und fahre durch die Stadt.',
     es: 'Estudio para el examen y cruzo la ciudad.'
@@ -310,8 +310,8 @@ export const PREPOSITION_MAP: {
     title: 'Genitivo (B1 oficial y Suiza)',
     preps: ['wegen', 'trotz', 'während', 'innerhalb', 'außerhalb', 'statt'],
     rule: 'En masculino y neutro: des + -(e)s. En femenino y plural: der.',
-    example: 'Trotz des Regens und wegen des Termins gehe ich los.',
-    es: 'A pesar de la lluvia y por la cita, me voy ya.'
+    example: 'Trotz des Regens gehen wir zu Fuß, aber wegen des Termins etwas früher.',
+    es: 'A pesar de la lluvia vamos a pie, pero por la cita salimos un poco antes.'
   }
 ];
 
@@ -383,7 +383,7 @@ export const SATZBAU_PATTERNS: SatzbauPattern[] = [
       { slot: 'Centro', text: 'ich morgen früh', role: 'nom' },
       { slot: 'Inf. + VERBO', text: 'arbeiten muss.', role: 'verb' }
     ],
-    es: 'Me quedo aquí porque mañana tengo que trabajar temprano.'
+    es: 'Me quedo aquí porque mañana por la mañana tengo que trabajar.'
   }
 ];
 
@@ -480,7 +480,7 @@ export const ARTICLE_CONTEXT_DRILLS: ArticleContextDrill[] = [
     before: 'Ich gebe ',
     after: ' Kollegen meine Telefonnummer.',
     answer: 'dem',
-    options: ['der', 'den', 'dem', 'des'],
+    options: ['der', 'die', 'dem', 'des'],
     caseLabel: 'Dativ',
     reason: 'Objeto indirecto de geben (¿a quién?) → Dativo masculino (dem Kollegen, n-Deklination).',
     audioText: 'Ich gebe dem Kollegen meine Telefonnummer.'
@@ -500,7 +500,7 @@ export const ARTICLE_CONTEXT_DRILLS: ArticleContextDrill[] = [
     before: 'Trotz ',
     after: ' hohen Kosten ziehen wir nach Zürich.',
     answer: 'der',
-    options: ['die', 'den', 'dem', 'der'],
+    options: ['die', 'das', 'dem', 'der'],
     caseLabel: 'Genitiv',
     reason: 'Preposición "trotz" rige Genitivo plural (die Kosten → der hohen Kosten).',
     audioText: 'Trotz der hohen Kosten ziehen wir nach Zürich.'

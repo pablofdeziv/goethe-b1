@@ -145,7 +145,7 @@ const ROWS: Record<string, VocabRow[]> = {
     ['noun', 'A2', 'das Krankenhaus, die Krankenhäuser', 'el hospital', 'Nach dem Unfall kam er ins Krankenhaus.', 'Tras el accidente lo llevaron al hospital.', 'Krankenhaus', 'CH: das Spital'],
     ['noun', 'A2', 'der Unfall, die Unfälle', 'el accidente', 'Auf der Autobahn gab es einen schweren Unfall.', 'En la autopista hubo un accidente grave.', 'Unfall'],
     ['noun', 'B1', 'die Verletzung, die Verletzungen', 'la lesión', 'Wegen einer Verletzung kann sie nicht spielen.', 'No puede jugar por una lesión.', 'Verletzung'],
-    ['noun', 'B1', 'die Nebenwirkung, die Nebenwirkungen', 'el efecto secundario', 'Hat das Mittel eine bekannte Nebenwirkung?', '¿El producto tiene algún efecto secundario conocido?', 'Nebenwirkung'],
+    ['noun', 'B1', 'die Nebenwirkung, die Nebenwirkungen', 'el efecto secundario', 'Welche Nebenwirkungen kann dieses Medikament haben?', '¿Qué efectos secundarios puede tener este medicamento?', 'Nebenwirkungen'],
     ['noun', 'B1', 'die Sprechstunde, die Sprechstunden', 'el horario de consulta', 'Die Sprechstunde beginnt am Montag um acht.', 'El horario de consulta empieza el lunes a las ocho.', 'Sprechstunde'],
     ['verb', 'A2', 'husten', 'toser', 'Das Kind hustet schon die ganze Nacht.', 'El niño lleva toda la noche tosiendo.', 'hustet', 'hustet · hustete · hat gehustet'],
     ['verb', 'B1', 'sich verletzen', 'hacerse daño', 'Beim Skifahren habe ich mich am Arm verletzt.', 'Esquiando me hice daño en el brazo.', 'verletzt', 'verletzt sich · verletzte sich · hat sich verletzt (an + Dat)'],
@@ -192,7 +192,7 @@ const ROWS: Record<string, VocabRow[]> = {
     ['verb', 'B1', 'vergleichen', 'comparar', 'Vor dem Kauf sollte man die Preise vergleichen.', 'Antes de comprar hay que comparar precios.', 'vergleichen', 'vergleicht · verglich · hat verglichen (mit + Dat)'],
     ['verb', 'B1', 'zurückgeben', 'devolver', 'Sie können das Gerät innerhalb von zwei Wochen zurückgeben.', 'Puede devolver el aparato en dos semanas.', 'zurückgeben', 'gibt zurück · gab zurück · hat zurückgegeben (Dat + Akk)'],
     ['adj', 'A2', 'gebraucht', 'usado / de segunda mano', 'Ich habe das Fahrrad gebraucht gekauft.', 'Compré la bicicleta de segunda mano.', 'gebraucht', 'Antónimo: neu'],
-    ['adj', 'A2', 'kaputt', 'roto', 'Der Wasserkocher ist nach einer Woche kaputt.', 'El hervidor se ha roto a la semana.', 'kaputt', 'kaputtgehen = romperse'],
+    ['adj', 'A2', 'kaputt', 'roto', 'Der Wasserkocher war nach einer Woche kaputt.', 'El hervidor ya estaba roto a la semana.', 'kaputt', 'kaputtgehen = romperse'],
     ['expr', 'B1', 'sich etwas leisten können', 'poder permitirse algo', 'So ein teures Auto kann ich mir nicht leisten.', 'Un coche tan caro no me lo puedo permitir.', 'leisten', 'mir (Dat) + Akk']
   ],
   't11-viajes': [
@@ -215,7 +215,7 @@ const ROWS: Record<string, VocabRow[]> = {
     ['expr', 'A1', 'Gute Reise!', '¡Buen viaje!', 'Ich wünsche euch eine gute Reise!', '¡Os deseo un buen viaje!', 'Reise']
   ],
   't12-movilidad': [
-    ['noun', 'A1', 'der Bahnhof, die Bahnhöfe', 'la estación de tren', 'Der Bahnhof ist zehn Minuten von hier.', 'La estación está a diez minutos de aquí.', 'Bahnhof'],
+    ['noun', 'A1', 'der Bahnhof, die Bahnhöfe', 'la estación de tren', 'Der Bahnhof ist zehn Minuten von hier entfernt.', 'La estación está a diez minutos de aquí.', 'Bahnhof'],
     ['noun', 'A1', 'die Haltestelle, die Haltestellen', 'la parada', 'An der nächsten Haltestelle steigen wir aus.', 'En la próxima parada nos bajamos.', 'Haltestelle'],
     ['noun', 'A2', 'die Fahrkarte, die Fahrkarten', 'el billete', 'Haben Sie schon eine Fahrkarte gekauft?', '¿Ya ha comprado un billete?', 'Fahrkarte', 'CH: das Billett'],
     ['noun', 'A2', 'der Fahrplan, die Fahrpläne', 'el horario (transporte)', 'Am Sonntag gilt ein anderer Fahrplan.', 'El domingo rige otro horario.', 'Fahrplan'],
@@ -236,7 +236,7 @@ const ROWS: Record<string, VocabRow[]> = {
   't13-tecnologia': [
     ['noun', 'A1', 'der Computer, die Computer', 'el ordenador', 'Mein Computer ist heute sehr langsam.', 'Mi ordenador va hoy muy lento.', 'Computer'],
     ['noun', 'A2', 'das Gerät, die Geräte', 'el aparato', 'Schalten Sie das Gerät nach zwei Stunden aus.', 'Apague el aparato a las dos horas.', 'Gerät'],
-    ['noun', 'A2', 'der Drucker, die Drucker', 'la impresora', 'Der Drucker hat kein Papier mehr.', 'La impresora no tiene más papel.', 'Drucker'],
+    ['noun', 'A2', 'der Drucker, die Drucker', 'la impresora', 'Der Drucker hat kein Papier mehr.', 'La impresora ya no tiene papel.', 'Drucker'],
     ['noun', 'A2', 'das Ladegerät, die Ladegeräte', 'el cargador', 'Ich habe mein Ladegerät im Büro vergessen.', 'Me he dejado el cargador en la oficina.', 'Ladegerät'],
     ['noun', 'A2', 'die Tastatur, die Tastaturen', 'el teclado', 'Auf der Schweizer Tastatur gibt es kein ß.', 'En el teclado suizo no hay ß.', 'Tastatur'],
     ['noun', 'B1', 'der Benutzer, die Benutzer', 'el usuario', 'Jeder Benutzer braucht ein eigenes Konto.', 'Cada usuario necesita su propia cuenta.', 'Benutzer'],
@@ -275,7 +275,7 @@ const ROWS: Record<string, VocabRow[]> = {
     ['noun', 'A1', 'das Formular, die Formulare', 'el formulario', 'Dieses Formular finden Sie auch online.', 'Este formulario también está en línea.', 'Formular'],
     ['noun', 'A2', 'der Antrag, die Anträge', 'la solicitud', 'Ihr Antrag wird in den nächsten Tagen geprüft.', 'Su solicitud se revisará en los próximos días.', 'Antrag', 'CH: das Gesuch'],
     ['noun', 'A2', 'das Amt, die Ämter', 'la oficina pública', 'Das Amt ist nur am Vormittag geöffnet.', 'La oficina solo abre por la mañana.', 'Amt'],
-    ['noun', 'A2', 'der Schalter, die Schalter', 'la ventanilla', 'Bitte gehen Sie zum Schalter drei.', 'Diríjase a la ventanilla tres.', 'Schalter'],
+    ['noun', 'A2', 'der Schalter, die Schalter', 'la ventanilla', 'Bitte gehen Sie zu Schalter drei.', 'Diríjase a la ventanilla tres.', 'Schalter'],
     ['noun', 'A2', 'die Kopie, die Kopien', 'la copia', 'Wir brauchen eine Kopie von Ihrem Ausweis.', 'Necesitamos una copia de su documento.', 'Kopie'],
     ['noun', 'B1', 'die Versicherung, die Versicherungen', 'el seguro', 'Die Versicherung bezahlt den ganzen Schaden.', 'El seguro paga todos los daños.', 'Versicherung'],
     ['noun', 'B1', 'die Vorschrift, die Vorschriften', 'la norma', 'Nach dieser Vorschrift ist Rauchen verboten.', 'Según esta norma está prohibido fumar.', 'Vorschrift'],

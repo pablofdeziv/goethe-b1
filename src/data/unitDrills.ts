@@ -193,7 +193,7 @@ const BY_UNIT: Record<string, Row[]> = {
     write('E', 'Una vez, en el pasado', '___ ich zehn war, sind wir umgezogen.', 'Als', 'Una época pasada que no se repite: als.'),
     write('E', 'Cada vez, en general', '___ ich Kopfschmerzen habe, trinke ich Wasser.', 'Wenn', 'Algo que se repite en presente: wenn.', ['Immer wenn']),
     write('G', 'Escribe la preposición', 'Wir nehmen ___ einem Kochkurs teil.', 'an', 'teilnehmen an + dativo.'),
-    rewrite('E', 'Une las frases con «weil»', 'Ich gehe zum Arzt. Ich bin krank.', 'Ich gehe zum Arzt, weil ich krank bin.', 'Con weil el verbo conjugado va al final: … krank bin.'),
+    rewrite('E', 'Une las frases con «weil»', 'Ich gehe zum Arzt. Ich bin krank.', 'Ich gehe zum Arzt, weil ich krank bin.', 'Con weil el verbo conjugado va al final: … krank bin.', ['Weil ich krank bin, gehe ich zum Arzt.']),
     order('Creo que él llega hoy.', 'Ich glaube,|dass|er|heute|kommt.', 'dass manda el verbo al final.'),
     hunt('E', '*Wenn ich gestern nach Hause kam, war niemand da.', 'Als', 'Als ich gestern nach Hause kam, war niemand da.', 'Ayer, una sola vez: als.')
   ],
@@ -232,7 +232,7 @@ const BY_UNIT: Record<string, Row[]> = {
   'a2-u15': [
     write('G', 'Escribe el adjetivo: neu', 'Ich habe einen ___ Computer.', 'neuen', 'Acusativo masculino: einen neuen.'),
     write('G', 'Escribe el adjetivo: klein', 'Das ist ein ___ Problem.', 'kleines', '«ein» no muestra que es neutro, así que lo hace el adjetivo: kleines.'),
-    write('G', 'Escribe la forma correcta de «werden»', 'Mein Bruder ___ Lehrer.', 'wird', 'Profesión futura, «va a ser»: er wird.'),
+    write('G', 'Escribe «werden» en presente', 'Mein Bruder ___ Lehrer.', 'wird', 'Profesión futura, «va a ser»: er wird.'),
     write('E', 'Escribe el infinitivo con zu: anrufen', 'Vergiss nicht, mich ___!', 'anzurufen', 'En los separables, zu va en medio y todo junto: anzurufen.'),
     order('En cuanto llegue, te escribo.', 'Sobald|ich|ankomme,|schreibe|ich|dir.', 'La subordinada ocupa la posición 1, así que después de la coma va el verbo.'),
     hunt('G', 'Ich habe keine Zeit, das heute *machen.', 'zu machen', 'Ich habe keine Zeit, das heute zu machen.', '«Zeit haben» pide zu + infinitivo. Solo los modales van sin zu.')
@@ -245,8 +245,8 @@ const BY_UNIT: Record<string, Row[]> = {
     rewrite('E', 'Une las frases con «sodass»', 'Der Film war langweilig. Ich bin eingeschlafen.', 'Der Film war langweilig, sodass ich eingeschlafen bin.', 'sodass es subordinante: el auxiliar cierra la frase.', ['Der Film war langweilig, so dass ich eingeschlafen bin.'])
   ],
   u17: [
-    write('G', 'Escribe el relativo', 'Der Kurs, ___ ich besuche, ist kostenlos.', 'den', 'ich besuche den Kurs: acusativo masculino.'),
-    write('G', 'Escribe el relativo', 'Die Kinder, ___ wir helfen, sind sechs Jahre alt.', 'denen', 'helfen pide dativo, y en plural el relativo es denen.'),
+    write('G', 'Escribe el relativo', 'Der Kurs, ___ ich besuche, ist kostenlos.', 'den', 'ich besuche den Kurs: acusativo masculino.', ['welchen']),
+    write('G', 'Escribe el relativo', 'Die Kinder, ___ wir helfen, sind sechs Jahre alt.', 'denen', 'helfen pide dativo, y en plural el relativo es denen.', ['welchen']),
     write('T', 'Pasiva en pasado', 'Die Schule ___ 1990 gebaut.', 'wurde', 'Pasiva en Präteritum: wurde + participio, sin diéresis.'),
     rewrite('G', 'Escribe la frase en pasiva, sin decir quién lo hace', 'Man repariert den Lift.', 'Der Lift wird repariert.', 'El acusativo (den Lift) pasa a sujeto: der Lift wird repariert.'),
     pick('G', 'Elige', 'Das ist der Freund, mit ___ ich verreise.', 'dem', ['den', 'der'], 'mit pide dativo: masculino, dem.')
@@ -260,12 +260,12 @@ const BY_UNIT: Record<string, Row[]> = {
   u19: [
     write('G', 'Escribe «haben» en Konjunktiv II', 'Wenn ich mehr Geld ___, würde ich mehr reisen.', 'hätte', 'haben tiene forma propia: ich hätte.'),
     write('G', 'Escribe «sein» en Konjunktiv II', 'Es ___ schön, wenn du mitkommst.', 'wäre', 'sein tiene forma propia: es wäre.'),
-    rewrite('E', 'Une las frases con «um … zu»', 'Ich spare Geld. Ich will ein Auto kaufen.', 'Ich spare Geld, um ein Auto zu kaufen.', 'Mismo sujeto: um … zu + infinitivo, y el modal «will» desaparece.'),
+    rewrite('E', 'Une las frases con «um … zu»', 'Ich spare Geld. Ich will ein Auto kaufen.', 'Ich spare Geld, um ein Auto zu kaufen.', 'Mismo sujeto: um … zu + infinitivo, y el modal «will» desaparece.', ['Um ein Auto zu kaufen, spare ich Geld.', 'Ich spare Geld, um ein Auto kaufen zu können.', 'Ich spare Geld, um mir ein Auto zu kaufen.']),
     pick('G', 'Elige el auxiliar', 'Mit dem Taxi ___ wir pünktlich gekommen.', 'wären', ['hätten', 'würden'], 'kommen va con sein: wären … gekommen.')
   ],
   u20: [
     write('E', 'Completa: ni … ni', 'Er hat weder Zeit ___ Geld.', 'noch', 'weder … noch.'),
-    write('E', 'Completa: tanto … como', 'Sie spielt sowohl Klavier ___ Gitarre.', 'als auch', 'sowohl … als auch.', ['wie auch']),
+    write('E', 'Completa: tanto … como', 'Sie spielt sowohl Klavier ___ Gitarre.', 'als auch', 'sowohl … als auch.', ['wie auch', 'wie']),
     write('E', 'Escribe el infinitivo con zu: fragen', 'Er nahm mein Handy, ohne ___.', 'zu fragen', 'ohne … zu + infinitivo.'),
     rewrite('G', 'Escribe la frase en pasiva, sin decir quién lo hace', 'Man muss das Zimmer putzen.', 'Das Zimmer muss geputzt werden.', 'Modal + participio + werden al final.')
   ],

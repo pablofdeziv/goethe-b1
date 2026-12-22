@@ -209,7 +209,7 @@ export const SWISS_SITUATIONS: SwissSituation[] = [
       { de: 'das Einschreiben', es: 'la carta certificada' },
       { de: 'das Paket', es: 'el paquete' },
       { de: 'der Schalter', es: 'la ventanilla' },
-      { de: 'der Abholschein', es: 'el aviso de recogida' }
+      { de: 'der Abholschein', es: 'el aviso de recogida (la Post suiza lo llama Abholungseinladung)' }
     ],
     dialogue: [
       a('Angestellter', 'Grüezi, der Nächste bitte.'),
@@ -228,7 +228,7 @@ export const SWISS_SITUATIONS: SwissSituation[] = [
     ],
     quiz: [
       { question: 'Para avisar de un defecto del piso conviene enviar…', options: ['ein Einschreiben', 'eine Postkarte', 'einen Abholschein'], answer: 'ein Einschreiben', explanation: 'La carta certificada deja prueba de la fecha.' },
-      { question: 'Ich möchte ein Konto ___.', options: ['eröffnen', 'aufmachen lassen', 'anfangen'], answer: 'eröffnen', explanation: '«ein Konto eröffnen» es la combinación fija.' },
+      { question: 'Ich möchte ein Konto ___.', options: ['eröffnen', 'abschliessen', 'anfangen'], answer: 'eröffnen', explanation: '«ein Konto eröffnen» es la combinación fija.' },
       { question: '¿Qué te piden para recoger un paquete?', options: ['einen Ausweis', 'einen Mietvertrag', 'ein Passfoto'], answer: 'einen Ausweis', explanation: 'Un documento de identidad.' }
     ],
     source: { label: 'ch.ch', url: 'https://www.ch.ch/de/' }

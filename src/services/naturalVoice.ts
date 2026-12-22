@@ -1,5 +1,6 @@
 import type { AudioLine } from '../types';
 import { speakDialogue, stopSpeaking, unlockSpeechForIOS } from './audio';
+import { readGeminiError } from './geminiErrors';
 
 /**
  * Voces de Gemini para Hören, dictados y diálogos. El audio generado se guarda en el
@@ -127,12 +128,16 @@ async function requestAudio(apiKey: string, model: string, body: unknown): Promi
       body: JSON.stringify(body),
       signal: controller.signal
     });
-    if (!res.ok) throw new Error(`Gemini TTS ${res.status}`);
+    if (!res.ok) throw await readGeminiError(res);
     const data = await res.json();
     const parts: { inlineData?: { data?: string } }[] = data.candidates?.[0]?.content?.parts || [];
     const audio = parts.find((p) => p.inlineData?.data)?.inlineData?.data;
-    if (!audio) throw new Error('Gemini TTS no devolvió audio');
+    if (!audio) throw new Error('Gemini no ha devuelto ningún audio.');
     return toPlayable(audio);
+  } catch (err) {
+    if (controller.signal.aborted) throw new Error('Gemini ha tardado demasiado en generar la voz.');
+    if (err instanceof TypeError) throw new Error('No se pudo conectar con Gemini. Revisa tu conexión a internet.');
+    throw err;
   } finally {
     clearTimeout(timer);
   }
@@ -165,6 +170,34 @@ async function saveCached(key: string, audio: Blob): Promise<void> {
   }
 }
 
+/** Prueba los dos modelos de voz y dice si ha hecho falta el de reserva. */
+async function generateAudio(
+  apiKey: string,
+  lines: AudioLine[],
+  voices: Record<string, string>
+): Promise<{ audio: Blob; usedBackup: boolean }> {
+  const body = buildBody(lines, voices);
+  // Las frases sueltas van al modelo ligero para reservar la cuota del otro a los diálogos.
+  const isShort = lines.reduce((sum, l) => sum + l.text.length, 0) < SHORT_TEXT;
+  const [main, backup] = isShort ? [...TTS_MODELS].reverse() : TTS_MODELS;
+  try {
+    return { audio: await requestAudio(apiKey, main, body), usedBackup: false };
+  } catch {
+    return { audio: await requestAudio(apiKey, backup, body), usedBackup: true };
+  }
+}
+
+/** Para la prueba de Ajustes: pide un audio nuevo, sin usar los guardados ni la pausa tras un fallo. */
+export async function checkVoice(apiKey: string, lines: AudioLine[]): Promise<{ audio: Blob; usedBackup: boolean }> {
+  const result = await generateAudio(apiKey.trim(), lines, assignVoices(lines));
+  const decoded = await new OfflineAudioContext(1, 1, SAMPLE_RATE)
+    .decodeAudioData(await result.audio.arrayBuffer())
+    .catch(() => null);
+  if (!decoded || decoded.duration < 0.5) throw new Error('El audio de Gemini ha llegado vacío o dañado.');
+  blockedUntil = 0; // la voz funciona: se vuelve a usar ya en el resto de la web
+  return result;
+}
+
 async function loadChunk(apiKey: string, lines: AudioLine[], voices: Record<string, string>): Promise<Blob> {
   const key = await cacheKey(lines, voices);
   const cached = await readCached(key);
@@ -174,21 +207,14 @@ async function loadChunk(apiKey: string, lines: AudioLine[], voices: Record<stri
   const pending = inFlight.get(key);
   if (pending) return pending;
   const request = (async () => {
-    const body = buildBody(lines, voices);
-    // Las frases sueltas van al modelo ligero para reservar la cuota del otro a los diálogos.
-    const isShort = lines.reduce((sum, l) => sum + l.text.length, 0) < SHORT_TEXT;
-    let lastError: unknown;
-    for (const model of isShort ? [...TTS_MODELS].reverse() : TTS_MODELS) {
-      try {
-        const audio = await requestAudio(apiKey, model, body);
-        await saveCached(key, audio);
-        return audio;
-      } catch (err) {
-        lastError = err;
-      }
+    try {
+      const { audio } = await generateAudio(apiKey, lines, voices);
+      await saveCached(key, audio);
+      return audio;
+    } catch (err) {
+      blockedUntil = Date.now() + RETRY_AFTER_MS;
+      throw err;
     }
-    blockedUntil = Date.now() + RETRY_AFTER_MS;
-    throw lastError;
   })();
   inFlight.set(key, request);
   try {

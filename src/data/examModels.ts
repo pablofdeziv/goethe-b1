@@ -28,8 +28,8 @@ Natürlich vermisse ich meine Familie und das Meer. Trotzdem bereue ich den Umzu
 Euer Mateo`,
       items: [
         { id: 'lt1-1', statement: 'Der Autor arbeitet seit einem Jahr in der Schweiz.', answer: 'F', explanation: 'Dice "Vor genau vier Wochen bin ich ... gezogen".' },
-        { id: 'lt1-2', statement: 'Die Anmeldung bei der Gemeinde muss in einer bestimmten Frist gemacht werden.', answer: 'R', explanation: 'Dice "innerhalb von 14 Tagen bei der Einwohnerkontrolle anmelden".' },
-        { id: 'lt1-3', statement: 'Er hat sofort ab dem ersten Tag in einer eigenen Wohnung gewohnt.', answer: 'F', explanation: 'Primero vivió en una Wohngemeinschaft (piso compartido).' },
+        { id: 'lt1-2', statement: 'Die Anmeldung bei der Gemeinde muss innerhalb einer bestimmten Frist gemacht werden.', answer: 'R', explanation: 'Dice "innerhalb von 14 Tagen bei der Einwohnerkontrolle anmelden".' },
+        { id: 'lt1-3', statement: 'Er hat vom ersten Tag an in einer eigenen Wohnung gewohnt.', answer: 'F', explanation: 'Primero vivió en una Wohngemeinschaft (piso compartido).' },
         { id: 'lt1-4', statement: 'Ein Arbeitskollege hat ihm ein Fahrrad zur Verfügung gestellt.', answer: 'R', explanation: '"ein gebrauchtes Velo geliehen" (Velo = Fahrrad en Suiza).' },
         { id: 'lt1-5', statement: 'Der Autor versteht Schweizerdeutsch bereits ohne Probleme.', answer: 'F', explanation: 'Todavía tiene que preguntar a menudo ("muss ich noch oft nachfragen").' },
         { id: 'lt1-6', statement: 'Insgesamt ist er mit seiner Entscheidung sehr zufrieden.', answer: 'R', explanation: '"Trotzdem bereue ich den Umzug keine Sekunde".' }
@@ -63,7 +63,7 @@ Kritik gibt es vor allem im Handwerk und in der Gastronomie, weil die Betriebe d
             question: 'Wo ist die Vier-Tage-Woche laut Text schwierig umzusetzen?',
             options: { a: 'In modernen IT-Büros.', b: 'In großen Banken.', c: 'In der Gastronomie und im Handwerk.' },
             answer: 'c',
-            explanation: 'Se menciona explícitamente en la última frase.'
+            explanation: '"Kritik gibt es vor allem im Handwerk und in der Gastronomie".'
           }
         ]
       },
@@ -120,7 +120,7 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
         { id: 'lt3-3', situation: 'Tomás hat seinen Mietvertrag nicht ganz verstanden und braucht gratis Hilfe bei Fragen zur Kaution.', answer: 'g', explanation: 'g ofrece asesoría gratuita sobre contratos y fianza (Kaution).' },
         { id: 'lt3-4', situation: 'Laura sucht ein preiswertes gebrauchtes Fahrrad mit Garantie.', answer: 'c', explanation: 'c vende Velos de segunda mano con garantía.' },
         { id: 'lt3-5', situation: 'Markus möchte am Samstag umziehen und braucht einen Wagen mit Helfern.', answer: 'd', explanation: 'd ofrece furgoneta y 2 ayudantes incluso sábados.' },
-        { id: 'lt3-6', situation: 'Elena will einen Hund kaufen und sucht eine Tierpension für den Urlaub.', answer: '0', explanation: 'Ningún anuncio ofrece cuidado de perros / mascotas (opción 0).' },
+        { id: 'lt3-6', situation: 'Elena hat einen Hund und sucht eine Tierpension für den Urlaub.', answer: '0', explanation: 'Ningún anuncio ofrece cuidado de perros / mascotas (opción 0).' },
         { id: 'lt3-7', situation: 'Carlos möchte am Sonntag in den Bergen wandern gehen und sucht eine Gruppe.', answer: 'j', explanation: 'j organiza rutas guiadas los domingos.' }
       ]
     },
@@ -131,7 +131,7 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
         { id: 'lt4-2', name: 'Stefan', ageCity: '52, Luzern', text: 'Auf dem Land fährt der Bus nur jede Stunde. Ein billiges Abo bringt mir gar nichts, wenn ich trotzdem das Auto brauche. Lieber zuerst die Verbindungen verbessern.', answer: 'Nein', explanation: 'Prefiere mejorar frecuencias antes que abaratar el abono.' },
         { id: 'lt4-3', name: 'Miriam', ageCity: '27, Basel', text: 'Für Studierende und Familien sind die Tickets heute oft zu teuer. Ein faires Abo wäre eine echte Entlastung und würde die Innenstädte ruhiger machen.', answer: 'Ja', explanation: 'Ve alivio económico y ciudades más tranquilas.' },
         { id: 'lt4-4', name: 'Jörg', ageCity: '45, St. Gallen', text: 'Wer soll das am Ende bezahlen? Am Schluss steigen doch nur die Steuern für alle, auch für Leute, die fast nie reisen. Ich bin dagegen.', answer: 'Nein', explanation: 'Dice explícitamente "Ich bin dagegen".' },
-        { id: 'lt4-5', name: 'Aylin', ageCity: '29, Zürich', text: 'Durch das günstige Ticket habe ich mein eigenes Auto verkauft. Seitdem spare ich jeden Monat viel Geld und habe im Zug Zeit zum Lesen.', answer: 'Ja', explanation: 'Cuenta su experiencia positiva y apoyo.' },
+        { id: 'lt4-5', name: 'Aylin', ageCity: '29, Zürich', text: 'Dank des günstigen Tickets konnte ich mein Auto verkaufen. Seitdem spare ich jeden Monat viel Geld und habe im Zug Zeit zum Lesen.', answer: 'Ja', explanation: 'Cuenta su experiencia positiva y apoyo.' },
         { id: 'lt4-6', name: 'Peter', ageCity: '61, Chur', text: 'Wenn die Tickets zu billig werden, sind die Züge im Berufsverkehr völlig überfüllt. Mir ist wichtig, dass man zuverlässig einen Sitzplatz findet.', answer: 'Nein', explanation: 'Teme trenes abarrotados si baja demasiado el precio.' },
         { id: 'lt4-7', name: 'Nadia', ageCity: '38, Winterthur', text: 'Ein einfaches Abo ohne komplizierte Tarifzonen wäre wunderbar! Dann müsste niemand mehr minutenlang am Automaten nach dem richtigen Ticket suchen.', answer: 'Ja', explanation: 'Apoya totalmente la simplificación y el abono único.' }
       ]
@@ -146,7 +146,7 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
         {
           id: 'lt5-1',
           question: 'Wann darf man die Waschmaschine benutzen?',
-          options: { a: 'Sonntags nachmittags ohne Anmeldung.', b: 'Wenn man sich vorher im Waschplan eingetragen hat (außer in den Ruhezeiten).', c: 'Jederzeit auch nachts um 23 Uhr.' },
+          options: { a: 'Am Sonntagnachmittag ohne Anmeldung.', b: 'Wenn man sich vorher im Waschplan eingetragen hat (außer in den Ruhezeiten).', c: 'Jederzeit, auch nachts um 23 Uhr.' },
           answer: 'b',
           explanation: 'Regla 1 y 2: prohibido en Ruhezeiten y requiere apuntarse en el Waschplan.'
         },
@@ -159,7 +159,7 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
         },
         {
           id: 'lt5-3',
-          question: 'Warum darf nichts im Treppenhaus stehen?',
+          question: 'Warum dürfen im Treppenhaus keine Fahrräder stehen?',
           options: { a: 'Wegen der Reinigung am Freitag.', b: 'Aus Sicherheitsgründen.', c: 'Weil die Nachbarn es sonst mitnehmen.' },
           answer: 'b',
           explanation: 'Regla 3: "aus Sicherheitsgründen verboten".'
@@ -237,9 +237,9 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
       items: [
         { id: 'ht2-1', question: 'Wie lange dauert die Führung?', options: { a: 'Ungefähr 30 Minuten.', b: 'Rund 45 Minuten.', c: 'Über eine Stunde.' }, answer: 'b', explanation: '"insgesamt rund fünfundvierzig Minuten".' },
         { id: 'ht2-2', question: 'Was gilt beim Fotografieren?', options: { a: 'Fotografieren ist verboten.', b: 'Nur ohne Blitz erlaubt.', c: 'Nur in der Halle Energie erlaubt.' }, answer: 'b', explanation: '"schalten Sie den Blitz aus".' },
-        { id: 'ht2-3', question: 'Wohin soll man Rucksäcke tun?', options: { a: 'In den Rucksackbereich im 2. Stock.', b: 'In kostenlose Schließfächer links vom Eingang.', c: 'Mit in die Hallen nehmen.' }, answer: 'b', explanation: 'Taquillas gratuitas junto a la entrada.' },
+        { id: 'ht2-3', question: 'Wohin soll man Rucksäcke tun?', options: { a: 'In die Garderobe im 2. Stock.', b: 'In kostenlose Schließfächer links vom Eingang.', c: 'Mit in die Hallen nehmen.' }, answer: 'b', explanation: 'Taquillas gratuitas junto a la entrada.' },
         { id: 'ht2-4', question: 'Wo liegt das Museumscafé?', options: { a: 'Im Erdgeschoss.', b: 'Im Keller.', c: 'Auf der Dachterrasse.' }, answer: 'a', explanation: '"Café im Erdgeschoss".' },
-        { id: 'ht2-5', question: 'Welchen Vorteil hat das Eintrittsticket im Café?', options: { a: '50% Rabatt auf Essen.', b: 'Ein kleines Getränk umsonst.', c: 'Ein Buch gratis.' }, answer: 'b', explanation: '"ein kleines Getränk gratis".' }
+        { id: 'ht2-5', question: 'Welchen Vorteil hat das Eintrittsticket im Café?', options: { a: '50 % Rabatt auf Essen.', b: 'Ein kleines Getränk umsonst.', c: 'Ein Buch gratis.' }, answer: 'b', explanation: '"ein kleines Getränk gratis".' }
       ]
     },
     t3: {
@@ -384,7 +384,7 @@ Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen 
         introQuestion: 'Sollte man in einer Stadtwohnung einen Hund oder eine Katze haben?',
         slides: [
           { title: 'Folie 1 · Tema y estructura', prompt: 'Saluda, nombra el tema y explica tus 4 puntos.', redemittel: ['Heute möchte ich über das Thema „…“ sprechen.', 'Zuerst berichte ich von …, dann …, und am Ende …'] },
-          { title: 'Folie 2 · Experiencia personal', prompt: 'Cuenta si has tenido un animal o si te gustaría tenerlo.', redemittel: ['Aus eigener Erfahrung kann ich sagen, dass …', 'Als ich Kind war, hatten wir …'] },
+          { title: 'Folie 2 · Experiencia personal', prompt: 'Cuenta si has tenido un animal o si te gustaría tenerlo.', redemittel: ['Aus eigener Erfahrung kann ich sagen, dass …', 'Als ich ein Kind war, hatten wir …'] },
           { title: 'Folie 3 · Situación en mi país', prompt: 'Describe cómo es en España (y/o Suiza).', redemittel: ['In meinem Heimatland haben viele Leute …', 'In den letzten Jahren hat sich das verändert, weil …'] },
           { title: 'Folie 4 · Ventajas, desventajas y opinión', prompt: 'Da 1 ventaja, 1 desventaja y tu postura clara.', redemittel: ['Einerseits gibt es den Vorteil, dass …', 'Andererseits darf man nicht vergessen, dass …', 'Alles in allem bin ich der Meinung, dass …'] },
           { title: 'Folie 5 · Cierre y gracias', prompt: 'Agradece la atención e invita a preguntar.', redemittel: ['Das war meine Präsentation.', 'Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?'] }

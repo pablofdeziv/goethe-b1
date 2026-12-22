@@ -6,6 +6,7 @@ import type { CourseUnit, DrillMode, LevelFilter } from '../types';
 import { FundamentalsView } from './FundamentalsView';
 import { German } from './German';
 import { DialogueBlock, QuickCheck, WritingTaskBlock } from './UnitParts';
+import { activePlacement, isUnitSkipped, unitPlacement } from '../services/placement';
 import { canCompleteUnit, solvedCount, unitTarget } from '../services/unitGate';
 
 type CourseTab = 'A1' | 'A2' | 'B1' | 'fundamentals';
@@ -13,13 +14,14 @@ type CourseTab = 'A1' | 'A2' | 'B1' | 'fundamentals';
 interface Props {
   onDrillUnit: (unitId: string, level: LevelFilter, mode?: DrillMode) => void;
   onOpenSettings: () => void;
+  onOpenPlacement: () => void;
   initialSubTab?: CourseTab;
   /** Unidad que se abre directamente al llegar desde el plan de estudio. */
   initialUnitId?: string;
 }
 
-export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initialUnitId }: Props) {
-  const { state, speak, markUnitStudied, showToast } = useAppStore();
+export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initialSubTab, initialUnitId }: Props) {
+  const { state, speak, markUnitStudied, setUnitPlacement, showToast } = useAppStore();
   const [courseTab, setCourseTab] = useState<CourseTab>(initialSubTab || state.studyPlan?.startLevel || 'B1');
   const [selectedId, setSelectedId] = useState<string | null>(initialUnitId || null);
 
@@ -37,7 +39,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
   const selectedUnit: CourseUnit | undefined = COURSE_UNITS.find((u) => u.id === selectedId);
 
   const levelCounts = (units: CourseUnit[]) => {
-    const done = units.filter((u) => state.unitProgress[u.id]?.completed).length;
+    const done = units.filter((u) => state.unitProgress[u.id]?.completed || isUnitSkipped(state, u.id)).length;
     return { done, total: units.length, pct: units.length ? Math.round((done / units.length) * 100) : 0 };
   };
 
@@ -45,6 +47,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
     const progress = state.unitProgress[selectedUnit.id];
     const isCompleted = Boolean(progress?.completed);
     const canComplete = canCompleteUnit(selectedUnit.id, progress);
+    const placement = isCompleted ? undefined : unitPlacement(state, selectedUnit.id);
 
     const practice = () => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode);
     const sectionId = (idx: number) => `apartado-${idx + 1}`;
@@ -71,6 +74,27 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
               <h1 className="text-3xl font-bold [overflow-wrap:anywhere]">{selectedUnit.title}</h1>
               <p className="text-slate-500">{selectedUnit.subtitle}</p>
             </header>
+
+            {placement && (
+              <div className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <p>
+                  {placement === 'skip'
+                    ? 'La superaste en la prueba de nivel, así que no entra en tu plan.'
+                    : placement === 'review'
+                      ? 'Según la prueba de nivel, te basta con repasarla.'
+                      : 'Según la prueba de nivel, te conviene estudiarla entera.'}
+                </p>
+                <button
+                  onClick={() => {
+                    setUnitPlacement(selectedUnit.id, placement === 'skip' ? 'study' : 'skip');
+                    showToast(placement === 'skip' ? 'Añadida a tu plan' : 'Quitada de tu plan');
+                  }}
+                  className="min-h-[44px] font-semibold underline underline-offset-4"
+                >
+                  {placement === 'skip' ? 'Quiero estudiarla' : 'Ya me la sé, saltarla'}
+                </button>
+              </div>
+            )}
 
             {state.settings.swissNotesVisible && selectedUnit.swissHighlight && (
               <SwissNote>{selectedUnit.swissHighlight}</SwissNote>
@@ -237,7 +261,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
     courseTab === 'A1' ? GRAMMAR_A1_UNITS : courseTab === 'A2' ? GRAMMAR_A2_UNITS : GRAMMAR_B1_UNITS;
 
   const activeStats = courseTab === 'A1' ? a1Stats : courseTab === 'A2' ? a2Stats : b1Stats;
-  const nextUnit = visibleUnits.find((u) => !state.unitProgress[u.id]?.completed);
+  const nextUnit = visibleUnits.find((u) => !state.unitProgress[u.id]?.completed && !isUnitSkipped(state, u.id));
 
   return (
     <div className="space-y-7 animate-fade-up">
@@ -273,7 +297,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
           <div className="flex items-center gap-4">
             <span
               role="img"
-              aria-label={`${activeStats.done} de ${activeStats.total} unidades hechas`}
+              aria-label={`${activeStats.done} de ${activeStats.total} unidades hechas o superadas en la prueba de nivel`}
               className="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800"
             >
               <span className="block h-full bg-emerald-600" style={{ width: `${activeStats.pct}%` }} />
@@ -281,10 +305,23 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
             <strong>{activeStats.pct}%</strong>
           </div>
 
+          {courseTab !== 'B1' && (
+            <button onClick={onOpenPlacement} className="min-h-[44px] font-semibold underline underline-offset-4">
+              {activePlacement(state) ? 'Repetir la prueba de nivel' : '¿Ya sabes algo? Haz la prueba de nivel'}
+            </button>
+          )}
+
           <ol>
             {visibleUnits.map((unit) => {
               const done = Boolean(state.unitProgress[unit.id]?.completed);
+              const skipped = isUnitSkipped(state, unit.id);
               const next = unit.id === nextUnit?.id;
+              const status = [
+                next && 'siguiente',
+                done && 'hecha',
+                skipped && 'ya la dominas',
+                !done && unitPlacement(state, unit.id) === 'review' && 'para repasar'
+              ].filter(Boolean);
               return (
                 <li key={unit.id} className="flex items-stretch gap-4 sm:gap-5">
                   {/* Sendero con una marca por unidad */}
@@ -292,16 +329,21 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
                     <span className="absolute inset-y-0 w-[3px] bg-slate-200 dark:bg-slate-800" />
                     <span
                       className={`relative mt-6 h-10 w-10 flex items-center justify-center ${
-                        next ? 'waymark' : done ? 'rounded-full bg-emerald-600 text-white' : 'rounded-full bg-slate-200 dark:bg-slate-800'
+                        next
+                          ? 'waymark'
+                          : done
+                            ? 'rounded-full bg-emerald-600 text-white'
+                            : skipped
+                              ? 'rounded-full bg-white dark:bg-slate-900 border-2 border-emerald-600 text-emerald-600' : 'rounded-full bg-slate-200 dark:bg-slate-800'
                       }`}
                     >
-                      {done && <Check className="w-5 h-5" />}
+                      {(done || skipped) && <Check className="w-5 h-5" />}
                     </span>
                   </span>
                   <div className="flex-1 min-w-0 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
                     <button onClick={() => setSelectedId(unit.id)} className="group flex-1 min-w-0 py-5 text-left space-y-1">
                       <span className="block text-sm text-slate-500">
-                        {unit.code}, {unit.estimatedMin} min{next ? ', siguiente' : done ? ', hecha' : ''}
+                        {[unit.code, `${unit.estimatedMin} min`, ...status].join(', ')}
                       </span>
                       <strong className="block text-lg group-hover:underline underline-offset-4">{unit.title}</strong>
                       <span className="block text-sm text-slate-500">{unit.subtitle}</span>

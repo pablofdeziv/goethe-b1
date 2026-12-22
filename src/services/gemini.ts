@@ -22,6 +22,7 @@ import {
   isValidSprechen
 } from './examValidation';
 import { isPlayableDrill, shuffle } from './drillUtils';
+import { readGeminiError } from './geminiErrors';
 import { GEMINI_MODELS, resolveGeminiModel } from './geminiModels';
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -70,20 +71,7 @@ async function callGemini(apiKey: string, model: string, parts: GeminiPart[]): P
   }
 
   if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    if (res.status === 401 || res.status === 403 || /API[_ ]key/i.test(errText)) {
-      throw new Error('API Key de Gemini inválida o sin permisos. Revísala en Ajustes.');
-    }
-    if (res.status === 404) {
-      throw new Error('Ningún modelo de Gemini de la app está disponible con tu API Key.');
-    }
-    if (res.status === 429) {
-      throw new Error('Límite gratuito de Gemini alcanzado. Espera un minuto; si continúa, vuelve mañana.');
-    }
-    if (res.status >= 500) {
-      throw new Error('Gemini está saturado ahora mismo. Inténtalo en unos minutos.');
-    }
-    throw new Error(`Error de Gemini (${res.status}): ${errText.slice(0, 140)}`);
+    throw await readGeminiError(res);
   }
 
   const data = await res.json();
@@ -411,7 +399,9 @@ Devuelve ÚNICAMENTE este JSON:
 }`;
 
   const raw = await callGemini(apiKey, model, [{ text: prompt }]);
-  return parseJsonSafe(raw);
+  const turn = parseJsonSafe<{ replyGerman?: string; tipSpanish?: string; coveredPoints?: number }>(raw);
+  if (!turn.replyGerman) throw new Error('Gemini no ha contestado nada. Inténtalo de nuevo.');
+  return { replyGerman: turn.replyGerman, tipSpanish: turn.tipSpanish || '', coveredPoints: turn.coveredPoints || 0 };
 }
 
 export async function evaluateSprechen(params: {
@@ -586,7 +576,16 @@ Evalúa si agradeció/comentó un detalle concreto y formuló una pregunta perti
 }`;
 
   const raw = await callGemini(apiKey, model, [{ text: prompt }]);
-  return parseJsonSafe(raw);
+  const res = parseJsonSafe<{ feedbackSpanish?: string; improvedGerman?: string; score?: number }>(raw);
+  const score = Number(res.score);
+  if (!res.feedbackSpanish || !res.improvedGerman || !Number.isFinite(score)) {
+    throw new Error('Gemini devolvió una corrección incompleta. Pulsa de nuevo para reintentar.');
+  }
+  return {
+    feedbackSpanish: res.feedbackSpanish,
+    improvedGerman: res.improvedGerman,
+    score: Math.max(0, Math.min(100, Math.round(score)))
+  };
 }
 
 export async function generateAIVocabBatch(params: {

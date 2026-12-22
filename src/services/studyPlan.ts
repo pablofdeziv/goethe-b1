@@ -2,6 +2,7 @@ import { COURSE_UNITS } from '../data/units';
 import type { ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPlan, UserPersistedState } from '../types';
 import { countSessions, daysUntil, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
+import { activePlacement, unitPlacement } from './placement';
 import { completedDate, isUnitReviewDue, nextUnitReview, reviewTaskId } from './unitReview';
 
 export interface ExamSession {
@@ -45,6 +46,8 @@ const CARDS_WHEN_SPACED = 30;
 /** Texto corto semanal, aparte de los simulacros de Schreiben. */
 const WRITING_MINUTES = 15;
 const REVIEW_MINUTES = 10;
+/** Unidad que la prueba de nivel deja en un repaso. */
+const KNOWN_UNIT_MINUTES = 15;
 /** A partir de este tiempo diario caben dos unidades, o un simulacro cada día al final. */
 const PLENTY_MINUTES = 90;
 /** Mínimo para aprobar cada módulo. */
@@ -52,14 +55,15 @@ const PASS_SCORE = 60;
 
 const LEVELS: StartLevel[] = ['A1', 'A2', 'B1'];
 
-/** Unidades del camino: desde el nivel de partida hasta el B1. */
-function pathUnits(startLevel: StartLevel) {
+/** Unidades del camino: las que pide la prueba de nivel o, sin ella, desde el nivel elegido hasta el B1. */
+function pathUnits(state: UserPersistedState, startLevel: StartLevel) {
+  if (activePlacement(state)) return COURSE_UNITS.filter((u) => unitPlacement(state, u.id) !== 'skip');
   const levels = LEVELS.slice(LEVELS.indexOf(startLevel));
   return COURSE_UNITS.filter((u) => levels.includes(u.cefrLevel || 'B1'));
 }
 
-function pendingUnits(state: UserPersistedState, startLevel: StartLevel) {
-  return pathUnits(startLevel).filter((u) => !state.unitProgress[u.id]?.completed);
+export function pendingUnits(state: UserPersistedState, startLevel: StartLevel) {
+  return pathUnits(state, startLevel).filter((u) => !state.unitProgress[u.id]?.completed);
 }
 
 /** Reparto de unidades y sesiones: con cuántas unidades por sesión se llega a las últimas semanas. */
@@ -88,6 +92,8 @@ export interface PlanForecast {
   hoursReference: [number, number];
   hoursDone: number;
   unitsLeft: number;
+  /** De esas, las que la prueba de nivel deja en un repaso. */
+  reviewsLeft: number;
   /** Unidades por semana para dejar libres las últimas tres semanas. */
   unitsPerWeek: number;
   pace: UnitPace;
@@ -100,7 +106,8 @@ export interface PlanForecast {
 export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today = todayISODate()): PlanForecast {
   const daysLeft = Math.max(0, daysUntil(plan.examDate, today));
   const sessionsLeft = countSessions(plan, state, today);
-  const unitsLeft = pendingUnits(state, plan.startLevel).length;
+  const pending = pendingUnits(state, plan.startLevel);
+  const unitsLeft = pending.length;
   const weeksForUnits = Math.max(1, (daysLeft - FINAL_DAYS) / 7);
   const capacity = unitCapacity(plan, sessionsLeft);
   const pace: UnitPace =
@@ -120,6 +127,7 @@ export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today =
         .filter((day) => day >= (plan.levelSince || ''))
         .reduce((sum, day) => sum + secondsOn(state, day), 0) / 3600,
     unitsLeft,
+    reviewsLeft: pending.filter((u) => unitPlacement(state, u.id) === 'review').length,
     unitsPerWeek: Math.ceil((unitsLeft / weeksForUnits) * 2) / 2,
     pace,
     untestedModules,
@@ -233,13 +241,14 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     const newUnits = hasMargin && practiceSession ? 0 : perSession;
     const units = [...doneToday, ...pending].slice(0, Math.max(newUnits, doneToday.length));
     units.forEach((unit) => {
-      const minutes = Math.min(left >= 30 ? 30 : 25, unit.estimatedMin + 5);
+      const review = unitPlacement(state, unit.id) === 'review';
+      const minutes = review ? KNOWN_UNIT_MINUTES : Math.min(left >= 30 ? 30 : 25, unit.estimatedMin + 5);
       // La escritura tiene prioridad: si no caben las dos, la unidad pasa a la próxima sesión.
       if (writingToday && left < minutes && !doneToday.includes(unit)) return;
       add(
         `unit:${unit.id}`,
         `${unit.code} · ${unit.title}`,
-        'Lee la unidad y haz sus ejercicios',
+        review ? 'Ya la conoces: mira lo que dudes y haz sus ejercicios' : 'Lee la unidad y haz sus ejercicios',
         minutes,
         { view: 'unit', unitId: unit.id },
         doneToday.includes(unit)

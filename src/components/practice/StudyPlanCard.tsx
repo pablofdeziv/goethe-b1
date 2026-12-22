@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
+import { activePlacement, placementLevel } from '../../services/placement';
 import { SEVILLA_SESSIONS, forecastPlan, type PlanVerdict, type UnitPace } from '../../services/studyPlan';
 import { WEEKDAYS, addDays, daysUntil, describeSchedule, scheduleOf, sessionsPerWeek, todayStatus } from '../../services/studySchedule';
 import { formatDuration } from '../../services/studyStats';
 import { todayISODate } from '../../services/sync';
-import type { StartLevel, StudySchedule } from '../../types';
+import type { StartLevel, StudySchedule, UnitLevelResult } from '../../types';
 
 const MINUTES = [30, 45, 60, 90, 120];
 const LEVELS: { id: StartLevel; label: string }[] = [
@@ -46,7 +47,7 @@ function chip(active: boolean): string {
 const CARD = 'p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4';
 
 /** Fecha del examen y si da tiempo a llegar. */
-export function PlanForecastCard({ onEdit }: { onEdit: () => void }) {
+export function PlanForecastCard({ onEdit, onOpenPlacement }: { onEdit: () => void; onOpenPlacement: () => void }) {
   const { state } = useAppStore();
   const plan = state.studyPlan;
   if (!plan) return null;
@@ -79,7 +80,9 @@ export function PlanForecastCard({ onEdit }: { onEdit: () => void }) {
       <ul className="space-y-1">
         <li>
           {forecast.unitsLeft > 0
-            ? `Unidades: te quedan ${forecast.unitsLeft}, ${
+            ? `Unidades: te quedan ${forecast.unitsLeft}${
+                forecast.reviewsLeft > 0 ? ` (${forecast.reviewsLeft} solo de repaso)` : ''
+              }, ${
                 forecast.unitsPerWeek <= 1 ? 'una' : `unas ${String(forecast.unitsPerWeek).replace('.', ',')}`
               } por semana, ${PACES[forecast.pace]}.`
             : 'Unidades: todas completadas.'}
@@ -99,9 +102,16 @@ export function PlanForecastCard({ onEdit }: { onEdit: () => void }) {
         Como referencia, desde tu nivel suelen hacer falta de {forecast.hoursReference[0]} a {forecast.hoursReference[1]} horas de
         clase.
       </p>
-      <button onClick={onEdit} className="min-h-[44px] font-semibold underline underline-offset-4">
-        Cambiar fecha, días o tiempo
-      </button>
+      <div className="flex flex-col items-start">
+        <button onClick={onEdit} className="min-h-[44px] font-semibold underline underline-offset-4">
+          Cambiar fecha, días o tiempo
+        </button>
+        {!activePlacement(state) && plan.startLevel !== 'B1' && (
+          <button onClick={onOpenPlacement} className="min-h-[44px] text-left font-semibold underline underline-offset-4">
+            Prueba de nivel: ver qué unidades te puedes saltar
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -113,13 +123,16 @@ const SCHEDULE_OPTIONS: { kind: StudySchedule['kind']; label: string; detail: st
   { kind: 'flexible', label: 'Varios días por semana', detail: 'Decides sobre la marcha qué días' }
 ];
 
-export function PlanForm({ onDone }: { onDone: () => void }) {
-  const { state, setStudyPlan, showToast } = useAppStore();
+export function PlanForm({ onDone, onOpenPlacement }: { onDone: () => void; onOpenPlacement: () => void }) {
+  const { state, setStudyPlan, setPlacement, showToast } = useAppStore();
   const plan = state.studyPlan;
+  const placement = activePlacement(state);
   const today = todayISODate();
   const [examDate, setExamDate] = useState(plan && daysUntil(plan.examDate) > 0 ? plan.examDate : '');
   const [minutesPerDay, setMinutesPerDay] = useState(plan?.minutesPerDay || 60);
-  const [startLevel, setStartLevel] = useState<StartLevel>(plan?.startLevel || 'A2');
+  const [startLevel, setStartLevel] = useState<StartLevel>(
+    plan?.startLevel || (placement ? placementLevel(placement.units) : 'A2')
+  );
   const saved = scheduleOf(plan);
   const [kind, setKind] = useState<StudySchedule['kind']>(saved.kind);
   const [startsToday, setStartsToday] = useState(saved.kind !== 'alternate' || !todayStatus(state).rest);
@@ -141,11 +154,22 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
   const toggleWeekday = (day: number) =>
     setWeekdays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
 
+  const store = () => setStudyPlan({ examDate, minutesPerDay, startLevel, schedule });
+
   const save = () => {
-    setStudyPlan({ examDate, minutesPerDay, startLevel, schedule });
+    store();
     showToast('Plan guardado');
     onDone();
   };
+
+  // Lo elegido hasta ahora no se pierde al pasar a la prueba.
+  const openPlacement = () => {
+    if (valid) store();
+    onOpenPlacement();
+  };
+
+  const levelUnits = (result: UnitLevelResult) =>
+    Object.values(placement?.units || {}).filter((r) => r === result).length;
 
   return (
     <section className={CARD}>
@@ -256,13 +280,35 @@ export function PlanForm({ onDone }: { onDone: () => void }) {
 
       <div className="space-y-2">
         <p className="font-bold">¿Qué nivel tienes ahora?</p>
-        <div className="flex flex-wrap gap-2">
-          {LEVELS.map((l) => (
-            <button key={l.id} onClick={() => setStartLevel(l.id)} className={chip(startLevel === l.id)}>
-              {l.label}
+        {placement ? (
+          <>
+            <p>
+              Según tu prueba de nivel, de las unidades de A1 y A2 tienes {levelUnits('study')} para estudiar,{' '}
+              {levelUnits('review')} para repasar y {levelUnits('skip')} que te puedes saltar.
+            </p>
+            <div className="flex flex-wrap gap-x-6">
+              <button onClick={openPlacement} className="min-h-[44px] font-semibold underline underline-offset-4">
+                Repetir la prueba
+              </button>
+              <button onClick={() => setPlacement({})} className="min-h-[44px] font-semibold underline underline-offset-4">
+                Elegir el nivel a mano
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-wrap gap-2">
+              {LEVELS.map((l) => (
+                <button key={l.id} onClick={() => setStartLevel(l.id)} className={chip(startLevel === l.id)}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
+            <button onClick={openPlacement} className="min-h-[44px] text-left font-semibold underline underline-offset-4">
+              No lo sé, hacer la prueba de nivel
             </button>
-          ))}
-        </div>
+          </>
+        )}
       </div>
 
       <div className="flex gap-2">

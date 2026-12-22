@@ -15,7 +15,6 @@ import type {
   VocabTopicProgress,
   VocabEntry,
   ArticleContextDrill,
-  StudyPlan,
   UnitProgress
 } from '../types';
 
@@ -162,7 +161,7 @@ function mergeStudyTime(
   return merged;
 }
 
-function newestPlan(a?: StudyPlan, b?: StudyPlan): StudyPlan | undefined {
+function newest<T extends { updatedAt: number }>(a?: T, b?: T): T | undefined {
   if (!a || !b) return a || b;
   return a.updatedAt >= b.updatedAt ? a : b;
 }
@@ -317,11 +316,12 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
       geminiModel: resolveGeminiModel(newer.settings.geminiModel)
     },
     deletedAt,
-    studyPlan: newestPlan(local.studyPlan, remote.studyPlan),
+    studyPlan: newest(local.studyPlan, remote.studyPlan),
     dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
     studyDays: Array.from(new Set([...recordedDays(local), ...recordedDays(remote)])).sort(),
     studyTime: mergeStudyTime(local.studyTime, remote.studyTime),
     manualTime: mergeItems<ManualTime>(older.manualTime, newer.manualTime),
+    placement: newest(local.placement, remote.placement),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }

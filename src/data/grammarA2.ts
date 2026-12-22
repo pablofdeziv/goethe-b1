@@ -318,7 +318,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
           'Tras artículo definido (der/die/das) el adjetivo lleva "-e" o "-en". Tras artículo indefinido (ein/eine/kein) el adjetivo toma la marca fuerte si el artículo no la lleva (ein guter Job, eine gute Idee, ein gutes Buch). Sin artículo, el adjetivo copia la terminación del artículo definido.',
         examples: [
           { de: 'Das ist ein großer Vorteil, aber auch ein kleines Risiko.', es: 'Es una gran ventaja, pero también un pequeño riesgo.' },
-          { de: 'Ich suche ruhige Wohnungen mit guter Verbindung.', es: 'Busco pisos tranquilos con buena conexión.' }
+          { de: 'Ich suche ruhige Wohnungen mit großer Küche.', es: 'Busco pisos tranquilos con cocina grande.' }
         ]
       },
       {

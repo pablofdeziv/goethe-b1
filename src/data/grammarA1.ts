@@ -67,7 +67,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
     ],
     commonErrors: [
       { wrong: 'Ich lese "sieben" como "seiben".', right: 'ie = /i:/ larga ("síben"), ei = /ai/ ("áins").', tip: 'ie es una sola i, larga; no se oye la e. ei suena como en «baile».' },
-      { wrong: 'dreizig / sechzehn con s', right: 'dreißig (con ß/ss) · sechzehn (sin s) · siebzehn (sin en).', tip: 'Memoriza esas 3 excepciones de escritura.' }
+      { wrong: 'dreizig, sechszehn, siebenzehn', right: 'dreißig (con ß/ss) · sechzehn (sin s) · siebzehn (sin en).', tip: 'Memoriza esas 3 excepciones de escritura.' }
     ]
   },
   {
@@ -243,7 +243,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
       {
         title: '1. Horas oficiales y coloquiales + fechas con ordinales',
         summary:
-          '¡Trampa crítica de examen! En coloquial, "halb X" significa media hora ANTES de X (halb acht = 7:30). Los días, partes del día y fechas usan "am", las horas usan "um".',
+          '¡Trampa crítica de examen! En coloquial, "halb X" significa media hora ANTES de X (halb acht = 7:30). Los días, partes del día y fechas usan "am" (excepción: in der Nacht), las horas usan "um".',
         table: {
           title: 'Horas clave',
           headers: ['Reloj', 'Oficial', 'Coloquial'],
@@ -317,7 +317,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
         summary:
           'En alemán "me gusta hacer X" no usa un verbo como "gustar", sino el adverbio "gern" detrás del verbo conjugado.',
         examples: [
-          { de: 'Ich wandere gern, aber ich schwimme lieber.', es: 'Me gusta caminar, pero prefiero nadar.' },
+          { de: 'Ich wandere gern, aber ich schwimme lieber.', es: 'Me gusta el senderismo, pero prefiero nadar.' },
           { de: 'Der Käse schmeckt sehr gut!', es: '¡El queso está muy rico!' }
         ]
       }
@@ -381,7 +381,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
           'Para invitar usa "Hast du Lust, ... zu ...?" o "Wollen wir...?". Si usas "weil" con verbo modal, el modal conjugado se va detrás del infinitivo al final de todo.',
         examples: [
           { de: 'Hast du am Samstag Lust, einen Kaffee zu trinken?', es: '¿Te apetece tomar un café el sábado?' },
-          { de: 'Ich kann nicht kommen, weil ich lange arbeiten muss.', es: 'No puedo venir porque tengo que trabajar mucho.', highlight: '...arbeiten muss (modal al final absoluto)' }
+          { de: 'Ich kann nicht kommen, weil ich lange arbeiten muss.', es: 'No puedo ir porque tengo que trabajar hasta tarde.', highlight: '...arbeiten muss (modal al final absoluto)' }
         ]
       },
       {

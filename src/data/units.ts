@@ -83,7 +83,7 @@ const B1_UNITS: CourseUnit[] = [
     tags: ['Passiv', 'werden', 'sein', 'Relativsätze'],
     recommendedDrillMode: 'transform',
     swissHighlight:
-      'La pasiva es clave en carteles, normas (Lesen Teil 5), trámites y anuncios laborales en Suiza: "Die Bewerbung wird online eingereicht", "Die Wohnung ist ab sofort zu vermieten".',
+      'La pasiva es clave en carteles, normas (Lesen Teil 5), trámites y anuncios laborales en Suiza: "Die Bewerbung wird online eingereicht". «sein + zu + Infinitiv» también tiene sentido pasivo: "Die Wohnung ist ab sofort zu vermieten".',
     sections: [
       {
         title: '1. Pasiva de proceso (werden) vs. de estado (sein)',
@@ -151,7 +151,7 @@ const B1_UNITS: CourseUnit[] = [
     tags: ['Modalverben', 'Konjunktiv II', 'Genitiv', 'Schweiz'],
     recommendedDrillMode: 'cloze',
     swissHighlight:
-      'En Suiza el Genitivo es habitual en el lenguaje administrativo ("innerhalb von 14 Tagen", "wegen des Umzugs"). Vocabulario clave: Einwohnerkontrolle, Aufenthaltsbewilligung B/L, Krankenkasse y Betreibungsregisterauszug.',
+      'En Suiza el Genitivo es habitual en el lenguaje administrativo ("innerhalb einer Woche", "wegen des Umzugs"). Con un número se dice "innerhalb von 14 Tagen", que es dativo. Vocabulario clave: Einwohnerkontrolle, Aufenthaltsbewilligung B/L, Krankenkasse y Betreibungsregisterauszug.',
     sections: [
       {
         title: '1. Verbos modales clave y trampas',
@@ -269,7 +269,7 @@ const B1_UNITS: CourseUnit[] = [
       },
       {
         title: '3. n-Deklination (solo masculinos)',
-        summary: 'Sustantivos masculinos en -e (der Kollege, der Kunde) o terminados en -ant/-ent/-ist/-oge añaden "-n/-en" en Akk, Dat y Gen. "Der Name" es especial: den/dem Namen, pero Genitiv "des Namens".',
+        summary: 'Sustantivos masculinos en -e (der Kollege, der Kunde; no der Käse) o terminados en -ant/-ent/-ist/-oge añaden "-n/-en" en Akk, Dat y Gen. "Der Name" es especial: den/dem Namen, pero Genitiv "des Namens".',
         table: {
           title: 'Declinación de der Kollege / der Kunde',
           headers: ['Caso', 'Singular', 'Plural'],
@@ -287,7 +287,7 @@ const B1_UNITS: CourseUnit[] = [
       }
     ],
     commonErrors: [
-      { wrong: 'Ich lerne, damit die Prüfung zu bestehen.', right: 'Ich lerne, um die Prüfung zu bestehen.', tip: 'Con el mismo sujeto usa siempre um...zu + Infinitiv.' },
+      { wrong: 'Ich lerne, damit die Prüfung zu bestehen.', right: 'Ich lerne, um die Prüfung zu bestehen.', tip: 'Tras damit va una frase con sujeto y verbo conjugado, nunca zu + Infinitiv. Con el mismo sujeto, lo natural es um...zu.' },
       { wrong: 'Wenn ich würde Zeit haben, ...', right: 'Wenn ich Zeit hätte, ...', tip: 'Con haben y sein usa hätte y wäre, y pon el verbo al final tras wenn.' },
       { wrong: 'mit dem Kunde', right: 'mit dem Kunden', tip: 'der Kunde sigue la n-Deklination (añade -n).' }
     ]

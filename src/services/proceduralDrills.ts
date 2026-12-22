@@ -110,7 +110,7 @@ const PASSIV_ACTIONS = [
   { pp: 'geschickt', objects: ['der Brief', 'der Vertrag', 'die Rechnung', 'die Bewerbung', 'das Formular', 'die Unterlagen'], es: 'enviado/s', agents: ['von der Gemeinde', 'vom Büro', 'per Post'] },
   { pp: 'geprüft', objects: ['der Vertrag', 'die Rechnung', 'die Bewerbung', 'das Formular', 'die Unterlagen'], es: 'revisado/s', agents: ['von der Firma', 'vom Chef', 'von den Kollegen'] },
   { pp: 'bezahlt', objects: ['die Rechnung'], es: 'pagado/s', agents: ['vom Kunden', 'von der Krankenkasse', 'online'] },
-  { pp: 'unterschrieben', objects: ['der Brief', 'der Vertrag', 'das Formular', 'die Unterlagen'], es: 'firmado/s', agents: ['von beiden Seiten', 'vom Mieter', 'im Termin'] },
+  { pp: 'unterschrieben', objects: ['der Brief', 'der Vertrag', 'das Formular', 'die Unterlagen'], es: 'firmado/s', agents: ['von beiden Seiten', 'vom Mieter', 'beim Termin'] },
   { pp: 'verschoben', objects: ['der Termin', 'die Termine'], es: 'aplazado/s', agents: ['vom Arzt', 'von der Schule', 'wegen des Wetters'] }
 ];
 
@@ -227,7 +227,7 @@ const VERB_PREP_SPECS: VerbPrepSpec[] = [
     verb: 'bitten',
     conj: { ich: 'bitte', du: 'bittest', er: 'bittet', sie: 'bittet', wir: 'bitten', ihr: 'bittet' },
     prep: 'um', caseName: 'Akk', wo: 'Worum', da: 'Darum', es: 'pedir',
-    objects: [{ akk: 'eine Bestätigung', dat: 'einer Bestätigung', es: 'una confirmación' }, { akk: 'Ihr Verständnis', dat: 'Ihrem Verständnis', es: 'su comprensión' }, { akk: 'einen neuen Termin', dat: 'einem neuen Termin', es: 'una nueva cita' }],
+    objects: [{ akk: 'eine Bestätigung', dat: 'einer Bestätigung', es: 'una confirmación' }, { akk: 'etwas Geduld', dat: 'etwas Geduld', es: 'un poco de paciencia' }, { akk: 'einen neuen Termin', dat: 'einem neuen Termin', es: 'una nueva cita' }],
     distractors: ['für (+ Akk)', 'nach (+ Dat)', 'auf (+ Akk)', 'über (+ Akk)'], level: 'B1'
   },
   {
@@ -242,7 +242,7 @@ const VERB_PREP_SPECS: VerbPrepSpec[] = [
     conj: { ich: 'bereite', du: 'bereitest', er: 'bereitet', sie: 'bereitet', wir: 'bereiten', ihr: 'bereitet' },
     refl: true, sepEnd: ' vor', prep: 'auf', caseName: 'Akk', wo: 'Worauf', da: 'Darauf', es: 'prepararse para',
     objects: [{ akk: 'die Prüfung', dat: 'der Prüfung', es: 'el examen' }, { akk: 'das Vorstellungsgespräch', dat: 'dem Vorstellungsgespräch', es: 'la entrevista' }],
-    distractors: ['für (+ Akk)', 'über (+ Akk)', 'an (+ Dat)', 'zu (+ Dat)'], level: 'B1'
+    distractors: ['um (+ Akk)', 'über (+ Akk)', 'an (+ Dat)', 'von (+ Dat)'], level: 'B1'
   },
   {
     verb: 'abhängen',
@@ -274,9 +274,8 @@ const CLOZE_DYNAMIC = [
   },
   () => {
     const day = pick(['Montag', 'Dienstag', 'Freitag', 'nächste Woche']);
-    const verb = pick(['verschieben', 'absagen']);
     return {
-      parts: [`Wäre es `, `, den Termin auf ${day} zu ${verb}?`],
+      parts: [`Wäre es `, `, den Termin auf ${day} zu verschieben?`],
       ans: 'möglich',
       opts: ['möglich', 'verboten', 'spät', 'billig'],
       exp: 'Konjunktiv II cortés para Schreiben Aufgabe 3 / trámites.',
@@ -372,7 +371,10 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       const act = pick(V2_ACTIONS);
       const place = pick(act.places);
       const verb = act.conj[subj.key];
-      const answerTokens = [adv.de, verb, subj.de, ...(act.obj ? [act.obj] : []), place.de];
+      // Con un objeto directo, lo más natural es decir antes el lugar: «zu Hause Deutsch».
+      const answerTokens = act.placeFirstToo
+        ? [adv.de, verb, subj.de, place.de, act.obj]
+        : [adv.de, verb, subj.de, ...(act.obj ? [act.obj] : []), place.de];
       return {
         id: uid('proc-ord'),
         mode: 'order',
@@ -381,7 +383,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         prompt: `${[adv.es, subj.es, act.es[subj.es], act.objEs, place.es].filter(Boolean).join(' ')}.`,
         tokens: shuffle(answerTokens),
         answerTokens,
-        altAnswers: act.placeFirstToo ? [[adv.de, verb, subj.de, place.de, act.obj]] : undefined,
+        altAnswers: act.placeFirstToo ? [[adv.de, verb, subj.de, act.obj, place.de]] : undefined,
         audioText: answerTokens.join(' '),
         explanation: `Regla V2: al abrir con "${adv.de}", el verbo "${verb}" ocupa la posición 2 y "${subj.de}" va detrás.`
       };
@@ -412,7 +414,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       mode: 'cloze',
       level: c.level,
       errorCategory: c.exp.includes('Genitivo') || c.exp.includes('Dativo') || c.exp.includes('Acusativo') ? 'G' : 'V',
-      prompt: 'Completa el bloque con la forma exacta:',
+      prompt: c.exp.includes('rige Genitivo') ? 'Completa con la forma en genitivo:' : 'Completa el bloque con la forma exacta:',
       clozeParts: c.parts,
       clozeAnswers: [c.ans],
       options: shuffle(c.opts),
@@ -615,7 +617,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         prompt: 'Toca el error de negación (nicht vs. kein):',
         sentenceWords: words,
         wrongIndex: 2,
-        correctedWord: 'keine / kein',
+        correctedWord: noun === 'Geld.' ? 'kein' : 'keine',
         audioText: `Ich habe ${noun === 'Geld.' ? 'kein' : 'keine'} ${noun}`,
         explanation: 'Con sustantivos sin artículo se niega con "kein/keine", no con "nicht".'
       };

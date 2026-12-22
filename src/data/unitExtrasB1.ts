@@ -78,7 +78,7 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
         { speaker: 'Herr Bucher', de: 'Der Lift, der letzte Woche repariert wurde, ist schon wieder kaputt!', es: 'El ascensor que repararon la semana pasada ya está otra vez roto.' },
         { speaker: 'Frau Senn', de: 'Ich weiß. Der Techniker, den ich angerufen habe, kommt um drei.', es: 'Ya lo sé. El técnico al que he llamado viene a las tres.' },
         { speaker: 'Herr Bucher', de: 'Wird er heute noch repariert?', es: '¿Lo arreglan hoy?' },
-        { speaker: 'Frau Senn', de: 'Ich hoffe es. Ein Teil muss bestellt werden.', es: 'Eso espero. Hay que pedir una pieza.' },
+        { speaker: 'Frau Senn', de: 'Ich hoffe es. Ein Ersatzteil muss bestellt werden.', es: 'Eso espero. Hay que pedir una pieza.' },
         { speaker: 'Herr Bucher', de: 'Und die Mieter, denen das Treppensteigen schwerfällt?', es: '¿Y los inquilinos a los que les cuesta subir escaleras?' },
         { speaker: 'Frau Senn', de: 'Die sind schon informiert. Ihnen wird geholfen.', es: 'Ya están avisados. Se les va a ayudar.' }
       ]
@@ -384,7 +384,7 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
     ],
     writingTask: {
       prompt: 'Escribe tres frases: una pregunta indirecta con «ob», una relativa con preposición y una con «alles, was».',
-      model: 'Ich weiß nicht, ob der Kurs noch frei ist. Das ist der Lehrer, mit dem ich gesprochen habe. Das ist alles, was ich bisher gelernt habe.'
+      model: 'Ich weiß nicht, ob im Kurs noch Plätze frei sind. Das ist der Lehrer, mit dem ich gesprochen habe. Das ist alles, was ich bisher gelernt habe.'
     }
   },
   u22: {

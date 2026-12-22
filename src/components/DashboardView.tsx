@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, Plus, Trash2, Zap } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { COURSE_UNITS } from '../data/units';
+import { isUnitSkipped } from '../services/placement';
+import { pendingUnits } from '../services/studyPlan';
 import { todayISODate } from '../services/sync';
 import { EXTRA_SESSION, addDays, daysUntil, keepsStreak, scheduleOf, toDate, todayStatus } from '../services/studySchedule';
 import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
@@ -52,10 +54,11 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
     const attempts = state.examHistory.filter((a) => a.module === id);
     return { id, label, best: attempts.length ? Math.max(...attempts.map((a) => a.percentage)) : null };
   });
-  // Se sigue desde el nivel indicado en el plan; lo anterior queda para después.
-  const startLevel = state.studyPlan?.startLevel || 'A1';
-  const pending = COURSE_UNITS.filter((u) => !state.unitProgress[u.id]?.completed);
-  const nextUnit = pending.find((u) => (u.cefrLevel || 'B1') >= startLevel) || pending[0];
+  // Se sigue desde el nivel indicado en el plan o en la prueba; lo anterior queda para después.
+  const nextUnit =
+    pendingUnits(state, state.studyPlan?.startLevel || 'A1')[0] ||
+    COURSE_UNITS.find((u) => !state.unitProgress[u.id]?.completed && !isUnitSkipped(state, u.id));
+  const skippedUnits = COURSE_UNITS.filter((u) => isUnitSkipped(state, u.id)).length;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [editingPlan]);
@@ -138,7 +141,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
   if (editingPlan) {
     return (
       <div className="max-w-2xl animate-fade-up">
-        <PlanForm onDone={() => setEditingPlan(false)} />
+        <PlanForm onDone={() => setEditingPlan(false)} onOpenPlacement={() => onNavigate('placement')} />
       </div>
     );
   }
@@ -225,7 +228,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
           <div className="space-y-10">
             <WeekSummary onOpen={() => onNavigate('progress')} />
             {state.studyPlan ? (
-              <PlanForecastCard onEdit={() => setEditingPlan(true)} />
+              <PlanForecastCard onEdit={() => setEditingPlan(true)} onOpenPlacement={() => onNavigate('placement')} />
             ) : (
               <section className="space-y-3">
                 <h2 className="text-xl font-bold">¿Cuándo es tu examen?</h2>
@@ -275,10 +278,11 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
             <h2 className="text-xl font-bold">El camino al B1</h2>
             <span className="text-slate-500">
               {completedUnits} de {COURSE_UNITS.length} unidades
+              {skippedUnits > 0 && ` y ${skippedUnits} que ya dominas`}
             </span>
           </div>
           <ElevationProfile
-            units={COURSE_UNITS.map((u) => ({ code: u.code, done: Boolean(state.unitProgress[u.id]?.completed) }))}
+            units={COURSE_UNITS.map((u) => ({ code: u.code, done: Boolean(state.unitProgress[u.id]?.completed) || isUnitSkipped(state, u.id) }))}
             currentCode={nextUnit?.code}
           />
           <div className="flex flex-wrap gap-x-8">

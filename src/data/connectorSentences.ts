@@ -15,7 +15,7 @@ export const SUBORDINATE_SENTENCES: ConnectorSentence[] = [
   { conn: 'weil', es: 'Llegamos tarde porque el tren tuvo retraso.', tokens: ['Wir sind zu spät gekommen,', 'weil', 'der Zug', 'Verspätung', 'hatte.'] },
   { conn: 'obwohl', es: 'Voy en bici aunque llueve mucho.', tokens: ['Ich fahre mit dem Velo,', 'obwohl', 'es', 'stark', 'regnet.'] },
   { conn: 'obwohl', es: 'Ella hace el curso aunque tiene poco tiempo.', tokens: ['Sie macht den Kurs,', 'obwohl', 'sie', 'wenig Zeit', 'hat.'] },
-  { conn: 'obwohl', es: 'Él va a trabajar aunque no se encuentra bien.', tokens: ['Er geht zur Arbeit,', 'obwohl', 'er', 'sich', 'nicht wohl', 'fühlt.'] },
+  { conn: 'obwohl', es: 'Él va a trabajar aunque no se encuentra bien.', tokens: ['Er geht zur Arbeit,', 'obwohl', 'er', 'sich', 'nicht gut', 'fühlt.'] },
   { conn: 'obwohl', es: 'Alquilamos el piso aunque es bastante caro.', tokens: ['Wir mieten die Wohnung,', 'obwohl', 'sie', 'ziemlich teuer', 'ist.'] },
   { conn: 'obwohl', es: 'No he aprobado el examen aunque he estudiado mucho.', tokens: ['Ich habe die Prüfung nicht bestanden,', 'obwohl', 'ich', 'viel', 'gelernt', 'habe.'] },
   { conn: 'obwohl', es: 'Ella no contesta aunque le he escrito dos veces.', tokens: ['Sie antwortet nicht,', 'obwohl', 'ich', 'ihr', 'zweimal', 'geschrieben', 'habe.'] },

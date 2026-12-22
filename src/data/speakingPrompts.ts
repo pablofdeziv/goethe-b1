@@ -6,7 +6,7 @@ export interface SpeakingPrompt {
 
 /** Un tema al día, de lo más cotidiano (A2) a dar una opinión (B1). */
 export const SPEAKING_PROMPTS: SpeakingPrompt[] = [
-  { question: 'Stellen Sie sich vor: Wer sind Sie?', es: 'Preséntate: quién eres, de dónde, a qué te dedicas.', starters: ['Ich heiße … und komme aus …', 'Von Beruf bin ich …', 'In meiner Freizeit … ich gern …'] },
+  { question: 'Stellen Sie sich bitte vor: Wer sind Sie?', es: 'Preséntate: quién eres, de dónde, a qué te dedicas.', starters: ['Ich heiße … und komme aus …', 'Von Beruf bin ich …', 'In meiner Freizeit … ich gern …'] },
   { question: 'Wie sieht ein normaler Tag bei Ihnen aus?', es: 'Cuenta un día normal, en orden.', starters: ['Normalerweise stehe ich um … auf.', 'Danach … ich …', 'Am Abend …'] },
   { question: 'Was haben Sie am letzten Wochenende gemacht?', es: 'Cuenta tu último fin de semana en pasado (Perfekt).', starters: ['Am Samstag bin ich …', 'Dort habe ich …', 'Am besten hat mir … gefallen.'] },
   { question: 'Wie wohnen Sie?', es: 'Describe tu casa y tu barrio.', starters: ['Ich wohne in einer Wohnung mit …', 'Mein Lieblingszimmer ist …, weil …', 'In der Nähe gibt es …'] },

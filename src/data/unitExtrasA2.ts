@@ -173,7 +173,7 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
     ],
     writingTask: {
       prompt: 'Escribe tres frases: una con «als», una con «wenn» y una con «deshalb».',
-      model: 'Als ich Kind war, habe ich auf dem Land gewohnt. Wenn ich Zeit habe, besuche ich meine Großeltern. Ich mag die Natur, deshalb wandere ich gern.'
+      model: 'Als ich ein Kind war, habe ich auf dem Land gewohnt. Wenn ich Zeit habe, besuche ich meine Großeltern. Ich mag die Natur, deshalb wandere ich gern.'
     }
   },
   'a2-u11': {
@@ -295,7 +295,7 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
     ],
     writingTask: {
       prompt: 'Escribe a la administración: di desde cuándo tienes un problema en el piso y pregunta con cortesía cuándo lo arreglan.',
-      model: 'Guten Tag, seit drei Tagen ist mein Licht im Bad kaputt. Könnten Sie mir sagen, wann der Techniker kommt? Vielen Dank.'
+      model: 'Guten Tag, seit drei Tagen ist das Licht im Bad kaputt. Könnten Sie mir sagen, wann der Techniker kommt? Vielen Dank.'
     }
   },
   'a2-u13': {

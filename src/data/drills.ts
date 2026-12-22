@@ -11,12 +11,12 @@ const BASE_DRILLS: DrillItem[] = [
     errorCategory: 'E',
     prompt: 'Hoy aprendo alemán dos horas en casa.',
     tokens: ['zu Hause', 'Heute', 'zwei Stunden', 'ich', 'Deutsch', 'lerne'],
-    answerTokens: ['Heute', 'lerne', 'ich', 'zwei Stunden', 'Deutsch', 'zu Hause'],
+    answerTokens: ['Heute', 'lerne', 'ich', 'zu Hause', 'zwei Stunden', 'Deutsch'],
     altAnswers: [
-      ['Heute', 'lerne', 'ich', 'zu Hause', 'zwei Stunden', 'Deutsch'],
+      ['Heute', 'lerne', 'ich', 'zwei Stunden', 'Deutsch', 'zu Hause'],
       ['Heute', 'lerne', 'ich', 'zwei Stunden', 'zu Hause', 'Deutsch']
     ],
-    audioText: 'Heute lerne ich zwei Stunden Deutsch zu Hause.',
+    audioText: 'Heute lerne ich zu Hause zwei Stunden Deutsch.',
     explanation: 'Regla V2: al empezar con "Heute", el verbo "lerne" va en posición 2 y el sujeto "ich" pasa detrás.'
   },
   {
@@ -525,11 +525,11 @@ const BASE_DRILLS: DrillItem[] = [
     unitId: 'a1-u1',
     errorCategory: 'V',
     prompt: 'Trato formal (Sie) en la ventanilla del ayuntamiento:',
-    clozeParts: ['Woher ', ' Sie bitte?'],
+    clozeParts: ['Woher ', ' Sie, bitte?'],
     clozeAnswers: ['kommen'],
     options: ['kommen', 'kommst', 'kommt', 'komme'],
     correctAnswer: 'kommen',
-    audioText: 'Woher kommen Sie bitte?',
+    audioText: 'Woher kommen Sie, bitte?',
     explanation: 'Con "Sie" formal el verbo siempre termina en -en.'
   },
   {
@@ -602,7 +602,7 @@ const BASE_DRILLS: DrillItem[] = [
     level: 'A1-A2',
     unitId: 'a1-u4',
     errorCategory: 'E',
-    prompt: '¿Puedes llamarme hoy por la tarde?',
+    prompt: '¿Puedes llamarme esta noche?',
     tokens: ['anrufen?', 'mich', 'Kannst', 'heute Abend', 'du'],
     answerTokens: ['Kannst', 'du', 'mich', 'heute Abend', 'anrufen?'],
     audioText: 'Kannst du mich heute Abend anrufen?',
@@ -631,7 +631,7 @@ const BASE_DRILLS: DrillItem[] = [
     prompt: 'Expresar que te gusta hacer una actividad:',
     clozeParts: ['Am Sonntag wandere ich sehr ', '.'],
     clozeAnswers: ['gern'],
-    options: ['gern', 'gut', 'viel', 'oft'],
+    options: ['gern', 'gut', 'mag', 'Lust'],
     correctAnswer: 'gern',
     audioText: 'Am Sonntag wandere ich sehr gern.',
     explanation: 'Con verbos/actividades lo más natural es verbo + gern.'
@@ -923,7 +923,7 @@ const BASE_DRILLS: DrillItem[] = [
     level: 'B1',
     unitId: 'u20',
     errorCategory: 'E',
-    prompt: 'No solo es barato, sino también eficaz (conector doble).',
+    prompt: 'El curso no solo es barato, sino también eficaz (conector doble).',
     tokens: ['sondern auch', 'nicht nur', 'Der Kurs', 'effektiv.', 'ist', 'günstig,'],
     answerTokens: ['Der Kurs', 'ist', 'nicht nur', 'günstig,', 'sondern auch', 'effektiv.'],
     audioText: 'Der Kurs ist nicht nur günstig, sondern auch effektiv.',

@@ -77,7 +77,7 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
     checks: {
       0: {
         question: '¿Cómo se dice «tengo 30 años»?',
-        options: ['Ich bin dreißig Jahre alt.', 'Ich habe dreißig Jahre.', 'Ich bin dreißig Jahre.'],
+        options: ['Ich bin dreißig Jahre alt.', 'Ich habe dreißig Jahre.', 'Ich habe dreißig Jahre alt.'],
         answer: 'Ich bin dreißig Jahre alt.',
         explanation: 'La edad va con sein, como en inglés: I am thirty years old.'
       },
@@ -128,7 +128,7 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
         { speaker: 'Lea', de: 'Kommst du heute Abend mit ins Kino?', es: '¿Te vienes esta noche al cine?' },
         { speaker: 'Jan', de: 'Heute habe ich leider keine Zeit.', es: 'Hoy no tengo tiempo, lo siento.' },
         { speaker: 'Lea', de: 'Schade! Warum nicht?', es: '¡Qué pena! ¿Por qué no?' },
-        { speaker: 'Jan', de: 'Weil ich noch Deutsch lerne. Am Montag habe ich einen Test.', es: 'Porque todavía estudio alemán. El lunes tengo un examen.' },
+        { speaker: 'Jan', de: 'Weil ich Deutsch lerne. Am Montag habe ich einen Test.', es: 'Porque estudio alemán. El lunes tengo un examen.' },
         { speaker: 'Lea', de: 'Und morgen? Morgen arbeite ich nicht.', es: '¿Y mañana? Mañana no trabajo.' },
         { speaker: 'Jan', de: 'Morgen passt mir gut!', es: '¡Mañana me viene bien!' }
       ]
@@ -249,9 +249,9 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
       scene: 'Por teléfono, para quedar.',
       lines: [
         { speaker: 'Nina', de: 'Wann kannst du morgen? Ich stehe um sieben auf.', es: '¿Cuándo puedes mañana? Yo me levanto a las siete.' },
-        { speaker: 'Paul', de: 'Vormittags muss ich arbeiten. Wollen wir um halb zwei essen?', es: 'Por la mañana tengo que trabajar. ¿Comemos a la una y media?' },
+        { speaker: 'Paul', de: 'Am Vormittag muss ich arbeiten. Wollen wir um halb zwei essen?', es: 'Por la mañana tengo que trabajar. ¿Comemos a la una y media?' },
         { speaker: 'Nina', de: 'Ja, gern. Darf ich meinen Hund mitbringen?', es: 'Sí, vale. ¿Puedo llevar a mi perro?' },
-        { speaker: 'Paul', de: 'Im Restaurant dürfen Hunde leider nicht rein.', es: 'En el restaurante no pueden entrar perros, por desgracia.' },
+        { speaker: 'Paul', de: 'Ins Restaurant dürfen Hunde leider nicht rein.', es: 'En el restaurante no pueden entrar perros, por desgracia.' },
         { speaker: 'Nina', de: 'Kein Problem. Soll ich einen Tisch reservieren?', es: 'No pasa nada. ¿Reservo una mesa?' },
         { speaker: 'Paul', de: 'Das wäre nett. Ich rufe dich morgen früh noch einmal an.', es: 'Sería un detalle. Te vuelvo a llamar mañana por la mañana.' }
       ]
@@ -448,7 +448,7 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
       },
       1: {
         question: 'Wir ___ gestern ins Kino gegangen.',
-        options: ['sind', 'haben', 'waren'],
+        options: ['sind', 'haben', 'werden'],
         answer: 'sind',
         explanation: 'Ir es moverse de un sitio a otro, así que el auxiliar es sein. Es distinto del inglés have gone.'
       }

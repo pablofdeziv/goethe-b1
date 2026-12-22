@@ -196,7 +196,7 @@ export const BASIC_ROWS: Record<string, VocabRow[]> = {
     ['noun', 'A1', 'die Küche, die Küchen', 'la cocina', 'Wir essen meistens in der Küche.', 'Normalmente comemos en la cocina.', 'Küche'],
     ['noun', 'A1', 'das Bad, die Bäder', 'el baño', 'Das Bad hat leider kein Fenster.', 'El baño no tiene ventana, por desgracia.', 'Bad', 'También: das Badezimmer'],
     ['noun', 'A1', 'das Bett, die Betten', 'la cama', 'Am Sonntag bleibe ich lange im Bett.', 'Los domingos me quedo mucho rato en la cama.', 'Bett'],
-    ['noun', 'A1', 'der Tisch, die Tische', 'la mesa', 'Der Tisch ist groß genug für sechs Personen.', 'La mesa es bastante grande para seis personas.', 'Tisch'],
+    ['noun', 'A1', 'der Tisch, die Tische', 'la mesa', 'Der Tisch ist groß genug für sechs Personen.', 'La mesa es lo bastante grande para seis personas.', 'Tisch'],
     ['noun', 'A1', 'der Stuhl, die Stühle', 'la silla', 'Es fehlen noch zwei Stühle.', 'Todavía faltan dos sillas.', 'Stühle'],
     ['noun', 'A1', 'der Schrank, die Schränke', 'el armario', 'Die Handtücher liegen im Schrank.', 'Las toallas están en el armario.', 'Schrank'],
     ['noun', 'A1', 'das Fenster, die Fenster', 'la ventana', 'Kannst du bitte das Fenster schließen?', '¿Puedes cerrar la ventana, por favor?', 'Fenster'],

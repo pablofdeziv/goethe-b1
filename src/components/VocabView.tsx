@@ -15,10 +15,14 @@ import {
 } from 'lucide-react';
 import { German } from './German';
 import { VOCAB_TOPICS } from '../data/vocabTopics';
-import { useAppStore } from '../store/useAppStore';
+import { hasVocabCard, useAppStore } from '../store/useAppStore';
 import { generateAIVocabBatch } from '../services/gemini';
 import { shuffle } from '../services/drillUtils';
 import type { VocabEntry } from '../types';
+
+/** Palabras que se muestran de una vez y las que se añaden juntas a las tarjetas. */
+const PAGE_SIZE = 30;
+const CARDS_BATCH = 10;
 
 interface Props {
   onOpenSettings: () => void;
@@ -46,6 +50,7 @@ export function VocabView({ onOpenSettings }: Props) {
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [quizDone, setQuizDone] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   const allEntriesForTopic = (topicId: string): VocabEntry[] => {
     const base = VOCAB_TOPICS.find((t) => t.id === topicId)?.entries || [];
@@ -103,6 +108,10 @@ export function VocabView({ onOpenSettings }: Props) {
     window.scrollTo(0, 0);
   }, [selectedTopicId]);
 
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [selectedTopicId, levelFilter]);
+
   const renderEntryCard = (entry: VocabEntry) => {
     const reviewed = Boolean(state.vocabTopicProgress?.[entry.topicId]?.reviewedIds?.includes(entry.id));
     return (
@@ -149,7 +158,7 @@ export function VocabView({ onOpenSettings }: Props) {
             </button>
             <button
               onClick={() => {
-                addVocabToFlashcards(entry);
+                addVocabToFlashcards([entry]);
                 markVocabReviewed(entry.topicId, entry.id);
               }}
               className="w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
@@ -218,6 +227,9 @@ export function VocabView({ onOpenSettings }: Props) {
       (e) => levelFilter === 'ALL' || e.level === levelFilter
     );
     const quizPool = entries.filter((e) => e.quizTarget && e.examples[0]?.de.includes(e.quizTarget));
+
+    const withoutCard = entries.filter((e) => !hasVocabCard(state, e.id));
+    const nextBatch = withoutCard.slice(0, CARDS_BATCH);
 
     const openQuiz = () => {
       setQuiz(
@@ -338,7 +350,29 @@ export function VocabView({ onOpenSettings }: Props) {
           </div>
         ) : (
           <div className="space-y-3">
-            {entries.map(renderEntryCard)}
+            {nextBatch.length > 0 && (
+              <div className="space-y-2">
+                <button
+                  onClick={() => addVocabToFlashcards(nextBatch)}
+                  className="min-h-[52px] px-5 inline-flex items-center gap-2 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-bold"
+                >
+                  <Plus className="w-5 h-5" />
+                  {nextBatch.length === 1 ? 'Añadir 1 palabra a mis tarjetas' : `Añadir ${nextBatch.length} palabras a mis tarjetas`}
+                </button>
+                <p className="text-sm text-slate-500">
+                  Ya tienes {entries.length - withoutCard.length} de {entries.length} en tus tarjetas.
+                </p>
+              </div>
+            )}
+            {entries.slice(0, visibleCount).map(renderEntryCard)}
+            {entries.length > visibleCount && (
+              <button
+                onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                className="w-full min-h-[52px] rounded-xl bg-brand-600 text-white font-bold"
+              >
+                Ver más ({entries.length - visibleCount})
+              </button>
+            )}
             <button
               onClick={() => handleGenerateAI(selectedTopic.id, selectedTopic.title)}
               disabled={aiBusy}

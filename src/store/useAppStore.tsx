@@ -15,6 +15,7 @@ import type {
   SRSRating,
   StudyPlan,
   SyncStatus,
+  UnitLevelResult,
   UserPersistedState,
   VocabEntry
 } from '../types';
@@ -31,6 +32,7 @@ import {
   todayISODate
 } from '../services/sync';
 import { clearExamDrafts } from '../services/examDrafts';
+import { placementLevel, savePlacementDraft } from '../services/placement';
 import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
 import { computeNextSRS, isCardDue } from '../services/srs';
 import { speakGerman as audioSpeak } from '../services/audio';
@@ -54,6 +56,28 @@ function addToDailyLog(prev: UserPersistedState, taskId: string): Record<string,
 
 function withToday(prev: UserPersistedState, today: string): string[] {
   return prev.studyDays?.includes(today) ? prev.studyDays : Array.from(new Set([...recordedDays(prev), today])).sort();
+}
+
+const vocabCardId = (entryId: string) => `from-vocab-${entryId}`;
+
+export const hasVocabCard = (state: UserPersistedState, entryId: string) =>
+  state.customCards.some((c) => c.id === vocabCardId(entryId));
+
+function vocabCard(entry: VocabEntry): Flashcard {
+  const ex = entry.examples[0];
+  const back = [entry.word, entry.verbForms, entry.collocationOrAntonym, ex?.de && `Ejemplo: ${ex.de}`];
+  return {
+    id: vocabCardId(entry.id),
+    deckId: entry.kind === 'verb' ? 'verb_prep' : 'vocab_b1',
+    level: entry.level === 'B1' ? 'B1' : 'A1-A2',
+    front: entry.meaning,
+    frontHint: `${entry.level} · ${entry.kind === 'noun' ? 'Artículo + Plural' : entry.kind}`,
+    back: back.filter(Boolean).join('\n'),
+    audioText: ex?.de ? `${entry.word}. ${ex.de}` : entry.word,
+    swissNote: entry.regionNote,
+    isCustom: true,
+    createdAt: Date.now()
+  };
 }
 
 /** Las repeticiones vencen a medianoche, no 24 horas después, para que entren en la sesión del día. */
@@ -88,6 +112,10 @@ interface AppContextValue {
   reviewError: (errorId: string, ok: boolean) => void;
   dueErrors: ErrorLogEntry[];
   setStudyPlan: (plan: Omit<StudyPlan, 'updatedAt'>) => void;
+  /** Guarda la prueba de nivel y ajusta el nivel del plan. Sin unidades, se vuelve al nivel elegido a mano. */
+  setPlacement: (units: Record<string, UnitLevelResult>) => void;
+  /** Cambia a mano el resultado de una unidad. */
+  setUnitPlacement: (unitId: string, result: UnitLevelResult) => void;
   recordPractice: (taskId: string) => void;
   addStudyTime: (seconds: number) => void;
   addManualTime: (entry: Pick<ManualTime, 'day' | 'minutes' | 'kind'>) => void;
@@ -106,7 +134,7 @@ interface AppContextValue {
   addAIVocabEntries: (entries: VocabEntry[]) => void;
   deleteAIVocabEntry: (entryId: string) => void;
   addAIArticleDrills: (drills: ArticleContextDrill[]) => void;
-  addVocabToFlashcards: (entry: VocabEntry) => void;
+  addVocabToFlashcards: (entries: VocabEntry[]) => void;
   replaceState: (next: UserPersistedState) => void;
   resetAllProgress: () => void;
   signOut: () => Promise<void>;
@@ -478,6 +506,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateState]
   );
 
+  const setPlacement = useCallback(
+    (units: Record<string, UnitLevelResult>) => {
+      mutateState((prev) => {
+        const placement = { units, updatedAt: Date.now() };
+        const startLevel = Object.keys(units).length > 0 ? placementLevel(units) : prev.studyPlan?.startLevel;
+        if (!prev.studyPlan || !startLevel || startLevel === prev.studyPlan.startLevel) return { ...prev, placement };
+        return {
+          ...prev,
+          placement,
+          studyPlan: { ...prev.studyPlan, startLevel, levelSince: todayISODate(), updatedAt: Date.now() }
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const setUnitPlacement = useCallback(
+    (unitId: string, result: UnitLevelResult) => {
+      mutateState((prev) => ({
+        ...prev,
+        placement: { units: { ...prev.placement?.units, [unitId]: result }, updatedAt: Date.now() }
+      }));
+    },
+    [mutateState]
+  );
+
   const recordPractice = useCallback(
     (taskId: string) => {
       mutateState((prev) => ({
@@ -767,31 +821,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addVocabToFlashcards = useCallback(
-    (entry: VocabEntry) => {
-      const cardId = `from-vocab-${entry.id}`;
-      if (stateRef.current.customCards.some((c) => c.id === cardId)) {
-        showToast('Esta palabra ya está en Flashcards SRS');
+    (entries: VocabEntry[]) => {
+      const fresh = entries.filter((e) => !hasVocabCard(stateRef.current, e.id));
+      if (fresh.length === 0) {
+        showToast('Esta palabra ya está en tus tarjetas');
         return;
       }
-      const ex = entry.examples[0];
-      const backParts = [entry.word];
-      if (entry.verbForms) backParts.push(entry.verbForms);
-      if (entry.collocationOrAntonym) backParts.push(entry.collocationOrAntonym);
-      if (ex?.de) backParts.push(`Ejemplo: ${ex.de}`);
-      const card: Flashcard = {
-        id: cardId,
-        deckId: entry.kind === 'verb' ? 'verb_prep' : 'vocab_b1',
-        level: entry.level === 'B1' ? 'B1' : 'A1-A2',
-        front: entry.meaning,
-        frontHint: `${entry.level} · ${entry.kind === 'noun' ? 'Artículo + Plural' : entry.kind}`,
-        back: backParts.join('\n'),
-        audioText: ex?.de ? `${entry.word}. ${ex.de}` : entry.word,
-        swissNote: entry.regionNote,
-        isCustom: true,
-        createdAt: Date.now()
-      };
-      addCustomCards([card]);
-      showToast('Añadida a Flashcards SRS');
+      addCustomCards(fresh.map(vocabCard));
+      showToast(fresh.length === 1 ? 'Añadida a tus tarjetas' : `${fresh.length} palabras añadidas a tus tarjetas`);
     },
     [addCustomCards, showToast]
   );
@@ -816,6 +853,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       settings: { ...stateRef.current.settings }
     };
     clearExamDrafts();
+    savePlacementDraft({});
     setState(fresh);
     schedulePersist(fresh);
     showToast('Progreso reiniciado');
@@ -884,6 +922,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     reviewError,
     dueErrors,
     setStudyPlan,
+    setPlacement,
+    setUnitPlacement,
     recordPractice,
     addStudyTime,
     addManualTime,

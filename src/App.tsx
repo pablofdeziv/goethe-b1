@@ -21,6 +21,7 @@ import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
 import { ProgressView } from './components/ProgressView';
 import { AccountModal } from './components/AccountModal';
+import { PlacementView } from './components/practice/PlacementView';
 import { DictationView } from './components/practice/DictationView';
 import { SpeakingMinuteView } from './components/practice/SpeakingMinuteView';
 import { SwissView } from './components/practice/SwissView';
@@ -42,7 +43,7 @@ const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ classNa
 const navIdOf = (tab: TabId): NavId => {
   if (tab === 'vocab' || tab === 'flashcards') return 'words';
   if (tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss') return 'gym';
-  if (tab === 'progress') return 'home';
+  if (tab === 'progress' || tab === 'placement') return 'home';
   return tab;
 };
 const tabOf = (id: NavId): TabId => (id === 'words' ? 'flashcards' : id);
@@ -236,9 +237,11 @@ function AppShell() {
             <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} />
           )}
           {tab === 'progress' && <ProgressView onBack={() => openTab('home')} />}
+          {tab === 'placement' && <PlacementView onBack={() => openTab('home')} />}
           {tab === 'course' && (
             <CourseView
               onDrillUnit={handleDrillUnit}
+              onOpenPlacement={() => openTab('placement')}
               onOpenSettings={() => openModal('settings')}
               initialSubTab={courseSubTab}
               initialUnitId={courseUnitId}

@@ -9,7 +9,8 @@ export type TabId =
   | 'speaking'
   | 'writing'
   | 'swiss'
-  | 'progress';
+  | 'progress'
+  | 'placement';
 
 export type LevelFilter = 'A1-A2' | 'B1' | 'mixed';
 
@@ -82,6 +83,15 @@ export interface ErrorLogEntry {
 }
 
 export type StartLevel = 'A1' | 'A2' | 'B1';
+
+/** Qué hacer con una unidad de A1 o A2 según la prueba de nivel. */
+export type UnitLevelResult = 'skip' | 'review' | 'study';
+
+export interface PlacementResult {
+  /** Vacío si después se eligió el nivel a mano. */
+  units: Record<string, UnitLevelResult>;
+  updatedAt: number;
+}
 
 /** Qué días se estudia. */
 export type StudySchedule =
@@ -537,6 +547,7 @@ export interface UserPersistedState {
   /** Segundos de estudio por día y dispositivo; cada dispositivo solo suma en su casilla. */
   studyTime?: Record<string, Record<string, number>>;
   manualTime?: ManualTime[];
+  placement?: PlacementResult;
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

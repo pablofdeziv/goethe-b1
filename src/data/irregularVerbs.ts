@@ -31,7 +31,7 @@ const VERBS: VerbSpec[] = [
   { inf: 'schlafen', prat: 'schlief', perf: 'hat geschlafen', es: 'dormir', ex: 'Heute Nacht habe ich sehr gut geschlafen.', level: 'A1-A2', note: 'schläft en presente.' },
   { inf: 'treffen', prat: 'traf', perf: 'hat getroffen', es: 'encontrarse con / quedar', ex: 'Ich habe gestern meine Kollegen getroffen.', level: 'A1-A2', note: 'trifft en presente.' },
   { inf: 'helfen', prat: 'half', perf: 'hat geholfen', es: 'ayudar (+ Dat)', ex: 'Der Nachbar hat mir beim Umzug geholfen.', level: 'A1-A2', note: 'hilft + Dativ.' },
-  { inf: 'finden', prat: 'fand', perf: 'hat gefunden', es: 'encontrar / opinar', ex: 'Ich habe meinen Schlüssel wieder gefunden.', level: 'A1-A2' },
+  { inf: 'finden', prat: 'fand', perf: 'hat gefunden', es: 'encontrar / opinar', ex: 'Ich habe meinen Schlüssel endlich gefunden.', level: 'A1-A2' },
   { inf: 'stehen', prat: 'stand', perf: 'hat gestanden', es: 'estar de pie / ubicado', ex: 'Das Velo hat vor dem Bahnhof gestanden.', level: 'A1-A2', note: 'En Hochdeutsch con haben.' },
   { inf: 'sitzen', prat: 'saß', perf: 'hat gesessen', es: 'estar sentado', ex: 'Wir haben zwei Stunden im Wartezimmer gesessen.', level: 'A1-A2' },
   { inf: 'liegen', prat: 'lag', perf: 'hat gelegen', es: 'estar tumbado / situado', ex: 'Der Brief hat auf dem Tisch gelegen.', level: 'A1-A2' },

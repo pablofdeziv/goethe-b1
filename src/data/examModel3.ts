@@ -42,7 +42,7 @@ Natürlich gibt es Regeln. Höchstens vier Hunde dürfen gleichzeitig im Haus se
 
 Gerade diese Spaziergänge haben etwas verändert. Früher aßen die meisten schnell am Schreibtisch, heute gehen oft auch Kollegen ohne Hund mit. „Dabei lösen wir mehr Probleme als in jeder Sitzung“, meint ein Programmierer.
 
-Nicht alle waren sofort zufrieden. Eine Mitarbeiterin hat eine Allergie, ein anderer hatte als Kind schlechte Erfahrungen gemacht. Für sie wurde der zweite Stock eingerichtet, in dem keine Tiere erlaubt sind. Beschwerden gibt es seitdem kaum noch. Nur der Teppich im Eingang musste schon zweimal erneuert werden.`,
+Nicht alle waren sofort zufrieden. Eine Mitarbeiterin hat eine Allergie, ein Kollege hat als Kind schlechte Erfahrungen gemacht. Für sie wurde der zweite Stock eingerichtet, in dem keine Tiere erlaubt sind. Beschwerden gibt es seitdem kaum noch. Nur der Teppich im Eingang musste schon zweimal erneuert werden.`,
         items: [
           mc('b', 'Warum dürfen die Angestellten ihre Hunde mitbringen?', ['Weil die Chefin selbst einen Hund hat.', 'Weil die Firma neue Mitarbeiter finden wollte.', 'Weil das Büro bewacht werden muss.'], 'Muchos candidatos la rechazaban: "mussten wir etwas anderes bieten".'),
           mc('c', 'Was müssen Mitarbeiter tun, die einen Hund mitbringen möchten?', ['Den Hund in der Küche lassen.', 'Die Chefin jeden Tag fragen.', 'Den Besuch vorher in einen Kalender eintragen.'], '"trägt man sich vorher in einen Kalender ein". En la cocina no pueden entrar.'),
@@ -55,13 +55,13 @@ Nicht alle waren sofort zufrieden. Eine Mitarbeiterin hat eine Allergie, ein and
 
 Eine Umfrage der Universität Basel zeigt, dass besonders Eltern mit kleinen Kindern den Dienst nutzen, weil sie so nicht im Wartezimmer sitzen müssen. Ältere Menschen sind dagegen vorsichtiger. Viele von ihnen haben zwar ein Tablet, möchten aber lieber persönlich untersucht werden. „Mein Hausarzt kennt mich seit dreißig Jahren“, sagt eine 78-jährige Teilnehmerin. „Der sieht schon an der Tür, ob es mir schlecht geht.“
 
-Auch die Ärztin Dr. Sibylle Graf, die zweimal pro Woche am Bildschirm arbeitet, sieht Grenzen: „Ich kann per Video eine Haut ansehen, aber keinen Bauch abtasten.“ Bei etwa jedem dritten Gespräch schickt sie die Patienten deshalb doch noch in eine Praxis. Schwierig sei es auch, wenn die Internetverbindung schlecht ist und sie nur die Hälfte versteht.
+Auch die Ärztin Dr. Sibylle Graf, die zweimal pro Woche am Bildschirm arbeitet, sieht Grenzen: „Ich kann mir per Video die Haut ansehen, aber keinen Bauch abtasten.“ Bei etwa jedem dritten Gespräch schickt sie die Patienten deshalb doch noch in eine Praxis. Schwierig sei es auch, wenn die Internetverbindung schlecht ist und sie nur die Hälfte versteht.
 
 Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäusern haben dadurch weniger zu tun. Außerdem erreicht sie so auch Menschen in Bergdörfern, in denen es schon lange keinen Arzt mehr gibt.`,
         items: [
           mc('a', 'Wer benutzt die Videosprechstunde besonders oft?', ['Familien mit kleinen Kindern.', 'Studierende in Basel.', 'Menschen über 65.'], '"besonders Eltern mit kleinen Kindern".'),
           mc('c', 'Warum sind ältere Menschen vorsichtig?', ['Sie haben kein passendes Gerät.', 'Der Dienst ist ihnen zu teuer.', 'Sie wollen direkt vom Arzt untersucht werden.'], 'Tienen tableta, pero quieren "persönlich untersucht werden".'),
-          mc('b', 'Was sagt Dr. Graf über das Angebot?', ['Es sollte nur am Sonntag geöffnet sein.', 'Es hilft den Krankenhäusern.', 'Es ersetzt den Besuch in der Praxis immer.'], 'Las urgencias "haben dadurch weniger zu tun".')
+          mc('b', 'Was sagt Dr. Graf über das Angebot?', ['Man sollte es nur am Sonntag nutzen.', 'Es hilft den Krankenhäusern.', 'Es ersetzt den Besuch in der Praxis immer.'], 'Las urgencias "haben dadurch weniger zu tun".')
         ]
       }
     },
@@ -103,7 +103,7 @@ Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäuser
     t5: {
       title: 'Hausordnung – Fitnessstudio Vital',
       text: `1. Mitgliedskarte: Zeigen Sie Ihre Karte bei jedem Besuch am Eingang vor. Sie ist persönlich und darf nicht verliehen werden. Wenn Sie die Karte verlieren, bekommen Sie an der Rezeption für 10 Euro eine neue.
-2. Training: Benutzen Sie die Geräte nur mit sauberen Sportschuhen und legen Sie immer ein Handtuch unter. Zwischen 17 und 20 Uhr dürfen Sie an den Laufbändern höchstens 30 Minuten trainieren, damit alle an die Reihe kommen. Jugendliche unter 16 Jahren trainieren nur in Begleitung eines Trainers.
+2. Training: Benutzen Sie die Geräte nur mit sauberen Sportschuhen und legen Sie immer ein Handtuch unter. Zwischen 17 und 20 Uhr dürfen Sie auf den Laufbändern höchstens 30 Minuten trainieren, damit alle an die Reihe kommen. Jugendliche unter 16 Jahren trainieren nur in Begleitung eines Trainers.
 3. Kurse: Für alle Kurse ist eine Anmeldung über die App erforderlich. Können Sie nicht kommen, melden Sie sich bitte spätestens zwei Stunden vorher ab. Wer dreimal ohne Abmeldung fehlt, kann einen Monat lang keine Kurse buchen.
 4. Umkleiden: Die Schränke dürfen nur während des Trainings benutzt werden. Schränke, die am Abend noch verschlossen sind, werden vom Personal geöffnet. Den Inhalt können Sie innerhalb von zwei Wochen an der Rezeption abholen. Essen ist in den Umkleiden nicht gestattet.`,
       items: [
@@ -121,13 +121,13 @@ Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäuser
         'Ansage 1: Nachricht der Zahnarztpraxis',
         line('B', 'Frau Dorn', 'Guten Tag, Herr Vidal, hier spricht Frau Dorn von der Zahnarztpraxis am Markt. Sie haben morgen um neun einen Termin bei uns. Leider ist Frau Doktor Seidl krank. Wir können Ihnen einen neuen Termin am Mittwoch um elf anbieten. Wenn das nicht geht, rufen Sie uns bitte heute noch zurück.'),
         rf('F', 'Herr Vidal soll morgen in die Praxis kommen.', 'La dentista está enferma y le proponen el miércoles.'),
-        mc('c', 'Wann soll Herr Vidal anrufen?', ['Immer.', 'Wenn er Schmerzen hat.', 'Wenn der neue Termin nicht passt.'], '"Wenn das nicht geht, rufen Sie uns bitte heute noch zurück".')
+        mc('c', 'Wann soll Herr Vidal anrufen?', ['Auf jeden Fall.', 'Wenn er Schmerzen hat.', 'Wenn der neue Termin nicht passt.'], '"Wenn das nicht geht, rufen Sie uns bitte heute noch zurück".')
       ),
       clip(
         'Ansage 2: Durchsage im Supermarkt',
         line('A', 'Sprecher', 'Liebe Kundinnen und Kunden, unser Markt schließt heute wegen einer Mitarbeiterversammlung schon um achtzehn Uhr. Bitte gehen Sie jetzt langsam zur Kasse. Frisches Brot vom Tag bekommen Sie in unserer Bäckerei ab sofort zum halben Preis. Morgen sind wir wie immer ab sieben Uhr für Sie da.'),
         rf('R', 'Das Geschäft schließt heute früher als sonst.', '"schließt heute ... schon um achtzehn Uhr".'),
-        mc('a', 'Was ist jetzt billiger?', ['Brot.', 'Obst.', 'Alles in der Bäckerei am Morgen.'], '"Frisches Brot vom Tag ... zum halben Preis".')
+        mc('a', 'Was ist jetzt billiger?', ['Brot.', 'Obst.', 'Alle Lebensmittel.'], '"Frisches Brot vom Tag ... zum halben Preis".')
       ),
       clip(
         'Ansage 3: Nachricht einer Freundin',
@@ -155,7 +155,7 @@ Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäuser
         line('Narrator', 'Frau Amstutz', 'Zuerst ein bisschen Geschichte. Unsere Firma wurde 1908 gegründet, und zwar nicht von einem Koch, sondern von einem Apotheker. Er verkaufte Schokolade zuerst als Medizin gegen Müdigkeit. Sie war damals so bitter, dass Kinder sie nicht essen wollten. Erst sein Sohn hat Milch und Zucker dazugegeben und daraus eine richtige Fabrik gemacht.'),
         line('Narrator', 'Frau Amstutz', 'Bevor wir hineingehen, noch ein paar Regeln. In der Produktion muss alles sehr sauber sein. Bitte ziehen Sie alle die weißen Mäntel an, die hier an der Wand hängen, und legen Sie Ringe und Uhren ab. Sie können sie in die kleinen Boxen legen, ich schließe diese danach ab. Fotografieren dürfen Sie gern, aber nicht in der Halle mit den neuen Maschinen. Und bitte bleiben Sie immer hinter der gelben Linie.'),
         line('Narrator', 'Frau Amstutz', 'Unser Kakao kommt aus Ghana und Ecuador. Mit den Bauern dort arbeiten wir direkt zusammen und bezahlen ihnen mehr als den normalen Preis. Das ist uns wichtig, denn ohne gute Bohnen gibt es keine gute Schokolade. Zweimal im Jahr fliegt jemand aus unserem Team dorthin und schaut, wie die Ernte läuft. Die Milch dagegen kommt jeden Morgen frisch aus dem Emmental.'),
-        line('Narrator', 'Frau Amstutz', 'Heute arbeiten hier hundertzwanzig Menschen, vor Weihnachten sind es sogar fast zweihundert. Die meisten Schokoladen verkaufen wir inzwischen nicht in der Schweiz, sondern in Japan. Dort mag man vor allem unsere dunklen Sorten. In Deutschland sind wir dagegen noch wenig bekannt, aber das wollen wir in den nächsten Jahren ändern. Übrigens arbeiten manche Familien schon in der dritten Generation bei uns. Der Großvater von unserem heutigen Verkaufsleiter hat noch jede Tafel mit der Hand eingepackt.'),
+        line('Narrator', 'Frau Amstutz', 'Heute arbeiten hier hundertzwanzig Menschen, vor Weihnachten sind es sogar fast zweihundert. Den größten Teil unserer Schokolade verkaufen wir inzwischen nicht in der Schweiz, sondern in Japan. Dort mag man vor allem unsere dunklen Sorten. In Deutschland sind wir dagegen noch wenig bekannt, aber das wollen wir in den nächsten Jahren ändern. Übrigens arbeiten manche Familien schon in der dritten Generation bei uns. Der Großvater von unserem heutigen Verkaufsleiter hat noch jede Tafel mit der Hand eingepackt.'),
         line('Narrator', 'Frau Amstutz', 'Am Ende kommen wir in den Probierraum. Dort warten acht Sorten auf Sie. Eine davon gibt es noch gar nicht im Laden. Schreiben Sie uns bitte auf, wie sie Ihnen schmeckt! Falls Sie keine Nüsse essen dürfen, sagen Sie mir das bitte vorher.'),
         line('Narrator', 'Frau Amstutz', 'Nach der Führung haben Sie Zeit für unseren Laden. Mit Ihrer Eintrittskarte bekommen Sie dort zehn Prozent Rabatt. Das Café ist heute leider geschlossen, es wird gerade renoviert. Einen Kaffee bekommen Sie aber in der Bäckerei auf der anderen Straßenseite. So, haben alle einen Mantel? Dann gehen wir los!')
       ],
