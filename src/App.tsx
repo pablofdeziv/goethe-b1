@@ -11,16 +11,19 @@ import {
   Settings
 } from 'lucide-react';
 import { AppProvider, useAppStore } from './store/useAppStore';
+import { useStudyTimer } from './store/useStudyTimer';
 import { DashboardView } from './components/DashboardView';
 import { CourseView } from './components/CourseView';
 import { GymView } from './components/GymView';
 import { VocabView } from './components/VocabView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
+import { ProgressView } from './components/ProgressView';
 import { AccountModal } from './components/AccountModal';
 import { DictationView } from './components/practice/DictationView';
 import { SpeakingMinuteView } from './components/practice/SpeakingMinuteView';
 import { SwissView } from './components/practice/SwissView';
+import { WritingView } from './components/practice/WritingView';
 import { COURSE_UNITS } from './data/units';
 import type { DrillMode, LevelFilter, TabId } from './types';
 
@@ -34,10 +37,11 @@ const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ classNa
   { id: 'simulator', label: 'Examen', icon: Award }
 ];
 
-/** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también dictado, hablar y Suiza. */
+/** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también dictado, hablar, escribir y Suiza. */
 const navIdOf = (tab: TabId): NavId => {
   if (tab === 'vocab' || tab === 'flashcards') return 'words';
-  if (tab === 'dictation' || tab === 'speaking' || tab === 'swiss') return 'gym';
+  if (tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss') return 'gym';
+  if (tab === 'progress') return 'home';
   return tab;
 };
 const tabOf = (id: NavId): TabId => (id === 'words' ? 'flashcards' : id);
@@ -55,7 +59,7 @@ function AppShell() {
   const [tab, setTab] = useState<TabId>('home');
   const [courseSubTab, setCourseSubTab] = useState<'A1' | 'A2' | 'B1' | 'fundamentals' | undefined>(undefined);
   const [courseUnitId, setCourseUnitId] = useState<string | undefined>(undefined);
-  // Dictado, hablar y Suiza vuelven a donde se abrieron: Inicio o Practicar.
+  // Dictado, hablar, escribir y Suiza vuelven a donde se abrieron: Inicio o Practicar.
   const [cameFromHome, setCameFromHome] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<'account' | 'settings' | 'bank'>('account');
@@ -67,6 +71,9 @@ function AppShell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab]);
+
+  // En Inicio y en el calendario no se estudia; la sesión rápida, que se abre sobre Inicio, lleva su propia cuenta.
+  useStudyTimer(tab !== 'home' && tab !== 'progress');
 
   const openModal = (initial: 'account' | 'settings' | 'bank') => {
     setModalTab(initial);
@@ -229,6 +236,7 @@ function AppShell() {
           {tab === 'home' && (
             <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} />
           )}
+          {tab === 'progress' && <ProgressView onBack={() => openTab('home')} />}
           {tab === 'course' && (
             <CourseView
               onDrillUnit={handleDrillUnit}
@@ -256,6 +264,7 @@ function AppShell() {
           {tab === 'speaking' && (
             <SpeakingMinuteView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />
           )}
+          {tab === 'writing' && <WritingView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />}
           {tab === 'swiss' && <SwissView onBack={leavePractice} />}
           {tab === 'simulator' && <SimulatorView onOpenSettings={() => openModal('settings')} />}
         </main>

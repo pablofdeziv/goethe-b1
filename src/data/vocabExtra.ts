@@ -1,9 +1,10 @@
 import type { VocabEntry, VocabWordKind } from '../types';
+import { BASIC_ROWS } from './vocabBasics';
 
 /** [clase, nivel, palabra, significado, ejemplo alemán, ejemplo español, palabra del quiz, nota (formas del verbo, plural o colocación)] */
-type Row = [VocabWordKind, 'A1' | 'A2' | 'B1', string, string, string, string, string, string?];
+export type VocabRow = [VocabWordKind, 'A1' | 'A2' | 'B1', string, string, string, string, string, string?];
 
-const ROWS: Record<string, Row[]> = {
+const ROWS: Record<string, VocabRow[]> = {
   't1-identidad': [
     ['noun', 'A1', 'die Adresse, die Adressen', 'la dirección', 'Meine Adresse hat sich im März geändert.', 'Mi dirección cambió en marzo.', 'Adresse'],
     ['noun', 'A2', 'die Unterschrift, die Unterschriften', 'la firma', 'Auf dem Formular fehlt noch Ihre Unterschrift.', 'En el formulario todavía falta su firma.', 'Unterschrift'],
@@ -110,7 +111,7 @@ const ROWS: Record<string, Row[]> = {
     ['noun', 'B1', 'die Kenntnisse (Pl.)', 'los conocimientos', 'Gute Kenntnisse in Englisch sind notwendig.', 'Son necesarios buenos conocimientos de inglés.', 'Kenntnisse'],
     ['verb', 'A2', 'sich beschäftigen mit', 'ocuparse de / dedicarse a', 'Ich beschäftige mich gern mit neuen Programmen.', 'Me gusta dedicarme a los programas nuevos.', 'beschäftige', 'beschäftigt sich · beschäftigte sich · hat sich beschäftigt (mit + Dat)'],
     ['verb', 'B1', 'einstellen', 'contratar', 'Die Firma möchte zwei neue Mitarbeiter einstellen.', 'La empresa quiere contratar a dos nuevos empleados.', 'einstellen', 'stellt ein · stellte ein · hat eingestellt (+ Akk)'],
-    ['verb', 'B1', 'erledigen', 'resolver / hacer (una tarea)', 'Können Sie das bitte bis heute Abend erledigen?', '¿Puede hacerlo antes de esta noche?', 'erledigen', 'erledigt · erledigte · hat erledigt (+ Akk)'],
+    ['verb', 'B1', 'erledigen', 'resolver / hacer (una tarea)', 'Können Sie das bitte bis heute Abend erledigen?', '¿Puede hacerlo de aquí a esta noche?', 'erledigen', 'erledigt · erledigte · hat erledigt (+ Akk)'],
     ['verb', 'B1', 'vertreten', 'sustituir / representar', 'Im August vertritt mich meine Kollegin.', 'En agosto me sustituye mi compañera.', 'vertritt', 'vertritt · vertrat · hat vertreten (+ Akk)'],
     ['adj', 'B1', 'zuständig für', 'ser responsable de', 'Wer ist für die Rechnungen zuständig?', '¿Quién se encarga de las facturas?', 'zuständig', 'zuständig sein für + Akk'],
     ['adj', 'A2', 'arbeitslos', 'en paro', 'Nach dem Studium war er sechs Monate arbeitslos.', 'Tras la carrera estuvo seis meses en paro.', 'arbeitslos', 'Antónimo: berufstätig'],
@@ -191,7 +192,7 @@ const ROWS: Record<string, Row[]> = {
     ['verb', 'B1', 'vergleichen', 'comparar', 'Vor dem Kauf sollte man die Preise vergleichen.', 'Antes de comprar hay que comparar precios.', 'vergleichen', 'vergleicht · verglich · hat verglichen (mit + Dat)'],
     ['verb', 'B1', 'zurückgeben', 'devolver', 'Sie können das Gerät innerhalb von zwei Wochen zurückgeben.', 'Puede devolver el aparato en dos semanas.', 'zurückgeben', 'gibt zurück · gab zurück · hat zurückgegeben (Dat + Akk)'],
     ['adj', 'A2', 'gebraucht', 'usado / de segunda mano', 'Ich habe das Fahrrad gebraucht gekauft.', 'Compré la bicicleta de segunda mano.', 'gebraucht', 'Antónimo: neu'],
-    ['adj', 'B1', 'kaputt', 'roto', 'Der Wasserkocher ist nach einer Woche kaputt.', 'El hervidor se ha roto a la semana.', 'kaputt', 'kaputtgehen = romperse'],
+    ['adj', 'A2', 'kaputt', 'roto', 'Der Wasserkocher ist nach einer Woche kaputt.', 'El hervidor se ha roto a la semana.', 'kaputt', 'kaputtgehen = romperse'],
     ['expr', 'B1', 'sich etwas leisten können', 'poder permitirse algo', 'So ein teures Auto kann ich mir nicht leisten.', 'Un coche tan caro no me lo puedo permitir.', 'leisten', 'mir (Dat) + Akk']
   ],
   't11-viajes': [
@@ -257,7 +258,7 @@ const ROWS: Record<string, Row[]> = {
     ['noun', 'A2', 'das Gewitter, die Gewitter', 'la tormenta', 'Am Abend gibt es ein starkes Gewitter.', 'Por la noche habrá una fuerte tormenta.', 'Gewitter'],
     ['noun', 'A2', 'der Wald, die Wälder', 'el bosque', 'Wir gehen jeden Sonntag im Wald spazieren.', 'Todos los domingos paseamos por el bosque.', 'Wald'],
     ['noun', 'A2', 'die Pflanze, die Pflanzen', 'la planta', 'Diese Pflanze braucht wenig Wasser.', 'Esta planta necesita poca agua.', 'Pflanze'],
-    ['noun', 'B1', 'das Tier, die Tiere', 'el animal', 'Viele wilde Tiere finden keine Nahrung mehr.', 'Muchos animales salvajes ya no encuentran comida.', 'Tiere'],
+    ['noun', 'A2', 'das Tier, die Tiere', 'el animal', 'Viele wilde Tiere finden keine Nahrung mehr.', 'Muchos animales salvajes ya no encuentran comida.', 'Tiere'],
     ['noun', 'B1', 'die Umwelt (sg.)', 'el medio ambiente', 'Wir müssen besser auf die Umwelt achten.', 'Tenemos que cuidar mejor el medio ambiente.', 'Umwelt'],
     ['noun', 'B1', 'der Verbrauch (sg.)', 'el consumo', 'Der Verbrauch von Plastik ist gesunken.', 'El consumo de plástico ha bajado.', 'Verbrauch'],
     ['noun', 'B1', 'die Ursache, die Ursachen', 'la causa', 'Autos sind eine wichtige Ursache für schlechte Luft.', 'Los coches son una causa importante de la mala calidad del aire.', 'Ursache'],
@@ -280,7 +281,7 @@ const ROWS: Record<string, Row[]> = {
     ['noun', 'B1', 'die Vorschrift, die Vorschriften', 'la norma', 'Nach dieser Vorschrift ist Rauchen verboten.', 'Según esta norma está prohibido fumar.', 'Vorschrift'],
     ['noun', 'B1', 'die Auskunft, die Auskünfte', 'la información', 'Am Telefon bekommen Sie leider keine Auskunft.', 'Por teléfono no le dan información.', 'Auskunft'],
     ['noun', 'B1', 'die Erlaubnis, die Erlaubnisse', 'el permiso', 'Ohne Erlaubnis dürfen Sie hier nicht arbeiten.', 'Sin permiso no puede trabajar aquí.', 'Erlaubnis'],
-    ['verb', 'B1', 'abgeben', 'entregar', 'Sie müssen das Formular bis Freitag abgeben.', 'Tiene que entregar el formulario antes del viernes.', 'abgeben', 'gibt ab · gab ab · hat abgegeben (+ Akk)'],
+    ['verb', 'B1', 'abgeben', 'entregar', 'Sie müssen das Formular bis Freitag abgeben.', 'Tiene que entregar el formulario el viernes como muy tarde.', 'abgeben', 'gibt ab · gab ab · hat abgegeben (+ Akk)'],
     ['verb', 'B1', 'prüfen', 'comprobar', 'Wir prüfen Ihre Angaben und melden uns dann.', 'Comprobamos sus datos y le avisamos.', 'prüfen', 'prüft · prüfte · hat geprüft (+ Akk)'],
     ['verb', 'B1', 'sich wenden an', 'dirigirse a', 'Bei Fragen wenden Sie sich bitte an das Sekretariat.', 'Si tiene preguntas, diríjase a la secretaría.', 'wenden', 'wendet sich · wandte sich · hat sich gewandt (an + Akk)'],
     ['verb', 'A2', 'erlauben', 'permitir', 'Der Vermieter erlaubt keine Haustiere.', 'El casero no permite animales.', 'erlaubt', 'erlaubt · erlaubte · hat erlaubt (Dat + Akk)'],
@@ -332,7 +333,7 @@ const ROWS: Record<string, Row[]> = {
 /** Palabras que amplían cada bloque de `vocabTopics`, con ids estables según su posición. */
 export function extraEntries(topicId: string): VocabEntry[] {
   const topicNumber = topicId.match(/^t(\d+)/)?.[1];
-  return (ROWS[topicId] || []).map(([kind, level, word, meaning, de, es, quizTarget, note], i) => ({
+  return (ROWS[topicId] || BASIC_ROWS[topicId] || []).map(([kind, level, word, meaning, de, es, quizTarget, note], i) => ({
     id: `vx${topicNumber}-${i + 1}`,
     topicId,
     kind,

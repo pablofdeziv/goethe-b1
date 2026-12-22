@@ -5,6 +5,8 @@ import { useAppStore } from '../store/useAppStore';
 import type { CourseUnit, DrillMode, LevelFilter } from '../types';
 import { FundamentalsView } from './FundamentalsView';
 import { German } from './German';
+import { DialogueBlock, QuickCheck, WritingTaskBlock } from './UnitParts';
+import { canCompleteUnit, solvedCount, unitTarget } from '../services/unitGate';
 
 type CourseTab = 'A1' | 'A2' | 'B1' | 'fundamentals';
 
@@ -42,12 +44,13 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
   if (selectedUnit) {
     const progress = state.unitProgress[selectedUnit.id];
     const isCompleted = Boolean(progress?.completed);
+    const canComplete = canCompleteUnit(selectedUnit.id, progress);
 
     const practice = () => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode);
     const sectionId = (idx: number) => `apartado-${idx + 1}`;
 
     return (
-      <div className="animate-fade-up">
+      <div key={selectedUnit.id} className="animate-fade-up">
         <button
           onClick={() => setSelectedId(null)}
           className="min-h-[44px] mb-3 inline-flex items-center gap-1.5 font-medium text-slate-500 hover:underline underline-offset-4"
@@ -65,13 +68,15 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
                   {selectedUnit.cefrLevel || selectedUnit.level}, {selectedUnit.estimatedMin} min
                 </span>
               </p>
-              <h1 className="text-3xl font-bold">{selectedUnit.title}</h1>
+              <h1 className="text-3xl font-bold [overflow-wrap:anywhere]">{selectedUnit.title}</h1>
               <p className="text-slate-500">{selectedUnit.subtitle}</p>
             </header>
 
             {state.settings.swissNotesVisible && selectedUnit.swissHighlight && (
               <SwissNote>{selectedUnit.swissHighlight}</SwissNote>
             )}
+
+            {selectedUnit.dialogue && <DialogueBlock key={selectedUnit.id} dialogue={selectedUnit.dialogue} />}
 
             {selectedUnit.sections.map((sec, idx) => (
               <section key={idx} id={sectionId(idx)} className="scroll-mt-20 space-y-4">
@@ -142,8 +147,19 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
                 </ul>
 
                 {state.settings.swissNotesVisible && sec.swissTip && <SwissNote>{sec.swissTip}</SwissNote>}
+                {sec.check && <QuickCheck check={sec.check} />}
               </section>
             ))}
+
+            {selectedUnit.writingTask && <WritingTaskBlock key={selectedUnit.id} task={selectedUnit.writingTask} />}
+
+            {!isCompleted && (
+              <p className="font-semibold">
+                {canComplete
+                  ? 'Ya tienes los aciertos que hacen falta. Puedes marcarla como hecha.'
+                  : `Para completar la unidad, acierta ${unitTarget(selectedUnit.id)} ejercicios distintos. Llevas ${solvedCount(progress)}.`}
+              </p>
+            )}
 
             <div className="flex flex-col sm:flex-row gap-2.5 pt-6 border-t-2 border-slate-900 dark:border-slate-300">
               <button
@@ -152,21 +168,23 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initial
               >
                 Practicar {selectedUnit.code} <ArrowRight className="w-5 h-5" />
               </button>
-              <button
-                onClick={() => {
-                  markUnitStudied(selectedUnit.id, !isCompleted);
-                  showToast(!isCompleted ? 'Unidad marcada como hecha' : 'Unidad desmarcada');
-                }}
-                aria-pressed={isCompleted}
-                className={`h-[60px] px-6 inline-flex items-center justify-center gap-2 rounded-xl border-2 font-bold ${
-                  isCompleted
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-slate-900 dark:border-slate-300'
-                }`}
-              >
-                {isCompleted && <Check className="w-5 h-5" />}
-                {isCompleted ? 'Hecha' : 'Marcar como hecha'}
-              </button>
+              {(isCompleted || canComplete) && (
+                <button
+                  onClick={() => {
+                    markUnitStudied(selectedUnit.id, !isCompleted);
+                    showToast(!isCompleted ? 'Unidad marcada como hecha' : 'Unidad desmarcada');
+                  }}
+                  aria-pressed={isCompleted}
+                  className={`h-[60px] px-6 inline-flex items-center justify-center gap-2 rounded-xl border-2 font-bold ${
+                    isCompleted
+                      ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                      : 'border-slate-900 dark:border-slate-300'
+                  }`}
+                >
+                  {isCompleted && <Check className="w-5 h-5" />}
+                  {isCompleted ? 'Hecha' : 'Marcar como hecha'}
+                </button>
+              )}
             </div>
           </article>
 

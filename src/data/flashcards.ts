@@ -182,7 +182,7 @@ const TRAPS: Flashcard[] = [
 ];
 
 const VERB_PREP: Flashcard[] = [
-  { id: 'vp-1', deckId: 'verb_prep', level: 'B1', front: 'postularse a un puesto', frontHint: 'sich bewerben + ?', back: 'sich bewerben um + Akk\nIch bewerbe mich um die Stelle.\n(Worum? → Darum)', audioText: 'Ich bewerbe mich um die Stelle.', grammarNote: 'Worum hast du dich beworben?' },
+  { id: 'vp-1', deckId: 'verb_prep', level: 'B1', front: 'postularse a un puesto', frontHint: 'sich bewerben + ?', back: 'sich bewerben um + Akk\nIch bewerbe mich um die Stelle.\n(Worum? → Darum)', audioText: 'Ich bewerbe mich um die Stelle.', grammarNote: 'Worum hast du dich beworben? También es correcto «auf eine Stelle».' },
   { id: 'vp-2', deckId: 'verb_prep', level: 'B1', front: 'participar en algo', frontHint: 'teilnehmen + ?', back: 'teilnehmen an + Dat\nIch nehme am Deutschkurs teil.\n(Woran? → Daran)', audioText: 'Ich nehme am Deutschkurs teil.', grammarNote: 'Verbo separable: nimmt teil.' },
   { id: 'vp-3', deckId: 'verb_prep', level: 'A1-A2', front: 'esperar a alguien/algo', frontHint: 'warten + ?', back: 'warten auf + Akk\nIch warte auf den Zug.\n(Worauf? → Darauf)', audioText: 'Ich warte auf den Zug.', grammarNote: 'Persona: auf wen? / Cosa: worauf?' },
   { id: 'vp-4', deckId: 'verb_prep', level: 'A1-A2', front: 'alegrarse por algo futuro', frontHint: 'sich freuen auf + ?', back: 'sich freuen auf + Akk (futuro)\nIch freue mich auf den Urlaub.', audioText: 'Ich freue mich auf den Urlaub.', grammarNote: 'Contraste: freuen über = presente/pasado.' },

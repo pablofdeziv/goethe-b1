@@ -9,11 +9,17 @@ export const EXAM_MODEL_2: ExamModel = {
     durationMin: 65,
     t1: {
       title: 'Blogbeitrag: Eine Woche auf dem Bauernhof',
-      text: `Liebe Leserinnen und Leser! Normalerweise sitze ich acht Stunden am Tag in einem Büro in Hamburg. In diesem Sommer wollte ich etwas ganz anderes machen. Meine Schwester hatte mir von einem Bauernhof im Allgäu erzählt, auf dem man gegen Mithilfe kostenlos wohnen kann. Ich war zuerst nicht überzeugt, habe mich dann aber doch angemeldet.
+      text: `Liebe Leserinnen und Leser! Normalerweise sitze ich acht Stunden am Tag in einem Büro in Hamburg. In diesem Sommer wollte ich etwas ganz anderes machen. Meine Schwester hatte mir von einem Bauernhof im Allgäu erzählt, auf dem man gegen Mithilfe kostenlos wohnen kann. Ich war zuerst nicht überzeugt, denn ich hatte noch nie mit Tieren gearbeitet. Dann habe ich mich aber doch für eine Woche angemeldet.
 
-Der erste Tag war ein Schock: Um halb sechs klingelte der Wecker! Zusammen mit der Bäuerin habe ich die Kühe in den Stall gebracht und danach gefrühstückt. Vormittags haben wir im Gemüsegarten gearbeitet, nachmittags hatte ich frei. Am dritten Tag taten mir Arme und Rücken so weh, dass ich fast nach Hause gefahren wäre. Gott sei Dank bin ich geblieben, denn danach wurde es jeden Tag leichter.
+Der erste Tag war ein Schock: Um halb sechs klingelte der Wecker! Zusammen mit der Bäuerin habe ich die Kühe in den Stall gebracht und danach gefrühstückt. Vormittags haben wir im Gemüsegarten gearbeitet, nachmittags hatte ich frei. Am Anfang bin ich dann meistens gleich eingeschlafen, später bin ich zum Baden an den kleinen See gefahren.
 
-Handyempfang gab es nur auf dem Hügel hinter dem Haus. Am Anfang hat mich das nervös gemacht, später habe ich mein Telefon kaum noch vermisst. Am letzten Abend haben alle zusammen gekocht, und die Familie hat mir ein großes Stück Käse geschenkt. Nächstes Jahr möchte ich wiederkommen, dann aber für zwei Wochen und mit meiner Schwester.
+Am dritten Tag taten mir Arme und Rücken so weh, dass ich fast nach Hause gefahren wäre. Ich hatte sogar schon nach einem Zug gesucht. Gott sei Dank bin ich geblieben, denn danach wurde es jeden Tag leichter. Die Bäuerin hat mir gezeigt, wie man richtig hebt, und plötzlich war die Arbeit nur noch halb so schwer.
+
+Handyempfang gab es nur auf dem Hügel hinter dem Haus. Am Anfang hat mich das nervös gemacht, und ich bin dreimal am Tag hinaufgelaufen. Später habe ich mein Telefon kaum noch vermisst. Abends saßen wir lieber zusammen vor dem Haus, und der Großvater erzählte Geschichten von früher.
+
+Am letzten Abend haben alle zusammen gekocht, und die Familie hat mir ein großes Stück Käse geschenkt. Der Abschied ist mir wirklich schwergefallen. Jetzt sitze ich wieder im Büro, schaue aus dem Fenster und denke an die Kühe.
+
+Nächstes Jahr möchte ich wiederkommen, dann aber für zwei Wochen und mit meiner Schwester. Sie war nämlich selbst noch nie dort, sie hatte nur einen Bericht im Fernsehen gesehen!
 
 Eure Jana`,
       items: [
@@ -28,7 +34,13 @@ Eure Jana`,
     t2: {
       article1: {
         title: 'Artikel 1: Gemüse aus der Nachbarschaft',
-        text: `Zwischen Hochhäusern und Parkplätzen wachsen in Leipzig seit einigen Jahren Tomaten, Bohnen und Kräuter. Rund 60 Personen pflegen den Gemeinschaftsgarten „Grüne Ecke“. Einen eigenen Teil des Gartens besitzt niemand: Alle arbeiten zusammen, und die Ernte wird geteilt. „Viele kommen am Anfang wegen des frischen Gemüses“, erzählt die Gründerin Petra Lang, „aber sie bleiben wegen der Menschen.“ Tatsächlich treffen sich hier Studierende, Rentner und Familien aus zwölf Ländern. Das Grundstück gehört der Stadt, die dafür bis jetzt keine Miete verlangt. Ob das so bleibt, ist aber unsicher, denn die Stadt überlegt, auf der Fläche eine Schule zu bauen. Die Gruppe sucht deshalb schon nach einem anderen Platz.`,
+        text: `Zwischen Hochhäusern und Parkplätzen wachsen in Leipzig seit einigen Jahren Tomaten, Bohnen und Kräuter. Rund 60 Personen pflegen den Gemeinschaftsgarten „Grüne Ecke“. Einen eigenen Teil des Gartens besitzt niemand: Alle arbeiten zusammen, und die Ernte wird geteilt. Wer wann gießt, steht in einer Liste, die am Gartentor hängt.
+
+Am Anfang glaubte kaum jemand an die Idee. Auf dem Grundstück lagen alte Reifen und Glas, und die Nachbarn befürchteten Lärm. Die ersten Helfer brauchten drei Monate, um alles wegzuräumen. Heute bringen manche von ihnen selbst Pflanzen vorbei. „Viele kommen am Anfang wegen des frischen Gemüses“, erzählt die Gründerin Petra Lang, „aber sie bleiben wegen der Menschen.“ Tatsächlich treffen sich hier Studierende, Rentner und Familien aus zwölf Ländern. Einmal im Monat wird an einem langen Tisch gemeinsam gegessen, und jeder bringt ein Gericht aus seiner Heimat mit.
+
+Auch die Grundschule nebenan nutzt den Garten. Jeden Mittwoch kommt eine Klasse, um zu sehen, dass Kartoffeln nicht im Supermarkt wachsen. Für die Kinder ist der Besuch wichtiger als jede Stunde im Klassenzimmer, sagt ihre Lehrerin.
+
+Das Grundstück gehört der Stadt, die dafür bis jetzt keine Miete verlangt. Ob das so bleibt, ist aber unsicher, denn die Stadt überlegt, auf der Fläche eine neue Schule zu bauen. Die Gruppe sucht deshalb schon nach einem anderen Platz.`,
         items: [
           {
             id: 'm2-lt2-1',
@@ -49,13 +61,19 @@ Eure Jana`,
             question: 'Welches Problem hat das Projekt?',
             options: { a: 'Die Miete ist gestiegen.', b: 'Es muss vielleicht umziehen.', c: 'Es gibt zu wenige Mitglieder.' },
             answer: 'b',
-            explanation: 'La ciudad quizá construya una escuela y el grupo ya busca "einen anderen Platz".'
+            explanation: 'La ciudad quizá construya una escuela y el grupo ya busca "einem anderen Platz".'
           }
         ]
       },
       article2: {
         title: 'Artikel 2: Bohrmaschine zum Ausleihen',
-        text: `Eine Bohrmaschine wird in ihrem ganzen Leben durchschnittlich nur wenige Minuten benutzt. Muss sie also jeder kaufen? In der „Bibliothek der Dinge“ in Graz kann man Werkzeug, Zelte, Nähmaschinen und sogar Musikinstrumente ausleihen. Wer mitmachen will, bezahlt 30 Euro im Jahr und darf dann bis zu drei Gegenstände gleichzeitig für eine Woche mitnehmen. Alle Dinge sind Geschenke von Privatpersonen. Ein kleines Team aus Freiwilligen prüft, ob sie funktionieren und sicher sind. Am häufigsten werden überraschenderweise nicht Werkzeuge ausgeliehen, sondern Spiele für Kindergeburtstage. Geöffnet ist zurzeit nur am Donnerstagabend und am Samstagvormittag. Das Team würde gern öfter öffnen, findet dafür aber nicht genug Helfer.`,
+        text: `Eine Bohrmaschine wird in ihrem ganzen Leben durchschnittlich nur wenige Minuten benutzt. Muss sie also jeder kaufen? In der „Bibliothek der Dinge“ in Graz kann man Werkzeug, Zelte, Nähmaschinen und sogar Musikinstrumente ausleihen. Wer mitmachen will, bezahlt 30 Euro im Jahr und darf dann bis zu drei Gegenstände gleichzeitig für eine Woche mitnehmen.
+
+Die Idee entstand, als zwei Freundinnen umzogen und für einen einzigen Nachmittag eine Leiter brauchten. Heute stehen in dem ehemaligen Blumenladen über 600 Dinge in den Regalen. Alle sind Geschenke von Privatpersonen. Ein kleines Team aus Freiwilligen prüft, ob sie funktionieren und sicher sind. Was zu alt oder zu gefährlich ist, wird nicht angenommen.
+
+Am häufigsten werden überraschenderweise nicht Werkzeuge ausgeliehen, sondern Spiele für Kindergeburtstage. Im Sommer sind auch die Zelte beliebt, und wer eines möchte, sollte es früh reservieren. Vor Weihnachten möchten dagegen alle dasselbe: das Gerät, mit dem man Käse schmilzt. Dass etwas kaputt zurückkommt, passiert selten. „Die Leute gehen mit unseren Sachen vorsichtiger um als mit ihren eigenen“, sagt Mitarbeiterin Elke Brunner.
+
+Geöffnet ist zurzeit nur am Donnerstagabend und am Samstagvormittag. An diesen Tagen ist die Schlange manchmal so lang, dass sie bis auf die Straße reicht. Das Team würde gern öfter öffnen, findet dafür aber nicht genug Helfer.`,
         items: [
           {
             id: 'm2-lt2-4',
@@ -69,7 +87,7 @@ Eure Jana`,
             question: 'Woher kommen die Gegenstände?',
             options: { a: 'Privatleute haben sie geschenkt.', b: 'Die Stadt hat sie gekauft.', c: 'Geschäfte haben sie repariert.' },
             answer: 'a',
-            explanation: '"Alle Dinge sind Geschenke von Privatpersonen".'
+            explanation: '"Alle sind Geschenke von Privatpersonen".'
           },
           {
             id: 'm2-lt2-6',
@@ -206,11 +224,13 @@ Eure Jana`,
     t2: {
       title: 'Begrüßung im Feriendorf (Monolog)',
       lines: [
-        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Herzlich willkommen im Feriendorf am Bodensee! Ich bin Claudia und leite das Dorf seit sechs Jahren. Bevor Sie Ihre Ferienhäuser beziehen, habe ich ein paar wichtige Hinweise für Sie.' },
-        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Das Frühstück gibt es im Haupthaus von sieben bis zehn Uhr, am Sonntag sogar bis elf. Abends können Sie in Ihrem Haus kochen oder in unser Restaurant gehen. Dort sollten Sie aber unbedingt bis mittags einen Tisch reservieren, denn die Plätze sind schnell weg.' },
-        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Fahrräder stehen hinter dem Haupthaus. Sie sind für alle Gäste gratis, nur für die Elektroräder bezahlen Sie zwölf Euro am Tag. Den Schlüssel bekommen Sie an der Rezeption.' },
-        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Morgen war eigentlich eine Schifffahrt auf die Insel Mainau geplant. Weil es aber stürmisch werden soll, machen wir den Ausflug erst am Donnerstag. Morgen bieten wir dafür einen Kochkurs an.' },
-        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Und noch eine Bitte: Lassen Sie am Tag der Abreise den Schlüssel nicht im Haus, sondern werfen Sie ihn in den Briefkasten an der Rezeption. So, jetzt wünsche ich Ihnen einen wunderschönen Urlaub!' }
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Herzlich willkommen im Feriendorf am Bodensee! Ich hoffe, Sie hatten alle eine gute Reise. Ich bin Claudia und leite das Dorf seit sechs Jahren. Bevor Sie Ihre Ferienhäuser beziehen, habe ich ein paar wichtige Hinweise für Sie. Es dauert nicht lange, versprochen!' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Das Frühstück gibt es im Haupthaus von sieben bis zehn Uhr, am Sonntag sogar bis elf. Dort finden Sie auch frisches Brot, das Sie in Ihr Haus mitnehmen können. Abends können Sie selbst kochen oder in unser Restaurant gehen. Dort sollten Sie aber unbedingt bis mittags einen Tisch reservieren, denn die Plätze sind schnell weg. Das geht am einfachsten über das Telefon in Ihrem Haus.' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Wenn Sie sich bewegen möchten, haben wir viele Möglichkeiten. Fahrräder stehen hinter dem Haupthaus. Sie sind für alle Gäste gratis, nur für die Elektroräder bezahlen Sie zwölf Euro am Tag. Den Schlüssel bekommen Sie an der Rezeption. Helme haben wir auch, und für Kinder sind sie Pflicht. Der Weg um den See ist flach und auch für kleine Kinder geeignet.' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Unser Schwimmbad ist von acht bis zwanzig Uhr offen. Bitte lassen Sie Kinder unter zehn Jahren dort nicht allein. Einen Bademeister haben wir nämlich nur am Nachmittag. Handtücher bekommen Sie direkt am Becken. Und wenn Sie lieber im See baden möchten: Der Strand ist nur fünf Minuten entfernt. Gehen Sie einfach durch den kleinen Wald hinter den Tennisplätzen. Das Wasser hat im Moment einundzwanzig Grad.' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Nun zum Programm: Morgen war eigentlich eine Schifffahrt auf die Insel Mainau geplant. Weil es aber stürmisch werden soll, machen wir den Ausflug erst am Donnerstag. Wer sich schon angemeldet hat, muss nichts tun, die Anmeldung gilt weiter. Morgen bieten wir dafür einen Kochkurs an. Unser Koch zeigt Ihnen, wie man Fisch aus dem See zubereitet. Wer Lust hat, kommt um fünf in die große Küche. Eine Anmeldung brauchen Sie dafür nicht.' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Eine Sache liegt uns noch am Herzen: Trennen Sie bitte Ihren Müll. Die Container stehen beim Parkplatz. Und nach zweiundzwanzig Uhr möchten viele Gäste schlafen, also reden Sie auf der Terrasse dann bitte leise. Hunde sind bei uns herzlich willkommen, sie müssen aber auf den Wegen an der Leine gehen.' },
+        { speaker: 'Narrator', speakerName: 'Leiterin', text: 'Und noch eine Bitte: Lassen Sie am Tag der Abreise den Schlüssel nicht im Haus, sondern werfen Sie ihn in den Briefkasten an der Rezeption. Bis elf Uhr sollte das Haus frei sein. So, jetzt wünsche ich Ihnen einen wunderschönen Urlaub! Wenn Sie etwas brauchen, finden Sie mich fast immer im Haupthaus.' }
       ],
       items: [
         { id: 'm2-ht2-1', question: 'Wie lange gibt es am Sonntag Frühstück?', options: { a: 'Bis 10 Uhr.', b: 'Bis 11 Uhr.', c: 'Bis 12 Uhr.' }, answer: 'b', explanation: '"am Sonntag sogar bis elf"; las 10 es la hora normal.' },

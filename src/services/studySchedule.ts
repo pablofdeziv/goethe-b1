@@ -30,7 +30,7 @@ export function addDays(iso: string, days: number): string {
   return toISODate(date);
 }
 
-function daysSinceMonday(iso: string): number {
+export function daysSinceMonday(iso: string): number {
   return (toDate(iso).getDay() + 6) % 7;
 }
 
@@ -54,7 +54,7 @@ export function describeSchedule(schedule: StudySchedule): string {
 }
 
 /** Con días por semana sueltos no hay fechas fijas: cualquier día vale. */
-function isScheduled(schedule: StudySchedule, iso: string): boolean {
+export function isScheduled(schedule: StudySchedule, iso: string): boolean {
   if (schedule.kind === 'alternate') {
     const days = daysUntil(iso, schedule.startDate);
     return days >= 0 && days % 2 === 0;
@@ -77,19 +77,33 @@ export function countSessions(plan: StudyPlan, state: UserPersistedState, today 
   return count;
 }
 
-/** Días distintos de hoy en los que se ha estudiado desde el lunes. */
-function studiedThisWeek(state: UserPersistedState, today: string): number {
-  const monday = addDays(today, -daysSinceMonday(today));
-  const days = new Set<string>([state.lastStudyDate]);
+/** Un día sin ejercicios, por ejemplo solo leyendo teoría, cuenta desde este tiempo. */
+const MIN_DAY_SECONDS = 10 * 60;
+
+/** Días con estudio hasta hoy. Junta el registro propio con las fechas de lo ya hecho, para no perder lo anterior a él. */
+export function studiedDays(state: UserPersistedState, today = todayISODate()): Set<string> {
+  const days = new Set<string>([state.lastStudyDate, ...(state.studyDays || [])]);
   Object.entries(state.dailyLog || {}).forEach(([day, ids]) => {
     if (ids.some((id) => id !== EXTRA_SESSION)) days.add(day);
   });
+  Object.entries(state.studyTime || {}).forEach(([day, devices]) => {
+    if (Object.values(devices).reduce((sum, s) => sum + s, 0) >= MIN_DAY_SECONDS) days.add(day);
+  });
   [
     ...Object.values(state.srsStates).map((s) => s.lastReviewedAt),
-    ...Object.values(state.unitProgress).map((u) => u.lastStudiedAt),
+    ...Object.values(state.unitProgress).flatMap((u) => [u.lastStudiedAt, u.completedAt]),
+    ...Object.values(state.vocabTopicProgress || {}).map((t) => t.lastStudiedAt),
+    ...Object.values(state.articleMastery || {}).map((a) => a.lastSeenAt),
+    ...state.errorLog.map((e) => e.createdAt),
     ...state.examHistory.map((a) => a.completedAt)
   ].forEach((time) => time && days.add(toISODate(new Date(time))));
-  return Array.from(days).filter((day) => day >= monday && day < today).length;
+  return new Set(Array.from(days).filter((day) => day && day <= today));
+}
+
+/** Días distintos de hoy en los que se ha estudiado desde el lunes. */
+function studiedThisWeek(state: UserPersistedState, today: string): number {
+  const monday = addDays(today, -daysSinceMonday(today));
+  return Array.from(studiedDays(state, today)).filter((day) => day >= monday && day < today).length;
 }
 
 export type TodayStatus = { rest: false } | { rest: true; nextDate: string };

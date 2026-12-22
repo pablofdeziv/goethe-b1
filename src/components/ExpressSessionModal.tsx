@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { X, Volume2, CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
 import { German } from './German';
+import { TypeAnswer } from './TypeAnswer';
 import { useAppStore } from '../store/useAppStore';
+import { useStudyTimer } from '../store/useStudyTimer';
 import { generateProceduralDrill } from '../services/proceduralDrills';
-import { isPlayableDrill, shuffleDrill } from '../services/drillUtils';
+import { checkTyped, isOrderCorrect, isPlayableDrill, shuffleDrill } from '../services/drillUtils';
 import { pickErrorsToReview } from '../services/errorReview';
 import {
   ERROR_CATEGORY_LABELS,
@@ -37,6 +39,7 @@ function toErrorStep(error: ErrorLogEntry): SessionStep {
 
 export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props) {
   const { dueCards, dueErrors, speak, reviewCard, reviewError, logError, showToast } = useAppStore();
+  useStudyTimer(open);
   const [stepIndex, setStepIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
@@ -127,7 +130,7 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
   const handleCheckOrder = (drill: DrillItem) => {
     const answer = (drill.answerTokens || []).join(' ');
     const given = orderedTokens.join(' ');
-    saveResult(given === answer, drill, 'Sesión Exprés (V2)', drill.prompt, given, answer);
+    saveResult(isOrderCorrect(drill, orderedTokens), drill, 'Sesión Exprés (V2)', drill.prompt, given, answer);
   };
 
   const handleOption = (drill: DrillItem, opt: string) => {
@@ -137,6 +140,11 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
     const ok = opt === drill.correctAnswer || opt === drill.clozeAnswers?.[0];
     const prompt = drill.prompt + (drill.sourceSentence ? ` — ${drill.sourceSentence}` : '');
     saveResult(ok, drill, `Sesión Exprés (${drill.mode})`, prompt, opt, answer);
+  };
+
+  const handleType = (drill: DrillItem, text: string) => {
+    if (revealed) return;
+    saveResult(checkTyped(drill, text) !== 'wrong', drill, 'Sesión Exprés (Escribir)', drill.prompt, text, drill.correctAnswer || '');
   };
 
   const handleWordClick = (drill: DrillItem, idx: number) => {
@@ -395,7 +403,22 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                     </div>
                   )}
 
-                  {current.drill.options && (
+                  {current.drill.mode === 'type' && (
+                    <>
+                      <TypeAnswer
+                        key={`${current.drill.id}-${stepIndex}`}
+                        disabled={revealed}
+                        onSubmit={(text) => handleType(current.drill, text)}
+                      />
+                      {revealed && (
+                        <p className="text-xl font-semibold">
+                          <German>{current.drill.correctAnswer || ''}</German>
+                        </p>
+                      )}
+                    </>
+                  )}
+
+                  {current.drill.options && current.drill.mode !== 'type' && (
                     <div className="grid gap-2">
                       {current.drill.options.map((opt) => {
                         const isCorrect = opt === current.drill.correctAnswer || opt === current.drill.clozeAnswers?.[0];
@@ -425,7 +448,7 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 text-sm font-bold">
                           {current.drill.mode === 'order' ? (
-                            orderedTokens.join(' ') === (current.drill.answerTokens || []).join(' ') ? (
+                            isOrderCorrect(current.drill, orderedTokens) ? (
                               <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> ¡Correcto!</>
                             ) : (
                               <><XCircle className="w-4 h-4 text-rose-600" /> Revisa el orden:</>

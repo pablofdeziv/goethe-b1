@@ -13,12 +13,12 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
     tags: ['Pronunciación', 'Umlaute', 'Números', 'Supervivencia'],
     recommendedDrillMode: 'cloze',
     swissHighlight:
-      'En Suiza (CH) la letra ß casi nunca se escribe: se sustituye siempre por "ss" (Straße → Strasse, heißen → heissen). El Goethe-Institut acepta ambas formas, pero en textos suizos verás siempre "ss".',
+      'En Suiza (CH) la letra ß casi nunca se escribe: se sustituye siempre por "ss" (Straße → Strasse, heißen → heissen). En el examen escribe ß, que es la forma estándar en Alemania y Austria.',
     sections: [
       {
         title: '1. Combinaciones y sonidos clave',
         summary:
-          'El alemán es muy regular al leerse: si memorizas 9 reglas de sonido, leerás correctamente cualquier palabra nueva desde el primer día.',
+          'El alemán es muy regular al leerse: si memorizas estas reglas de sonido, leerás correctamente cualquier palabra nueva desde el primer día.',
         table: {
           title: 'Guía rápida de pronunciación',
           headers: ['Letra / Grupo', 'Suena como…', 'Ejemplo', 'Traducción'],
@@ -33,7 +33,9 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
             ['v', 'f (casi siempre)', 'Vater, Vogel, vier', 'padre, pájaro, cuatro'],
             ['ch (tras a,o,u)', 'j fuerte', 'machen, Buch, auch', 'hacer, libro, también'],
             ['ch (tras e,i,ä,ö,ü)', 'j suave / h', 'ich, nicht, München', 'yo, no, Múnich'],
-            ['ä / ö / ü', 'e abierta / eo / iu', 'Bäcker, schön, Zürich', 'panadero, bonito, Zúrich']
+            ['ä', 'e abierta', 'Bäcker, spät', 'panadero, tarde'],
+            ['ö', 'di «e» con los labios redondos, como para «o»', 'schön, zwölf', 'bonito, doce'],
+            ['ü', 'di «i» con los labios redondos, como para «u»', 'Zürich, fünf', 'Zúrich, cinco']
           ]
         },
         examples: [
@@ -64,7 +66,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
       }
     ],
     commonErrors: [
-      { wrong: 'Ich lese "sieben" como "seiben".', right: 'ie = /i:/ larga ("síben"), ei = /ai/ ("áins").', tip: 'Truco: suena la SEGUNDA vocal (ie → i, ei → ai).' },
+      { wrong: 'Ich lese "sieben" como "seiben".', right: 'ie = /i:/ larga ("síben"), ei = /ai/ ("áins").', tip: 'ie es una sola i, larga; no se oye la e. ei suena como en «baile».' },
       { wrong: 'dreizig / sechzehn con s', right: 'dreißig (con ß/ss) · sechzehn (sin s) · siebzehn (sin en).', tip: 'Memoriza esas 3 excepciones de escritura.' }
     ]
   },
@@ -107,7 +109,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
           'En preguntas W- (Wer, Was, Wo, Woher, Wohin, Wann, Wie), la palabra interrogativa va en posición 1 y el verbo en posición 2. En preguntas de sí/no (Ja/Nein), el verbo abre la frase en posición 1.',
         examples: [
           { de: 'Wohnst du schon in Basel? — Ja, seit zwei Monaten.', es: '¿Vives ya en Basilea? — Sí, desde hace dos meses.' },
-          { de: 'Wie heißt dein Beruf? — Ich bin Techniker von Beruf.', es: '¿Cuál es tu profesión? — Soy técnico de profesión.' }
+          { de: 'Was machst du beruflich? — Ich bin Techniker.', es: '¿A qué te dedicas? — Soy técnico.' }
         ]
       }
     ],
@@ -322,7 +324,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
     ],
     commonErrors: [
       { wrong: 'Ich suche ein Termin.', right: 'Ich suche einen Termin.', tip: 'der Termin es masculino y objeto directo de suchen → einen Termin.' },
-      { wrong: 'Ich mag wandern (mal estilo).', right: 'Ich wandere gern.', tip: 'Con verbos/actividades usa verbo + gern.' }
+      { wrong: 'Ich mag wandern (poco habitual).', right: 'Ich wandere gern.', tip: 'Para decir que te gusta una actividad, lo más natural es verbo + gern.' }
     ]
   },
   {
@@ -402,7 +404,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
     ],
     commonErrors: [
       { wrong: 'Ich habe nach Berlin gegangen.', right: 'Ich bin nach Berlin gegangen.', tip: 'Movimiento (A → B) usa siempre sein.' },
-      { wrong: 'Ich habe gebezaht.', right: 'Ich habe bezahlt.', tip: 'Prefijos inseparables (be-, ver-, er-, ent-) NUNCA llevan ge-.' }
+      { wrong: 'Ich habe gebezahlt.', right: 'Ich habe bezahlt.', tip: 'Prefijos inseparables (be-, ver-, er-, ent-) NUNCA llevan ge-.' }
     ]
   }
 ];

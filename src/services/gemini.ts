@@ -219,6 +219,15 @@ export async function generateAIDrillsBatch(params: {
       "explanation": "Por qué está mal en 1 línea",
       "audioText": "Frase corregida en alemán"
     }`,
+    type: `{
+      "prompt": "Instrucción en español; incluye la pista necesaria para que solo haya una respuesta (ej. «machen, en Präteritum»)",
+      "clozeParts": ["Gestern ", " wir nichts."],
+      "correctAnswer": "machten",
+      "acceptedAnswers": [] (otras respuestas también correctas),
+      "errorCategory": "T",
+      "explanation": "Regla breve en 1 línea",
+      "audioText": "Frase completa en alemán"
+    }`,
     verb_prep: `{
       "prompt": "Completa preposición + caso",
       "verbBase": "sich bewerben + ?",

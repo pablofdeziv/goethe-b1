@@ -222,7 +222,7 @@ export const SWISS_SITUATIONS: SwissSituation[] = [
     ],
     phrases: [
       { de: 'Ich möchte ein Konto eröffnen.', es: 'Quiero abrir una cuenta.' },
-      { de: 'Kostet die Karte eine Gebühr?', es: '¿La tarjeta tiene comisión?' },
+      { de: 'Gibt es eine Gebühr für die Karte?', es: '¿La tarjeta tiene comisión?' },
       { de: 'Ich möchte ein Paket nach Spanien schicken.', es: 'Quiero enviar un paquete a España.' },
       { de: 'Kann ich diese Rechnung hier bezahlen?', es: '¿Puedo pagar esta factura aquí?' }
     ],

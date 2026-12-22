@@ -7,7 +7,9 @@ export type TabId =
   | 'simulator'
   | 'dictation'
   | 'speaking'
-  | 'swiss';
+  | 'writing'
+  | 'swiss'
+  | 'progress';
 
 export type LevelFilter = 'A1-A2' | 'B1' | 'mixed';
 
@@ -116,7 +118,7 @@ export interface PlanTask {
   done: boolean;
 }
 
-export type DrillMode = 'order' | 'cloze' | 'transform' | 'error_hunt' | 'verb_prep';
+export type DrillMode = 'order' | 'cloze' | 'transform' | 'error_hunt' | 'verb_prep' | 'type';
 
 export interface DrillItem {
   id: string;
@@ -129,6 +131,8 @@ export interface DrillItem {
   // order mode
   tokens?: string[];
   answerTokens?: string[];
+  /** Otros órdenes igual de correctos. */
+  altAnswers?: string[][];
   // cloze mode
   clozeParts?: string[]; // text chunks around blank(s), e.g., ["Meiner Meinung ", " ", " das sinnvoll."]
   clozeAnswers?: string[];
@@ -137,6 +141,8 @@ export interface DrillItem {
   sourceSentence?: string;
   targetCue?: string;
   correctAnswer?: string;
+  /** Modo type: otras respuestas escritas que también valen, además de `correctAnswer`. */
+  acceptedAnswers?: string[];
   // error_hunt mode
   sentenceWords?: string[];
   wrongIndex?: number;
@@ -168,6 +174,27 @@ export interface UnitSection {
   table?: UnitTable;
   examples: UnitExample[];
   swissTip?: string;
+  /** Pregunta rápida para comprobar la regla antes de seguir. */
+  check?: UnitCheck;
+}
+
+export interface UnitCheck {
+  question: string;
+  options: string[];
+  answer: string;
+  explanation: string;
+}
+
+export interface UnitDialogue {
+  /** Dónde y con quién ocurre, en español. */
+  scene: string;
+  lines: { speaker: string; de: string; es: string }[];
+}
+
+/** Frases propias al final de la unidad, con un ejemplo para comparar. */
+export interface UnitWritingTask {
+  prompt: string;
+  model: string;
 }
 
 export interface GrammarCommonError {
@@ -186,7 +213,10 @@ export interface CourseUnit {
   complete: boolean;
   estimatedMin: number;
   tags: string[];
+  /** Diálogo corto que abre la unidad. */
+  dialogue?: UnitDialogue;
   sections: UnitSection[];
+  writingTask?: UnitWritingTask;
   commonErrors?: GrammarCommonError[];
   recommendedDrillMode?: DrillMode;
   swissHighlight?: string;
@@ -195,6 +225,10 @@ export interface CourseUnit {
 export interface UnitProgress {
   unitId: string;
   completed: boolean;
+  /** Cuándo se completó; de ahí se cuentan los repasos. */
+  completedAt?: number;
+  /** Ejercicios propios de la unidad acertados alguna vez. */
+  solvedDrills?: string[];
   drillScore: number;
   lastStudiedAt: number;
 }
@@ -485,6 +519,10 @@ export interface UserPersistedState {
   studyPlan?: StudyPlan;
   /** Tareas del plan hechas cada día (YYYY-MM-DD → ids). */
   dailyLog?: Record<string, string[]>;
+  /** Días en los que se ha estudiado (YYYY-MM-DD), para el calendario. */
+  studyDays?: string[];
+  /** Segundos de estudio por día y dispositivo; cada dispositivo solo suma en su casilla. */
+  studyTime?: Record<string, Record<string, number>>;
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

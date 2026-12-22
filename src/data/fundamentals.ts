@@ -126,7 +126,7 @@ export const GENDER_RULES: GenderRule[] = [
     article: 'der',
     endings: '-ling, -ig, -ismus, -or, -ant, -ent',
     semantic: 'Días, meses, estaciones, puntos cardinales, bebidas alcohólicas (excepto das Bier), la mayoría de sustantivos en -er de personas/herramientas.',
-    examples: 'der Lehrling, der Honig, der Tourismus, der Motor, der Montag, der Sommer, der Kaffee',
+    examples: 'der Lehrling, der Honig, der Tourismus, der Motor, der Montag, der Sommer, der Wein',
     pluralTip: 'Muchas veces -e o ¨-e (der Vertrag → die Verträge, der Tisch → die Tische).'
   },
   {

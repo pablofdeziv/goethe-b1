@@ -1,4 +1,5 @@
 import type { DrillItem, DrillMode, LevelFilter } from '../types';
+import { ADVERB_SENTENCES, SUBORDINATE_SENTENCES } from '../data/connectorSentences';
 import { shuffle } from './drillUtils';
 
 function pick<T>(arr: T[]): T {
@@ -59,7 +60,9 @@ const V2_ACTIONS = [
     conj: { ich: 'lerne', du: 'lernst', er: 'lernt', sie: 'lernt', wir: 'lernen', ihr: 'lernt' },
     obj: 'intensiv Deutsch',
     objEs: 'alemán de forma intensiva',
-    places: [{ de: 'zu Hause.', es: 'en casa' }, { de: 'in der Bibliothek.', es: 'en la biblioteca' }, { de: 'im Sprachcafé.', es: 'en el café de idiomas' }, { de: 'online.', es: 'online' }]
+    places: [{ de: 'zu Hause', es: 'en casa' }, { de: 'in der Bibliothek', es: 'en la biblioteca' }, { de: 'im Sprachcafé', es: 'en el café de idiomas' }, { de: 'online', es: 'online' }],
+    /** El lugar puede ir también delante del objeto, así que sus bloques no llevan punto. */
+    placeFirstToo: true
   },
   {
     es: esForms('trabajo', 'trabajas', 'trabaja', 'trabajamos'),
@@ -89,91 +92,6 @@ const V2_ACTIONS = [
     objEs: 'en bici',
     places: [{ de: 'in die Stadt.', es: 'a la ciudad' }, { de: 'zum Bahnhof.', es: 'a la estación' }, { de: 'an den See.', es: 'al lago' }, { de: 'ins Büro.', es: 'a la oficina' }]
   }
-];
-
-const SUB_CONNECTORS = [
-  { conn: 'weil', es: 'porque' },
-  { conn: 'obwohl', es: 'aunque' },
-  { conn: 'dass', es: 'que' },
-  { conn: 'da', es: 'ya que' },
-  { conn: 'sodass', es: 'de modo que' }
-];
-
-const MAIN_FRAMES: Record<string, { de: string; es: string }[]> = {
-  weil: [
-    { de: 'Ich bleibe heute zu Hause,', es: 'Me quedo hoy en casa' },
-    { de: 'Wir verschieben das Treffen,', es: 'Aplazamos la reunión' },
-    { de: 'Er sucht eine neue Wohnung,', es: 'Él busca un piso nuevo' }
-  ],
-  obwohl: [
-    { de: 'Ich fahre mit dem Velo,', es: 'Voy en bici' },
-    { de: 'Wir gehen spazieren,', es: 'Salimos a pasear' },
-    { de: 'Sie nimmt den Kurs,', es: 'Ella hace el curso' }
-  ],
-  dass: [
-    { de: 'Ich bin sicher,', es: 'Tengo claro' },
-    { de: 'Der Lehrer sagt,', es: 'El profesor dice' },
-    { de: 'Alle hoffen,', es: 'Todos esperan' }
-  ],
-  da: [
-    { de: 'Wir nehmen das Taxi,', es: 'Cogemos un taxi' },
-    { de: 'Ich rufe dort an,', es: 'Llamo allí' }
-  ],
-  sodass: [
-    { de: 'Sie spricht sehr deutlich,', es: 'Habla muy claro' },
-    { de: 'Der Plan ist sehr einfach,', es: 'El plan es muy sencillo' }
-  ]
-};
-
-const SUB_EVENTS = [
-  {
-    es: esForms('tengo que trabajar mañana temprano', 'tienes que trabajar mañana temprano', 'tiene que trabajar mañana temprano', 'tenemos que trabajar mañana temprano'),
-    build: (s: SubjectSpec) => [s.de, 'morgen früh', 'arbeiten', s.muss + '.']
-  },
-  {
-    es: esForms('quiero aprobar el examen B1', 'quieres aprobar el examen B1', 'quiere aprobar el examen B1', 'queremos aprobar el examen B1'),
-    build: (s: SubjectSpec) => [s.de, 'die', 'B1-Prüfung', 'bestehen', s.will + '.']
-  },
-  {
-    es: esForms('puedo pagar hoy la factura', 'puedes pagar hoy la factura', 'puede pagar hoy la factura', 'podemos pagar hoy la factura'),
-    build: (s: SubjectSpec) => [s.de, 'heute die Rechnung', 'bezahlen', s.kann + '.']
-  },
-  {
-    es: esForms('ya he firmado el contrato', 'ya has firmado el contrato', 'ya ha firmado el contrato', 'ya hemos firmado el contrato'),
-    build: (s: SubjectSpec) => [s.de, 'den Vertrag schon', 'unterschrieben', s.haben + '.']
-  },
-  {
-    es: esForms('he llegado puntual en tren', 'has llegado puntual en tren', 'ha llegado puntual en tren', 'hemos llegado puntuales en tren'),
-    build: (s: SubjectSpec) => [s.de, 'pünktlich mit dem Zug', 'gekommen', s.sein + '.']
-  },
-  {
-    es: esForms('por desgracia no tengo tiempo', 'por desgracia no tienes tiempo', 'por desgracia no tiene tiempo', 'por desgracia no tenemos tiempo'),
-    build: (s: SubjectSpec) => [s.de, 'leider', 'keine', 'Zeit', s.haben + '.']
-  }
-];
-
-const ADVERB_CONNECTORS = [
-  { conn: 'Deshalb', es: 'por eso' },
-  { conn: 'Trotzdem', es: 'a pesar de ello' },
-  { conn: 'Außerdem', es: 'además' },
-  { conn: 'Dadurch', es: 'gracias a ello / así' },
-  { conn: 'Darum', es: 'por ese motivo' }
-];
-
-const ADVERB_CONTEXTS: Record<string, string[]> = {
-  Deshalb: ['Der Zug hatte Verspätung.', 'Die Miete war sehr hoch.', 'Das Formular war unklar.'],
-  Trotzdem: ['Es regnet heute stark.', 'Der Weg ist ziemlich weit.', 'Die Prüfung war schwer.'],
-  Außerdem: ['Die Wohnung liegt zentral.', 'Der Kurs ist sehr günstig.', 'Der Job ist flexibel.'],
-  Dadurch: ['Ich übe jeden Tag 20 Minuten.', 'Wir planen alles im Voraus.', 'Sie spricht mit Kollegen.'],
-  Darum: ['Der Termin ist sehr wichtig.', 'Die Frist läuft morgen ab.']
-};
-
-const ADVERB_CONSEQUENCES = [
-  { es: esForms('vengo un poco antes', 'vienes un poco antes', 'viene un poco antes', 'venimos un poco antes'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'komme' : s.key === 'du' ? 'kommst' : s.key === 'wir' ? 'kommen' : 'kommt', s.de, 'etwas früher.'] },
-  { es: esForms('estudio más hoy', 'estudias más hoy', 'estudia más hoy', 'estudiamos más hoy'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'lerne' : s.key === 'du' ? 'lernst' : s.key === 'wir' ? 'lernen' : 'lernt', s.de, 'heute mehr.'] },
-  { es: esForms('prefiero coger el autobús', 'prefieres coger el autobús', 'prefiere coger el autobús', 'preferimos coger el autobús'), build: (s: SubjectSpec) => [s.key === 'ich' ? 'nehme' : s.key === 'du' ? 'nimmst' : s.key === 'wir' ? 'nehmen' : 'nimmt', s.de, 'lieber den Bus.'] },
-  { es: esForms('tengo que llamar enseguida', 'tienes que llamar enseguida', 'tiene que llamar enseguida', 'tenemos que llamar enseguida'), build: (s: SubjectSpec) => [s.muss, s.de, 'sofort anrufen.'] },
-  { es: esForms('he concertado una cita', 'has concertado una cita', 'ha concertado una cita', 'hemos concertado una cita'), build: (s: SubjectSpec) => [s.haben, s.de, 'einen Termin vereinbart.'] }
 ];
 
 // --- Combinatorial Passive Data (with singular/plural agreement) ---
@@ -249,84 +167,89 @@ interface VerbPrepSpec {
   level: 'A1-A2' | 'B1';
   /** El verbo solo suena natural con "das" como sujeto. */
   impersonal?: boolean;
+  /** Aclaración que se añade a la explicación. */
+  note?: string;
 }
 
 const VERB_PREP_SPECS: VerbPrepSpec[] = [
   {
     verb: 'sich bewerben',
     conj: { ich: 'bewerbe', du: 'bewirbst', er: 'bewirbt', sie: 'bewirbt', wir: 'bewerben', ihr: 'bewerbt' },
-    refl: true, prep: 'um', caseName: 'Akk', wo: 'Worum?', da: 'Darum', es: 'postularse a',
+    refl: true, prep: 'um', caseName: 'Akk', wo: 'Worum', da: 'Darum', es: 'postularse a',
     objects: [{ akk: 'die Stelle', dat: 'der Stelle', es: 'el puesto' }, { akk: 'das Praktikum', dat: 'dem Praktikum', es: 'las prácticas' }, { akk: 'den Job in Zürich', dat: 'dem Job in Zürich', es: 'el trabajo en Zúrich' }],
-    distractors: ['für (+ Akk)', 'an (+ Dat)', 'auf (+ Akk)', 'über (+ Akk)'], level: 'B1'
+    // Sin «auf»: también es correcto.
+    distractors: ['für (+ Akk)', 'an (+ Dat)', 'nach (+ Dat)', 'über (+ Akk)'], level: 'B1', note: 'También es correcto «auf + Akk».'
   },
   {
     verb: 'teilnehmen',
     conj: { ich: 'nehme', du: 'nimmst', er: 'nimmt', sie: 'nimmt', wir: 'nehmen', ihr: 'nehmt' },
-    sepEnd: ' teil', prep: 'an', caseName: 'Dat', wo: 'Woran?', da: 'Daran', es: 'participar en',
-    objects: [{ akk: 'den B1-Kurs', dat: 'dem B1-Kurs', es: 'el curso B1' }, { akk: 'das Seminar', dat: 'dem Seminar', es: 'el seminario' }, { akk: 'die Prüfung', dat: 'der Prüfung', es: 'el examen' }],
+    sepEnd: ' teil', prep: 'an', caseName: 'Dat', wo: 'Woran', da: 'Daran', es: 'participar en',
+    // Sin «dem»: con «an» se contrae en «am».
+    objects: [{ akk: 'diesen Kurs', dat: 'diesem Kurs', es: 'este curso' }, { akk: 'ein Seminar', dat: 'einem Seminar', es: 'un seminario' }, { akk: 'die Prüfung', dat: 'der Prüfung', es: 'el examen' }],
     distractors: ['in (+ Dat)', 'auf (+ Akk)', 'für (+ Akk)', 'um (+ Akk)'], level: 'B1'
   },
   {
     verb: 'warten',
     conj: { ich: 'warte', du: 'wartest', er: 'wartet', sie: 'wartet', wir: 'warten', ihr: 'wartet' },
-    prep: 'auf', caseName: 'Akk', wo: 'Worauf?', da: 'Darauf', es: 'esperar a',
+    prep: 'auf', caseName: 'Akk', wo: 'Worauf', da: 'Darauf', es: 'esperar a',
     objects: [{ akk: 'den Zug', dat: 'dem Zug', es: 'el tren' }, { akk: 'die Antwort', dat: 'der Antwort', es: 'la respuesta' }, { akk: 'das Ergebnis', dat: 'dem Ergebnis', es: 'el resultado' }],
     distractors: ['für (+ Akk)', 'nach (+ Dat)', 'um (+ Akk)', 'über (+ Akk)'], level: 'A1-A2'
   },
   {
     verb: 'sich beschweren',
     conj: { ich: 'beschwere', du: 'beschwerst', er: 'beschwert', sie: 'beschwert', wir: 'beschweren', ihr: 'beschwert' },
-    refl: true, prep: 'über', caseName: 'Akk', wo: 'Worüber?', da: 'Darüber', es: 'quejarse de',
+    refl: true, prep: 'über', caseName: 'Akk', wo: 'Worüber', da: 'Darüber', es: 'quejarse de',
     objects: [{ akk: 'den Lärm', dat: 'dem Lärm', es: 'el ruido' }, { akk: 'die Heizung', dat: 'der Heizung', es: 'la calefacción' }, { akk: 'die Verspätung', dat: 'der Verspätung', es: 'el retraso' }],
     distractors: ['von (+ Dat)', 'um (+ Akk)', 'auf (+ Akk)', 'an (+ Dat)'], level: 'B1'
   },
   {
     verb: 'sich interessieren',
     conj: { ich: 'interessiere', du: 'interessierst', er: 'interessiert', sie: 'interessiert', wir: 'interessieren', ihr: 'interessiert' },
-    refl: true, prep: 'für', caseName: 'Akk', wo: 'Wofür?', da: 'Dafür', es: 'interesarse por',
+    refl: true, prep: 'für', caseName: 'Akk', wo: 'Wofür', da: 'Dafür', es: 'interesarse por',
     objects: [{ akk: 'die Wohnung', dat: 'der Wohnung', es: 'el piso' }, { akk: 'das Angebot', dat: 'dem Angebot', es: 'la oferta' }, { akk: 'Schweizer Geschichte', dat: 'Schweizer Geschichte', es: 'la historia suiza' }],
     distractors: ['über (+ Akk)', 'an (+ Dat)', 'um (+ Akk)', 'von (+ Dat)'], level: 'A1-A2'
   },
   {
     verb: 'sich freuen (futuro)',
     conj: { ich: 'freue', du: 'freust', er: 'freut', sie: 'freut', wir: 'freuen', ihr: 'freut' },
-    refl: true, prep: 'auf', caseName: 'Akk', wo: 'Worauf?', da: 'Darauf', es: 'alegrarse por (futuro)',
+    refl: true, prep: 'auf', caseName: 'Akk', wo: 'Worauf', da: 'Darauf', es: 'alegrarse por (futuro)',
     objects: [{ akk: 'den Urlaub', dat: 'dem Urlaub', es: 'las vacaciones' }, { akk: 'das Wochenende', dat: 'dem Wochenende', es: 'el fin de semana' }, { akk: 'den neuen Job', dat: 'dem neuen Job', es: 'el nuevo trabajo' }],
     distractors: ['über (+ Akk)', 'für (+ Akk)', 'an (+ Dat)', 'von (+ Dat)'], level: 'A1-A2'
   },
   {
     verb: 'sich erinnern',
     conj: { ich: 'erinnere', du: 'erinnerst', er: 'erinnert', sie: 'erinnert', wir: 'erinnern', ihr: 'erinnert' },
-    refl: true, prep: 'an', caseName: 'Akk', wo: 'Woran?', da: 'Daran', es: 'acordarse de',
+    refl: true, prep: 'an', caseName: 'Akk', wo: 'Woran', da: 'Daran', es: 'acordarse de',
     objects: [{ akk: 'den Termin', dat: 'dem Termin', es: 'la cita' }, { akk: 'unseren Ausflug', dat: 'unserem Ausflug', es: 'nuestra excursión' }, { akk: 'die Adresse', dat: 'der Adresse', es: 'la dirección' }],
     distractors: ['über (+ Akk)', 'von (+ Dat)', 'auf (+ Akk)', 'für (+ Akk)'], level: 'B1'
   },
   {
     verb: 'bitten',
     conj: { ich: 'bitte', du: 'bittest', er: 'bittet', sie: 'bittet', wir: 'bitten', ihr: 'bittet' },
-    prep: 'um', caseName: 'Akk', wo: 'Worum?', da: 'Darum', es: 'pedir',
+    prep: 'um', caseName: 'Akk', wo: 'Worum', da: 'Darum', es: 'pedir',
     objects: [{ akk: 'eine Bestätigung', dat: 'einer Bestätigung', es: 'una confirmación' }, { akk: 'Ihr Verständnis', dat: 'Ihrem Verständnis', es: 'su comprensión' }, { akk: 'einen neuen Termin', dat: 'einem neuen Termin', es: 'una nueva cita' }],
     distractors: ['für (+ Akk)', 'nach (+ Dat)', 'auf (+ Akk)', 'über (+ Akk)'], level: 'B1'
   },
   {
     verb: 'träumen',
     conj: { ich: 'träume', du: 'träumst', er: 'träumt', sie: 'träumt', wir: 'träumen', ihr: 'träumt' },
-    prep: 'von', caseName: 'Dat', wo: 'Wovon?', da: 'Davon', es: 'soñar con',
+    prep: 'von', caseName: 'Dat', wo: 'Wovon', da: 'Davon', es: 'soñar con',
     objects: [{ akk: 'einen Job am See', dat: 'einem Job am See', es: 'un trabajo junto al lago' }, { akk: 'eine ruhige Wohnung', dat: 'einer ruhigen Wohnung', es: 'un piso tranquilo' }],
     distractors: ['mit (+ Dat)', 'über (+ Akk)', 'um (+ Akk)', 'für (+ Akk)'], level: 'B1'
   },
   {
     verb: 'sich vorbereiten',
     conj: { ich: 'bereite', du: 'bereitest', er: 'bereitet', sie: 'bereitet', wir: 'bereiten', ihr: 'bereitet' },
-    refl: true, sepEnd: ' vor', prep: 'auf', caseName: 'Akk', wo: 'Worauf?', da: 'Darauf', es: 'prepararse para',
+    refl: true, sepEnd: ' vor', prep: 'auf', caseName: 'Akk', wo: 'Worauf', da: 'Darauf', es: 'prepararse para',
     objects: [{ akk: 'die Prüfung', dat: 'der Prüfung', es: 'el examen' }, { akk: 'das Vorstellungsgespräch', dat: 'dem Vorstellungsgespräch', es: 'la entrevista' }],
     distractors: ['für (+ Akk)', 'über (+ Akk)', 'an (+ Dat)', 'zu (+ Dat)'], level: 'B1'
   },
   {
     verb: 'abhängen',
     conj: { ich: 'hänge', du: 'hängst', er: 'hängt', sie: 'hängt', wir: 'hängen', ihr: 'hängt' },
-    sepEnd: ' ab', impersonal: true, prep: 'von', caseName: 'Dat', wo: 'Wovon?', da: 'Davon', es: 'depender de',
-    objects: [{ akk: 'das Wetter', dat: 'dem Wetter', es: 'el tiempo' }, { akk: 'die Saison', dat: 'der Saison', es: 'la temporada' }, { akk: 'den Preis', dat: 'dem Preis', es: 'el precio' }],
+    sepEnd: ' ab', impersonal: true, prep: 'von', caseName: 'Dat', wo: 'Wovon', da: 'Davon', es: 'depender de',
+    // Sin «dem»: con «von» se contrae en «vom».
+    objects: [{ akk: 'deine Entscheidung', dat: 'deiner Entscheidung', es: 'tu decisión' }, { akk: 'die Saison', dat: 'der Saison', es: 'la temporada' }, { akk: 'unser Budget', dat: 'unserem Budget', es: 'nuestro presupuesto' }],
     distractors: ['über (+ Akk)', 'auf (+ Akk)', 'um (+ Akk)', 'aus (+ Dat)'], level: 'B1'
   }
 ];
@@ -458,45 +381,26 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
         prompt: `${[adv.es, subj.es, act.es[subj.es], act.objEs, place.es].filter(Boolean).join(' ')}.`,
         tokens: shuffle(answerTokens),
         answerTokens,
+        altAnswers: act.placeFirstToo ? [[adv.de, verb, subj.de, place.de, act.obj]] : undefined,
         audioText: answerTokens.join(' '),
         explanation: `Regla V2: al abrir con "${adv.de}", el verbo "${verb}" ocupa la posición 2 y "${subj.de}" va detrás.`
       };
     }
 
-    if (Math.random() < 0.45) {
-      const adv = pick(ADVERB_CONNECTORS);
-      const cause = pick(ADVERB_CONTEXTS[adv.conn]);
-      const subj = pick(SUBJECTS);
-      const cons = pick(ADVERB_CONSEQUENCES);
-      const answerTokens = [cause, adv.conn, ...cons.build(subj)];
-      return {
-        id: uid('proc-ord'),
-        mode: 'order',
-        level: 'B1',
-        errorCategory: 'E',
-        prompt: `Une con "${adv.conn.toLowerCase()}" (${adv.es}): ${subj.es} ${cons.es[subj.es]}.`,
-        tokens: shuffle(answerTokens),
-        answerTokens,
-        audioText: answerTokens.join(' '),
-        explanation: `"${adv.conn}" ocupa la posición 1 de la segunda oración → inversión obligatoria (Verbo + ${subj.de}).`
-      };
-    }
-
-    const sub = pick(SUB_CONNECTORS);
-    const frame = pick(MAIN_FRAMES[sub.conn]);
-    const subj = pick(SUBJECTS);
-    const ev = pick(SUB_EVENTS);
-    const answerTokens = [frame.de, sub.conn, ...ev.build(subj)];
+    const isAdverb = Math.random() < 0.45;
+    const sentence = pick(isAdverb ? ADVERB_SENTENCES : SUBORDINATE_SENTENCES);
     return {
       id: uid('proc-ord'),
       mode: 'order',
       level: 'B1',
       errorCategory: 'E',
-      prompt: `${frame.es}${sub.conn === 'dass' ? '' : ','} ${sub.es} ${subj.es} ${ev.es[subj.es]}.`,
-      tokens: shuffle(answerTokens),
-      answerTokens,
-      audioText: answerTokens.join(' '),
-      explanation: `Con "${sub.conn}" (subordinante), el verbo conjugado se va siempre al final absoluto.`
+      prompt: sentence.es,
+      tokens: shuffle(sentence.tokens),
+      answerTokens: sentence.tokens,
+      audioText: sentence.tokens.join(' '),
+      explanation: isAdverb
+        ? `"${sentence.conn}" ocupa la posición 1 de la segunda oración, así que el verbo va justo detrás y después el sujeto.`
+        : `Con "${sentence.conn}" (subordinante), el verbo conjugado va al final.`
     };
   }
 
@@ -646,7 +550,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       const subj = pick(SUBJECTS);
       const act = pick(V2_ACTIONS);
       const verb = act.conj[subj.key];
-      const place = pick(act.places);
+      const place = { de: `${pick(act.places).de.replace('.', '')}.` };
       const advWords = adv.de.split(' ');
       const words = [...advWords, subj.de, verb, ...(act.obj ? [act.obj] : []), place.de];
       return {
@@ -766,7 +670,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
   const askDaWo = Math.random() < 0.25;
 
   if (askDaWo) {
-    const allWo = ['Worum?', 'Woran?', 'Worauf?', 'Worüber?', 'Wofür?', 'Wovon?', 'Wonach?'];
+    const allWo = ['Worum', 'Woran', 'Worauf', 'Worüber', 'Wofür', 'Wovon', 'Wonach'];
     const distractors = pickN(allWo.filter((w) => w !== spec.wo), 3);
     return {
       id: uid('proc-vp'),
@@ -780,7 +684,7 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
       options: shuffle([spec.wo, ...distractors]),
       correctAnswer: spec.wo,
       audioText: `${spec.wo} ${conj} ${subj.de}${reflPart}${sepPart}?`,
-      explanation: `${spec.verb} ${correctText} → Pregunta: ${spec.wo} / Respuesta: ${spec.da}.`
+      explanation: `${spec.verb} ${correctText} → Pregunta: ${spec.wo}? / Respuesta: ${spec.da}.`
     };
   }
 
@@ -796,6 +700,6 @@ export function generateProceduralDrill(mode: DrillMode, level: LevelFilter = 'm
     options: shuffle([correctText, ...pickN(spec.distractors, 3)]),
     correctAnswer: correctText,
     audioText: `${cap(subj.de)} ${conj}${reflPart} ${spec.prep} ${nounForm}${sepPart}.`,
-    explanation: `${spec.verb} ${correctText}. (${spec.wo} → ${spec.da}).`
+    explanation: `${spec.verb} ${correctText}. (${spec.wo}? → ${spec.da}).${spec.note ? ` ${spec.note}` : ''}`
   };
 }

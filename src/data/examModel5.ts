@@ -13,13 +13,17 @@ export const EXAM_MODEL_5: ExamModel = assignExamIds({
       title: 'Blogbeitrag: Mit fünfzig noch einmal in die Schule',
       text: `Liebe Leute, ich habe es getan! Seit August sitze ich zweimal pro Woche wieder in einem Klassenzimmer. Mit fünfzig Jahren hole ich mein Abitur nach.
 
-Warum ich das mache? Nein, für meinen Beruf brauche ich es nicht. Ich bin seit fast dreißig Jahren Gärtner und liebe meine Arbeit. Aber es hat mich immer geärgert, dass ich mit sechzehn von der Schule gegangen bin. Als meine Tochter letztes Jahr ihr Abitur gefeiert hat, habe ich gedacht: Das will ich auch!
+Warum ich das mache? Nein, für meinen Beruf brauche ich es nicht. Ich bin seit fast dreißig Jahren Gärtner und liebe meine Arbeit. Aber es hat mich immer geärgert, dass ich mit sechzehn von der Schule gegangen bin. Damals wollte ich schnell Geld verdienen und ein Motorrad kaufen. Als meine Tochter letztes Jahr ihr Abitur gefeiert hat, habe ich gedacht: Das will ich auch!
 
-In meiner Klasse bin ich nicht der Älteste. Neben mir sitzt Hannelore, sie ist achtundsechzig und die Beste in Mathematik. Für mich ist Mathe leider eine Katastrophe. In Geschichte dagegen bekomme ich gute Noten, weil ich mein Leben lang viel gelesen habe.
+Am ersten Abend hatte ich richtig Angst. Ich hatte ein neues Heft gekauft und saß zwanzig Minuten zu früh auf meinem Platz. Meine Sorge war, dass alle anderen meine Kinder sein könnten. In meiner Klasse bin ich aber nicht der Älteste. Neben mir sitzt Hannelore, sie ist achtundsechzig und die Beste in Mathematik.
 
-Das Schwierigste ist die Müdigkeit. Nach acht Stunden im Garten möchte ich abends eigentlich nur aufs Sofa. Meine Frau fragt mich dann die englischen Wörter ab, und das hilft sehr. Freunde treffe ich im Moment nur selten, aber die meisten haben Verständnis.
+Für mich ist Mathe leider eine Katastrophe. Bei der ersten Prüfung hatte ich nur drei von zwanzig Aufgaben richtig. In Geschichte dagegen bekomme ich gute Noten, weil ich mein Leben lang viel gelesen habe. Hannelore und ich haben deshalb eine Abmachung: Sie erklärt mir die Zahlen, und ich erkläre ihr die Könige.
 
-In zwei Jahren ist die Prüfung. Und danach? Vielleicht studiere ich noch Geschichte, vielleicht auch nicht. Einen Plan habe ich noch nicht.
+Das Schwierigste ist die Müdigkeit. Nach acht Stunden im Garten möchte ich abends eigentlich nur aufs Sofa. Meine Frau fragt mich dann die englischen Wörter ab, und das hilft sehr. Sie kann inzwischen fast alle selbst! Freunde treffe ich im Moment nur selten, aber die meisten haben Verständnis.
+
+Meine Kunden finden die Idee übrigens toll. Eine alte Dame gibt mir jede Woche ein Buch mit, wenn ich ihre Rosen geschnitten habe.
+
+In zwei Jahren ist die Prüfung. Und danach? Vielleicht studiere ich noch Geschichte, vielleicht auch nicht. Einen Plan habe ich noch nicht. Zuerst muss ich verstehen, was x bedeutet.
 
 Euer Rainer`,
       items: [
@@ -34,7 +38,13 @@ Euer Rainer`,
     t2: {
       article1: {
         title: 'Artikel 1: Großeltern zum Ausleihen',
-        text: `Viele Familien leben heute weit weg von den Großeltern. In Winterthur hilft seit drei Jahren das Projekt „Leihgrosi“: Ältere Menschen verbringen jede Woche einen Nachmittag mit Kindern, deren eigene Großeltern nicht in der Nähe wohnen. Geld bekommen sie dafür nicht, nur die Fahrkarten werden bezahlt. Bevor es losgeht, lernen sich beide Seiten bei drei Treffen kennen. „Es muss menschlich passen, sonst hat es keinen Sinn“, sagt Projektleiterin Doris Hug. Zurzeit gibt es 40 solche „Leihgroßeltern“, aber über 100 Familien stehen auf der Warteliste. Besonders Männer fehlen. Dabei profitieren auch die Älteren: Der 71-jährige Kurt Frei erzählt, dass er nach dem Tod seiner Frau oft allein war. „Jetzt habe ich wieder einen festen Termin, auf den ich mich freue.“`,
+        text: `Viele Familien leben heute weit weg von den Großeltern. In Winterthur hilft seit drei Jahren das Projekt „Leihgrosi“: Ältere Menschen verbringen jede Woche einen Nachmittag mit Kindern, deren eigene Großeltern nicht in der Nähe wohnen. Sie gehen zusammen auf den Spielplatz, backen einen Kuchen oder lesen Geschichten vor. Geld bekommen sie dafür nicht, nur die Fahrkarten werden bezahlt.
+
+Bevor es losgeht, lernen sich beide Seiten bei drei Treffen kennen. „Es muss menschlich passen, sonst hat es keinen Sinn“, sagt Projektleiterin Doris Hug. Danach entscheiden Familie und Leihgroßeltern gemeinsam, ob sie weitermachen. In den meisten Fällen klappt es, und manche feiern inzwischen sogar Weihnachten zusammen.
+
+Zurzeit gibt es 40 solche „Leihgroßeltern“, aber über 100 Familien stehen auf der Warteliste. Besonders Männer fehlen. Viele glauben offenbar, dass sie mit kleinen Kindern nichts anfangen können. Doris Hug besucht deshalb regelmäßig Vereine und erzählt dort von dem Projekt.
+
+Dabei profitieren auch die Älteren. Der 71-jährige Kurt Frei erzählt, dass er nach dem Tod seiner Frau oft allein war. Eine Nachbarin zeigte ihm dann einen Zeitungsartikel über das Projekt. Heute holt er jeden Dienstag die sechsjährige Lina von der Schule ab. „Jetzt habe ich wieder einen festen Termin, auf den ich mich freue“, sagt er. „Und ich weiß endlich, wie man einen Drachen baut.“`,
         items: [
           mc('b', 'Was bekommen die älteren Menschen für ihre Hilfe?', ['Einen kleinen Lohn.', 'Nur die Fahrtkosten.', 'Kostenloses Essen.'], '"nur die Fahrkarten werden bezahlt".'),
           mc('c', 'Welches Problem hat das Projekt?', ['Die Familien wohnen zu weit weg.', 'Es fehlt Geld für die Treffen.', 'Es gibt nicht genug ältere Menschen, die mitmachen.'], '40 abuelos y más de 100 familias esperando.'),
@@ -43,7 +53,13 @@ Euer Rainer`,
       },
       article2: {
         title: 'Artikel 2: Eine Woche ohne Bildschirm',
-        text: `Sieben Tage ohne Handy, Computer und Fernsehen: Das hat eine Klasse am Gymnasium in Lübeck ausprobiert. Die Idee kam nicht von den Lehrern, sondern von den Jugendlichen selbst. „Wir wollten wissen, ob wir das überhaupt schaffen“, sagt die 15-jährige Nele. Von 26 Schülerinnen und Schülern haben 19 bis zum Ende durchgehalten. Schwer war für viele weniger die Langeweile als das Gefühl, etwas zu verpassen. Einige kamen zu spät zu Verabredungen, weil sie keine Nachricht schicken konnten. Andere entdeckten alte Hobbys wieder oder schliefen besser. Und heute? Die meisten benutzen ihr Handy wieder wie früher. Neles Familie hat aber eine neue Regel eingeführt: Beim Essen liegen alle Handys in einer Schublade, auch die der Eltern.`,
+        text: `Sieben Tage ohne Handy, Computer und Fernsehen: Das hat eine Klasse am Gymnasium in Lübeck ausprobiert. Die Idee kam nicht von den Lehrern, sondern von den Jugendlichen selbst. „Wir wollten wissen, ob wir das überhaupt schaffen“, sagt die 15-jährige Nele. Am Montagmorgen legten alle ihre Geräte in eine Kiste, die der Hausmeister in seinem Büro einschloss. Nur für Notfälle gab es im Sekretariat ein Telefon.
+
+Von 26 Schülerinnen und Schülern haben 19 bis zum Ende durchgehalten. Schwer war für viele weniger die Langeweile als das Gefühl, etwas zu verpassen. Einige kamen zu spät zu Verabredungen, weil sie keine Nachricht schicken konnten. Ein Junge musste zum ersten Mal in seinem Leben einen Stadtplan aus Papier lesen. Andere entdeckten alte Hobbys wieder oder schliefen besser.
+
+Ihre Erfahrungen haben die Jugendlichen in einem Tagebuch notiert, das jetzt in der Schulbibliothek liegt. Auch ein paar Lehrer haben mitgemacht. Zwei von ihnen gaben allerdings schon am zweiten Tag auf, und darüber lacht die Klasse bis heute.
+
+Und was ist geblieben? Die meisten benutzen ihr Handy wieder wie früher. Neles Familie hat aber eine neue Regel eingeführt: Beim Essen liegen alle Handys in einer Schublade, auch die der Eltern. „Am Anfang war es ganz still am Tisch“, erzählt Nele. „Jetzt reden wir wieder miteinander, und manchmal streiten wir auch.“`,
         items: [
           mc('a', 'Wer hatte die Idee zu dem Experiment?', ['Die Schülerinnen und Schüler.', 'Eine Lehrerin.', 'Die Eltern.'], '"nicht von den Lehrern, sondern von den Jugendlichen selbst".'),
           mc('b', 'Was war für viele am schwierigsten?', ['Dass ihnen langweilig war.', 'Dass sie glaubten, etwas nicht mitzubekommen.', 'Dass sie schlecht schliefen.'], '"das Gefühl, etwas zu verpassen".'),
@@ -137,11 +153,13 @@ Euer Rainer`,
     t2: {
       title: 'Elternabend in der Schule (Monolog)',
       lines: [
-        line('Narrator', 'Frau Haas', 'Guten Abend, liebe Eltern! Schön, dass so viele gekommen sind. Ich bin Katrin Haas, die neue Klassenlehrerin der 4b. Ich unterrichte Deutsch und Musik. Sport übernimmt weiterhin Herr Pfister.'),
-        line('Narrator', 'Frau Haas', 'Zuerst zur Klassenfahrt: Wir fahren im Mai für fünf Tage auf einen Reiterhof. Die Reise kostet hundertachtzig Euro. Wenn das für Sie schwierig ist, sprechen Sie mich bitte an. Unser Förderverein kann einen Teil übernehmen.'),
-        line('Narrator', 'Frau Haas', 'Zu den Hausaufgaben: Mehr als vierzig Minuten am Tag sollten sie nicht dauern. Wenn Ihr Kind länger braucht, dann machen Sie bitte Schluss und schreiben mir einen kurzen Satz ins Heft. Helfen Sie nicht zu viel, sonst weiß ich nicht, was die Kinder noch nicht verstanden haben.'),
-        line('Narrator', 'Frau Haas', 'Viele von Ihnen haben nach dem Mittagessen gefragt. Ab dem nächsten Halbjahr gibt es eine neue Küche. Dann wird direkt in der Schule gekocht, und die Kinder können jeden Tag zwischen zwei Gerichten wählen.'),
-        line('Narrator', 'Frau Haas', 'Zum Schluss suche ich noch zwei Personen für das Sommerfest. Sie müssen nichts backen, es geht nur um den Aufbau am Freitagnachmittag. Tragen Sie sich einfach in die Liste an der Tür ein. Vielen Dank!')
+        line('Narrator', 'Frau Haas', 'Guten Abend, liebe Eltern! Schön, dass so viele gekommen sind. Ich bin Katrin Haas, die neue Klassenlehrerin der 4b. Vorher war ich zehn Jahre an einer kleinen Schule auf dem Land. Ich unterrichte Deutsch und Musik. Sport übernimmt weiterhin Herr Pfister, den kennen Sie ja schon vom letzten Jahr.'),
+        line('Narrator', 'Frau Haas', 'Zuerst zur Klassenfahrt: Wir fahren im Mai für fünf Tage auf einen Reiterhof. Die Kinder schlafen dort in Vierbettzimmern und dürfen jeden Tag reiten. Zwei erfahrene Betreuerinnen sind die ganze Zeit dabei. Am Mittwochabend machen wir ein großes Feuer und grillen zusammen. Wer Angst vor Pferden hat, kann stattdessen im Garten oder in der Küche helfen. Die Reise kostet hundertachtzig Euro. Wenn das für Sie schwierig ist, sprechen Sie mich bitte an. Unser Förderverein kann einen Teil übernehmen, und niemand erfährt davon.'),
+        line('Narrator', 'Frau Haas', 'Zu den Hausaufgaben: Mehr als vierzig Minuten am Tag sollten sie nicht dauern. Wenn Ihr Kind länger braucht, dann machen Sie bitte Schluss und schreiben mir einen kurzen Satz ins Heft. Helfen Sie nicht zu viel, sonst weiß ich nicht, was die Kinder noch nicht verstanden haben. Am Wochenende gebe ich gar keine Hausaufgaben. Da sollen die Kinder spielen und sich ausruhen.'),
+        line('Narrator', 'Frau Haas', 'Eine Sache macht mir ein bisschen Sorgen: Viele Kinder kommen morgens müde in die Schule. Bitte achten Sie darauf, dass sie genug schlafen, und lassen Sie Handys nachts nicht im Kinderzimmer. In der Schule bleiben die Geräte wie bisher ausgeschaltet in der Tasche.'),
+        line('Narrator', 'Frau Haas', 'Viele von Ihnen haben nach dem Mittagessen gefragt. Bis jetzt wird das Essen ja geliefert, und oft ist es schon kalt, wenn es ankommt. Ab dem nächsten Halbjahr gibt es eine neue Küche. Dann wird direkt in der Schule gekocht, und die Kinder können jeden Tag zwischen zwei Gerichten wählen. Eines davon ist immer ohne Fleisch. Der Preis bleibt gleich.'),
+        line('Narrator', 'Frau Haas', 'Wenn Sie mit mir sprechen möchten, bin ich jeden Dienstag von vierzehn bis fünfzehn Uhr im Lehrerzimmer. Schreiben Sie mir vorher am besten eine kurze E-Mail. In dringenden Fällen können Sie auch im Sekretariat anrufen. Wenn Ihr Kind krank ist, melden Sie es bitte vor acht Uhr ab, damit wir uns keine Sorgen machen.'),
+        line('Narrator', 'Frau Haas', 'Zum Schluss suche ich noch zwei Personen für das Sommerfest. Sie müssen nichts backen, es geht nur um den Aufbau am Freitagnachmittag. Das Aufräumen am Samstag übernimmt die 3a. Tragen Sie sich einfach in die Liste an der Tür ein. Haben Sie noch Fragen? Sonst wünsche ich Ihnen einen schönen Abend. Vielen Dank!')
       ],
       items: [
         mc('b', 'Was unterrichtet Frau Haas?', ['Deutsch und Sport.', 'Deutsch und Musik.', 'Musik und Sport.'], 'Deporte lo sigue dando Herr Pfister.'),

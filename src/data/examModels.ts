@@ -13,9 +13,19 @@ export const DEFAULT_EXAM_MODEL: ExamModel = {
     durationMin: 65,
     t1: {
       title: 'Blogbeitrag: Mein erster Monat in Winterthur',
-      text: `Hallo zusammen! Vor genau vier Wochen bin ich aus Spanien in die Schweiz gezogen, um hier als Elektrotechniker zu arbeiten. Ehrlich gesagt war die erste Woche ziemlich stressig. Ich musste mich innerhalb von 14 Tagen bei der Einwohnerkontrolle anmelden, ein Bankkonto eröffnen und eine Krankenkasse auswählen. Weil die Wohnungen sehr schnell vermietet werden, habe ich zuerst in einer kleinen Wohngemeinschaft gelebt.
+      text: `Hallo zusammen! Vor genau vier Wochen bin ich aus Spanien in die Schweiz gezogen, um hier als Elektrotechniker zu arbeiten. Viele von euch haben mir geschrieben und wollten wissen, wie es mir geht. Heute ist Sonntag, es regnet, und ich habe endlich Zeit für eine lange Antwort.
 
-Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir ein gebrauchtes Velo geliehen, sodass ich nicht jeden Tag den Bus nehmen musste. Am Wochenende haben wir sogar zusammen eine Wanderung am Rheinfall gemacht. Das Deutsch in den Nachrichten verstehe ich inzwischen ganz gut, aber wenn die Leute im Alltag Schweizerdeutsch sprechen, muss ich noch oft nachfragen. Trotzdem bereue ich den Umzug keine Sekunde: Die Arbeit macht Spaß, der ÖV ist extrem pünktlich und ab nächstem Monat ziehe ich endlich in meine eigene Zweizimmerwohnung.`,
+Ehrlich gesagt war die erste Woche ziemlich stressig. Ich musste mich innerhalb von 14 Tagen bei der Einwohnerkontrolle anmelden, ein Bankkonto eröffnen und eine Krankenkasse auswählen. Überall brauchte ich andere Papiere, und einmal stand ich vor dem Schalter und hatte meinen Arbeitsvertrag zu Hause vergessen. Die Frau dort war aber sehr freundlich und hat mir einfach eine Liste geschrieben.
+
+Weil die Wohnungen hier sehr schnell vermietet werden, habe ich zuerst in einer kleinen Wohngemeinschaft gelebt. Wir waren zu viert und hatten nur ein Bad. Morgens gab es oft eine Schlange vor der Tür, aber abends haben wir zusammen gekocht und viel gelacht. Allein in einem Hotelzimmer hätte ich mich bestimmt einsam gefühlt.
+
+Zum Glück haben mir auch meine neuen Kollegen sofort geholfen. Einer von ihnen hat mir ein gebrauchtes Velo geliehen, sodass ich nicht jeden Tag den Bus nehmen muss. Am Wochenende haben wir sogar zusammen eine Wanderung am Rheinfall gemacht. Danach konnte ich zwei Tage lang kaum Treppen steigen!
+
+Und die Sprache? Das Deutsch in den Nachrichten verstehe ich inzwischen ganz gut. Wenn die Leute im Alltag aber Schweizerdeutsch sprechen, muss ich noch oft nachfragen. In der Firma ist das kein Problem, denn dort sprechen alle Hochdeutsch mit mir.
+
+Natürlich vermisse ich meine Familie und das Meer. Trotzdem bereue ich den Umzug keine Sekunde: Die Arbeit macht Spaß, die Züge sind extrem pünktlich, und ab nächstem Monat ziehe ich endlich in meine eigene Zweizimmerwohnung. Wer mich besuchen möchte, ist herzlich eingeladen!
+
+Euer Mateo`,
       items: [
         { id: 'lt1-1', statement: 'Der Autor arbeitet seit einem Jahr in der Schweiz.', answer: 'F', explanation: 'Dice "Vor genau vier Wochen bin ich ... gezogen".' },
         { id: 'lt1-2', statement: 'Die Anmeldung bei der Gemeinde muss in einer bestimmten Frist gemacht werden.', answer: 'R', explanation: 'Dice "innerhalb von 14 Tagen bei der Einwohnerkontrolle anmelden".' },
@@ -28,7 +38,11 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
     t2: {
       article1: {
         title: 'Artikel 1: Vier-Tage-Woche im Praxistest',
-        text: `Immer mehr mittelständische Unternehmen im deutschsprachigen Raum testen die Vier-Tage-Woche bei vollem Gehalt. Das Ziel ist klar: Mitarbeitende sollen erholter und produktiver arbeiten. Eine aktuelle Umfrage unter 45 Firmen zeigt, dass die Krankheitstage um fast 20 Prozent gesunken sind. Außerdem bewerben sich deutlich mehr Fachkräfte auf offene Stellen. Kritik gibt es vor allem im Handwerk und in der Gastronomie, weil die Betriebe dort oft zu wenig Personal haben, um einen freien Tag auszugleichen.`,
+        text: `Immer mehr mittelständische Unternehmen im deutschsprachigen Raum testen die Vier-Tage-Woche bei vollem Gehalt. Das Ziel ist klar: Mitarbeitende sollen erholter und produktiver arbeiten. Eine aktuelle Umfrage unter 45 Firmen zeigt nun, was sich nach einem Jahr verändert hat. Die Krankheitstage sind um fast 20 Prozent gesunken. Außerdem bewerben sich deutlich mehr Fachkräfte auf offene Stellen, obwohl die Firmen nicht mehr Lohn zahlen als früher.
+
+Einfach war die Umstellung aber nicht. Viele Betriebe mussten zuerst ihre Arbeit neu organisieren. „Wir haben gemerkt, dass wir jede Woche sechs Stunden in Besprechungen saßen“, erzählt Katja Moser, die in Linz eine Werbeagentur leitet. „Heute sind es noch zwei, und niemand vermisst etwas.“ Auch unwichtige E-Mails werden dort nur noch zweimal am Tag beantwortet. Der freie Tag ist bei ihr nicht für alle gleich: Die eine Hälfte des Teams hat am Montag frei, die andere am Freitag. So erreichen die Kunden immer jemanden.
+
+Kritik gibt es vor allem im Handwerk und in der Gastronomie, weil die Betriebe dort oft zu wenig Personal haben, um einen freien Tag auszugleichen. Ein Restaurant kann eben nicht einfach schneller kochen. Einige Wirte versuchen deshalb eine andere Lösung und schließen an zwei Tagen pro Woche ganz. Drei der 45 Firmen haben das Experiment inzwischen beendet. Alle anderen wollen weitermachen.`,
         items: [
           {
             id: 'lt2-1',
@@ -55,7 +69,13 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
       },
       article2: {
         title: 'Artikel 2: Reparieren statt wegwerfen',
-        text: `In vielen Städten eröffnen sogenannte Repair-Cafés. Dort treffen sich einmal im Monat ehrenamtliche Experten und Besucher, um defekte Kaffeemaschinen, Laptops oder Fahrräder gemeinsam zu reparieren. Der Besuch ist kostenlos, nur Ersatzteile müssen bezahlt werden. Die Organisatoren möchten nicht nur Müll vermeiden, sondern auch zeigen, dass man ältere Geräte oft noch jahrelang nutzen kann. Gerade junge Leute nutzen das Angebot, um bei Kaffee und Kuchen praktische Fähigkeiten zu lernen.`,
+        text: `Der Toaster wird nicht mehr warm, das Radio schweigt: Früher landeten solche Geräte schnell im Müll. Heute eröffnen in vielen Städten sogenannte Repair-Cafés. Dort treffen sich einmal im Monat ehrenamtliche Experten und Besucher, um defekte Kaffeemaschinen, Laptops oder Fahrräder gemeinsam zu reparieren. Der Besuch ist kostenlos, nur Ersatzteile müssen bezahlt werden.
+
+In Luzern gibt es das Angebot seit acht Jahren. An einem normalen Samstag kommen etwa vierzig Personen mit ihren kaputten Sachen. Wer früh da ist, muss nicht lange warten. „Wir sind aber keine Werkstatt, bei der man etwas abgibt und später wieder abholt“, sagt Mitgründer Beat Frey. „Die Leute sollen selbst mitmachen und dabei etwas lernen.“ Der pensionierte Elektriker freut sich besonders, wenn jemand nach zwei Stunden sein Gerät zum ersten Mal selbst geöffnet hat. Die meisten kommen später wieder, auch wenn gar nichts kaputt ist.
+
+Etwa zwei von drei Dingen funktionieren danach wieder. Manchmal lohnt sich die Mühe allerdings nicht, weil ein Gerät so gebaut ist, dass man es gar nicht öffnen kann. Darüber ärgern sich die Organisatoren. Sie möchten nicht nur Müll vermeiden, sondern auch zeigen, dass man ältere Geräte oft noch jahrelang nutzen kann.
+
+Gerade junge Leute nutzen das Angebot immer häufiger, um bei Kaffee und Kuchen praktische Fähigkeiten zu lernen. Für den Herbst plant das Team deshalb zusätzlich einen Nähkurs.`,
         items: [
           {
             id: 'lt2-4',
@@ -76,7 +96,7 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
             question: 'Welches Ziel verfolgen die Repair-Cafés?',
             options: { a: 'Weniger Abfall zu produzieren und Geräte länger zu verwenden.', b: 'Möglichst viele neue Produkte zu verkaufen.', c: 'Das Internet schneller zu machen.' },
             answer: 'a',
-            explanation: '"nicht nur Müll vermeiden, sondern ältere Geräte jahrelang nutzen".'
+            explanation: '"nicht nur Müll vermeiden", sino también usar los aparatos "noch jahrelang".'
           }
         ]
       }
@@ -181,8 +201,8 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
         lines: [
           { speaker: 'B', speakerName: 'Frau Meyer', text: 'Hallo Maria, hier ist Frau Meyer vom Sprachinstitut. Der B1-Konversationskurs am Donnerstag findet diesmal erst um neunzehn Uhr statt, nicht um achtzehn Uhr. Die Kursgebühr beinhaltet das Buch, du musst also nichts extra kaufen.' }
         ],
-        rfItem: { statement: 'Der Kurs beginnt diesen Donnerstag früher als sonst.', answer: 'F', explanation: '"erst um 19 Uhr" = más tarde (no a las 18).' },
-        mcItem: { question: 'Was gilt für das Lehrbuch?', options: { a: 'Man muss es selbst in der Buchhandlung kaufen.', b: 'Es ist im Preis schon enthalten.', c: 'Es gibt kein Buch für den Kurs.' }, answer: 'b', explanation: '"beinhaltet das Buch, du musst nichts extra kaufen".' }
+        rfItem: { statement: 'Der Kurs beginnt diesen Donnerstag früher als sonst.', answer: 'F', explanation: '"erst um neunzehn Uhr" = más tarde (no a las 18).' },
+        mcItem: { question: 'Was gilt für das Lehrbuch?', options: { a: 'Man muss es selbst in der Buchhandlung kaufen.', b: 'Es ist im Preis schon enthalten.', c: 'Es gibt kein Buch für den Kurs.' }, answer: 'b', explanation: '"beinhaltet das Buch, du musst also nichts extra kaufen".' }
       },
       {
         id: 'ht1-4',
@@ -206,7 +226,13 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
     t2: {
       title: 'Führung im Technikmuseum (Monolog)',
       lines: [
-        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Herzlich willkommen im Technikmuseum! Bevor wir starten, kurz ein paar Informationen. Unsere Führung dauert insgesamt rund fünfundvierzig Minuten und wir besuchen drei Hallen: Energie, Mobilität und Kommunikation. Fotografieren ist überall erlaubt, aber bitte schalten Sie den Blitz aus, damit die historischen Geräte nicht beschädigt werden. Taschen und Rucksäcke dürfen leider nicht mit in die Ausstellung, dafür gibt es kostenlose Schließfächer direkt links neben dem Eingang. Nach der Führung können Sie gern unser Café im Erdgeschoss besuchen; mit Ihrem Eintrittsticket erhalten Sie dort heute ein kleines Getränk gratis.' }
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Guten Tag und herzlich willkommen im Technikmuseum! Schön, dass Sie trotz des Regens gekommen sind. Mein Name ist Peter Imhof, ich habe früher selbst als Ingenieur gearbeitet und führe seit meiner Pensionierung Gruppen durch das Haus. Bevor wir starten, möchte ich Ihnen kurz ein paar Informationen geben.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Unsere Führung dauert insgesamt rund fünfundvierzig Minuten. Wir besuchen drei Hallen: zuerst Energie, dann Mobilität und zum Schluss Kommunikation. Die Halle Mobilität ist die größte, dort stehen alte Lokomotiven und das erste Elektroauto der Schweiz. Es ist über hundert Jahre alt und fährt immer noch! Einmal im Jahr, am Tag der offenen Tür, dreht ein Kollege damit eine kleine Runde auf dem Parkplatz. Wenn Sie danach noch Lust haben, können Sie allein weitergehen. Das Museum ist heute bis achtzehn Uhr geöffnet.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Viele fragen mich, ob man hier fotografieren darf. Ja, das ist überall erlaubt, aber bitte schalten Sie den Blitz aus, damit die historischen Geräte und die alten Papiere nicht beschädigt werden. Auch Filme für private Zwecke sind in Ordnung.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Taschen und Rucksäcke dürfen leider nicht mit in die Ausstellung, denn an einigen Stellen ist es sehr eng. Dafür gibt es kostenlose Schließfächer direkt links neben dem Eingang. Jacken können Sie anbehalten. In der ersten Halle ist es sogar ziemlich kühl, weil die Maschinen das brauchen.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Und noch etwas: Bitte berühren Sie die Geräte nur dort, wo Sie eine grüne Hand sehen. An diesen Stationen dürfen Sie alles ausprobieren. Bei der Fahrradstation können Sie zum Beispiel selbst Strom produzieren. Das macht nicht nur Kindern Spaß! Die roten Schilder dagegen bedeuten: Nur schauen! Fragen dürfen Sie mich natürlich jederzeit stellen, auch mitten in der Führung. Wenn ich etwas nicht weiß, schreibe ich es mir auf und schicke Ihnen die Antwort per E-Mail.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Um halb vier zeigen wir außerdem im Kino im zweiten Stock einen Film über den Bau der Gotthardbahn. Er dauert zwanzig Minuten und kostet nichts extra. Die Plätze sind aber schnell besetzt, gehen Sie also am besten ein bisschen früher hin.' },
+        { speaker: 'Narrator', speakerName: 'Museumsführer', text: 'Nach der Führung können Sie gern unser Café im Erdgeschoss besuchen. Mit Ihrem Eintrittsticket erhalten Sie dort heute ein kleines Getränk gratis. Werfen Sie das Ticket also nicht weg! Den Kuchen müssen Sie leider selbst bezahlen, aber er ist wirklich gut. Neben dem Café liegt auch unser kleiner Laden mit Büchern und Modellen zum Selberbauen. Haben Sie noch Fragen? Nein? Dann folgen Sie mir bitte in die erste Halle.' }
       ],
       items: [
         { id: 'ht2-1', question: 'Wie lange dauert die Führung?', options: { a: 'Ungefähr 30 Minuten.', b: 'Rund 45 Minuten.', c: 'Über eine Stunde.' }, answer: 'b', explanation: '"insgesamt rund fünfundvierzig Minuten".' },
@@ -296,18 +322,18 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
       targetWords: 80,
       minWordsWarning: 40,
       register: 'opinion',
-      prompt: 'Im Internet lesen Sie in einem Forum eine Diskussion zum Thema „Sollte man mehr im Homeoffice arbeiten?“. Schreiben Sie Ihre Meinung dazu:',
+      prompt: 'Sie haben im Internet einen Artikel zum Thema „Einkaufen am Sonntag“ gelesen. Dazu gibt es diesen Kommentar: „Alle Geschäfte sollten auch am Sonntag offen sein. Wer arbeitet, hat sonst keine Zeit zum Einkaufen!“ Schreiben Sie Ihre Meinung dazu:',
       bullets: [
-        'Äußern Sie Ihre Meinung klar (Vorteile/Nachteile).',
-        'Berichten Sie kurz von Ihrer eigenen Erfahrung.',
-        'Schreiben Sie einen passenden Schluss.'
+        'Sagen Sie, was Sie von dieser Meinung halten.',
+        'Nennen Sie Vorteile und Nachteile.',
+        'Berichten Sie, wie es in Ihrem Heimatland ist.'
       ],
       redemittel: [
         'Ich finde dieses Thema sehr interessant.',
-        'Meiner Meinung nach ist das sehr sinnvoll.',
-        'Einerseits spart man Zeit, andererseits …',
-        'Aus eigener Erfahrung weiß ich, dass …',
-        'Zusammenfassend lässt sich sagen, dass …'
+        'Meiner Meinung nach sollte man am Sonntag …',
+        'Einerseits ist es praktisch, andererseits …',
+        'Man darf nicht vergessen, dass die Verkäufer …',
+        'In meinem Heimatland sind die Geschäfte …'
       ]
     },
     {
@@ -353,27 +379,27 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
     },
     t2Topics: [
       {
-        id: 't2-homeoffice',
-        title: 'Homeoffice: Arbeiten von zu Hause',
-        introQuestion: 'Sollte jeder, der kann, öfter von zu Hause arbeiten?',
+        id: 't2-haustiere',
+        title: 'Haustiere in der Stadt',
+        introQuestion: 'Sollte man in einer Stadtwohnung einen Hund oder eine Katze haben?',
         slides: [
           { title: 'Folie 1 · Tema y estructura', prompt: 'Saluda, nombra el tema y explica tus 4 puntos.', redemittel: ['Heute möchte ich über das Thema „…“ sprechen.', 'Zuerst berichte ich von …, dann …, und am Ende …'] },
-          { title: 'Folie 2 · Experiencia personal', prompt: 'Cuenta cuándo y cómo has trabajado o estudiado desde casa.', redemittel: ['Aus eigener Erfahrung kann ich sagen, dass …', 'Bei mir persönlich war es so, dass …'] },
-          { title: 'Folie 3 · Situación en mi país', prompt: 'Describe brevemente cómo es en España (y/o Suiza).', redemittel: ['In meinem Heimatland ist es üblich, dass …', 'In den letzten Jahren hat sich das verändert, weil …'] },
+          { title: 'Folie 2 · Experiencia personal', prompt: 'Cuenta si has tenido un animal o si te gustaría tenerlo.', redemittel: ['Aus eigener Erfahrung kann ich sagen, dass …', 'Als ich Kind war, hatten wir …'] },
+          { title: 'Folie 3 · Situación en mi país', prompt: 'Describe cómo es en España (y/o Suiza).', redemittel: ['In meinem Heimatland haben viele Leute …', 'In den letzten Jahren hat sich das verändert, weil …'] },
           { title: 'Folie 4 · Ventajas, desventajas y opinión', prompt: 'Da 1 ventaja, 1 desventaja y tu postura clara.', redemittel: ['Einerseits gibt es den Vorteil, dass …', 'Andererseits darf man nicht vergessen, dass …', 'Alles in allem bin ich der Meinung, dass …'] },
           { title: 'Folie 5 · Cierre y gracias', prompt: 'Agradece la atención e invita a preguntar.', redemittel: ['Das war meine Präsentation.', 'Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?'] }
         ]
       },
       {
-        id: 't2-auto',
-        title: 'Brauchen wir noch ein eigenes Auto?',
-        introQuestion: 'Sind öffentliche Verkehrsmittel und Fahrräder heute die bessere Lösung?',
+        id: 't2-online-einkaufen',
+        title: 'Im Internet einkaufen oder im Geschäft?',
+        introQuestion: 'Kaufen Sie lieber online oder im Geschäft ein?',
         slides: [
-          { title: 'Folie 1 · Tema y estructura', prompt: 'Presenta el tema y el orden de tu charla.', redemittel: ['Heute spreche ich über die Frage, ob man noch ein eigenes Auto braucht.'] },
-          { title: 'Folie 2 · Experiencia personal', prompt: '¿Cómo te mueves normalmente en tu día a día?', redemittel: ['Ich persönlich fahre meistens mit dem Zug / Velo, weil …'] },
-          { title: 'Folie 3 · Situación en mi país', prompt: 'Compara ciudad vs. pueblo o España vs. Suiza.', redemittel: ['In großen Städten funktioniert der ÖV gut, aber auf dem Land …'] },
-          { title: 'Folie 4 · Ventajas, desventajas y opinión', prompt: 'Coste, flexibilidad, medio ambiente + tu opinión.', redemittel: ['Ein großer Vorteil ist, dass … Der Nachteil ist jedoch, dass …'] },
-          { title: 'Folie 5 · Cierre y gracias', prompt: 'Despedida oficial y turno de preguntas.', redemittel: ['Vielen Dank fürs Zuhören! Gibt es noch Fragen?'] }
+          { title: 'Folie 1 · Tema y estructura', prompt: 'Presenta el tema y el orden de tu charla.', redemittel: ['Heute spreche ich über die Frage, ob …', 'Meine Präsentation hat vier Teile: …'] },
+          { title: 'Folie 2 · Experiencia personal', prompt: '¿Qué compras en internet y qué en la tienda?', redemittel: ['Ich persönlich bestelle …', 'Kleidung kaufe ich lieber …, weil …'] },
+          { title: 'Folie 3 · Situación en mi país', prompt: '¿Han cerrado tiendas pequeñas en tu país? ¿Cómo compra la gente?', redemittel: ['In Spanien kaufen immer mehr Menschen …', 'In kleinen Städten haben viele Geschäfte …'] },
+          { title: 'Folie 4 · Ventajas, desventajas y opinión', prompt: 'Precio, tiempo, consejo, medio ambiente y tu opinión.', redemittel: ['Der größte Vorteil ist, dass …', 'Ein Nachteil ist jedoch, dass …', 'Ich bin der Meinung, dass …'] },
+          { title: 'Folie 5 · Cierre y gracias', prompt: 'Resume en una frase e invita a preguntar.', redemittel: ['Zusammenfassend kann ich sagen, dass …', 'Vielen Dank fürs Zuhören! Gibt es Fragen?'] }
         ]
       }
     ],

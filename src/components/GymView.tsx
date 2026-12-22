@@ -4,11 +4,14 @@ import { useAppStore } from '../store/useAppStore';
 import { STATIC_DRILLS } from '../data/drills';
 import { COURSE_UNITS } from '../data/units';
 import { generateProceduralDrill } from '../services/proceduralDrills';
-import { shuffleDrill } from '../services/drillUtils';
+import { checkTyped, isOrderCorrect, shuffleDrill, type TypedResult } from '../services/drillUtils';
 import { generateAIDrillsBatch } from '../services/gemini';
+import { solvedCount, unitDrills, unitTarget } from '../services/unitGate';
+import { isUnitReviewDue, reviewTaskId } from '../services/unitReview';
 import type { DrillItem, DrillMode, LevelFilter, TabId } from '../types';
 import { FocusShell } from './FocusShell';
 import { German } from './German';
+import { TypeAnswer } from './TypeAnswer';
 
 const MODES: { id: DrillMode; label: string; short: string; desc: string }[] = [
   { id: 'order', label: 'Ordenar frases', short: 'Orden V2', desc: 'Coloca el verbo en su sitio: posición 2 o final' },
@@ -20,17 +23,21 @@ const MODES: { id: DrillMode; label: string; short: string; desc: string }[] = [
     desc: 'obwohl y trotzdem, activa y pasiva, du y Sie'
   },
   { id: 'error_hunt', label: 'Cazar el error', short: 'Error', desc: 'Los fallos típicos de hispanohablantes' },
-  { id: 'verb_prep', label: 'Verbo + preposición', short: 'Verbo+Prep', desc: 'warten auf, denken an, träumen von…' }
+  { id: 'verb_prep', label: 'Verbo + preposición', short: 'Verbo+Prep', desc: 'warten auf, denken an, träumen von…' },
+  { id: 'type', label: 'Escribir la respuesta', short: 'Escribir', desc: 'Sin opciones: la forma correcta, con el teclado' }
 ];
 
 const MORE: { tab: TabId; label: string; desc: string }[] = [
   { tab: 'dictation', label: 'Dictado', desc: 'Escucha y escribe 5 frases' },
   { tab: 'speaking', label: 'Hablar un minuto', desc: 'Grábate y corrige la pronunciación' },
+  { tab: 'writing', label: 'Escribir un texto corto', desc: 'Correos y opiniones como en Schreiben' },
   { tab: 'swiss', label: 'Vida en Suiza', desc: 'Situaciones reales y suizo alemán' }
 ];
 
 /** Respuestas que forman una ronda en la barra de progreso. */
 const ROUND = 10;
+/** Ejercicios propios de la unidad que cuentan como repaso, si tiene tantos. */
+const REVIEW_ROUND = 5;
 
 interface Props {
   initialUnitFilter?: string | null;
@@ -49,13 +56,30 @@ interface DrillRequest {
   cursor: number;
 }
 
-function pickDrill(aiDrills: DrillItem[], { mode, level, unitId, cursor }: DrillRequest): DrillItem {
+/** Los ejercicios escritos empiezan cada vez por un sitio distinto, porque no se generan nuevos. */
+const TYPE_OFFSET = Math.floor(Math.random() * 1000);
+
+function pickDrill(
+  aiDrills: DrillItem[],
+  solved: string[],
+  { mode, level, unitId, cursor }: DrillRequest
+): DrillItem {
   const curated = [...aiDrills, ...STATIC_DRILLS].filter(
     (d) => (!mode || d.mode === mode) && (unitId ? d.unitId === unitId : level === 'mixed' || d.level === level)
   );
 
-  // Con una unidad elegida, primero todos sus ejercicios; después se intercalan variaciones nuevas.
-  if (unitId && cursor < curated.length) return shuffleDrill(curated[cursor]);
+  // Con una unidad elegida solo salen sus ejercicios, y primero los que aún no se han acertado.
+  if (unitId && curated.length > 0) {
+    const queue = [
+      ...curated.filter((d) => !solved.includes(d.id)),
+      ...curated.filter((d) => solved.includes(d.id))
+    ];
+    return shuffleDrill(queue[cursor % queue.length]);
+  }
+  if (mode === 'type') {
+    const pool = curated.length > 0 ? curated : STATIC_DRILLS.filter((d) => d.mode === 'type');
+    return pool[(TYPE_OFFSET + cursor) % pool.length];
+  }
   if (curated.length > 0 && cursor % 2 === 0) {
     return shuffleDrill(curated[Math.floor(cursor / 2) % curated.length]);
   }
@@ -71,13 +95,17 @@ export function GymView({
   onOpenSettings,
   onNavigate
 }: Props) {
-  const { state, speak, logError, recordPractice, addAIDrills, markUnitStudied, showToast } = useAppStore();
+  const { state, speak, logError, recordPractice, addAIDrills, recordUnitSolved, showToast } = useAppStore();
   const [level, setLevel] = useState<LevelFilter>(initialLevel || 'mixed');
   const [unitFilter, setUnitFilter] = useState<string | null>(initialUnitFilter || null);
   // Al entrar desde una unidad se practican todos sus tipos hasta que se elige una pestaña.
   const [anyMode, setAnyMode] = useState(Boolean(initialUnitFilter));
+  // Se fijan al entrar para que la cola no cambie de orden a mitad de la práctica.
+  const [solvedAtStart, setSolvedAtStart] = useState<string[]>(
+    () => state.unitProgress[initialUnitFilter || '']?.solvedDrills || []
+  );
   const [current, setCurrent] = useState<DrillItem>(() =>
-    pickDrill(state.aiDrills, {
+    pickDrill(state.aiDrills, solvedAtStart, {
       mode: initialUnitFilter ? null : initialMode || 'order',
       level: initialLevel || 'mixed',
       unitId: initialUnitFilter || null,
@@ -91,6 +119,7 @@ export function GymView({
   const [totalAnswered, setTotalAnswered] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [typed, setTyped] = useState<{ text: string; result: TypedResult } | null>(null);
   const [orderedTokens, setOrderedTokens] = useState<string[]>([]);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
   const [selectedWordIdx, setSelectedWordIdx] = useState<number | null>(null);
@@ -100,6 +129,7 @@ export function GymView({
   const resetRound = useCallback(() => {
     setRevealed(false);
     setIsCorrect(false);
+    setTyped(null);
     setOrderedTokens([]);
     setSelectedOpt(null);
     setSelectedWordIdx(null);
@@ -107,7 +137,7 @@ export function GymView({
 
   const showDrill = (request: DrillRequest) => {
     setPoolCursor(request.cursor);
-    setCurrent(pickDrill(state.aiDrills, request));
+    setCurrent(pickDrill(state.aiDrills, solvedAtStart, request));
     resetRound();
   };
 
@@ -115,8 +145,13 @@ export function GymView({
     showDrill({ mode: anyMode && unitFilter ? null : mode, level, unitId: unitFilter, cursor: poolCursor + 1 });
 
   const handleModeChange = (nextMode: DrillMode) => {
+    const solved = state.unitProgress[unitFilter || '']?.solvedDrills || [];
+    const request: DrillRequest = { mode: nextMode, level, unitId: unitFilter, cursor: 0 };
     setAnyMode(false);
-    showDrill({ mode: nextMode, level, unitId: unitFilter, cursor: 0 });
+    setSolvedAtStart(solved);
+    setPoolCursor(0);
+    setCurrent(pickDrill(state.aiDrills, solved, request));
+    resetRound();
     setPracticing(true);
   };
 
@@ -132,9 +167,19 @@ export function GymView({
     setIsCorrect(ok);
     setTotalAnswered((t) => t + 1);
     if (totalAnswered + 1 === ROUND) recordPractice('gym');
+    // Al terminar los ejercicios de una unidad que tocaba repasar, el repaso queda hecho.
+    if (unitFilter && isUnitReviewDue(state, unitFilter)) {
+      const own = unitDrills(unitFilter).length;
+      if (totalAnswered + 1 === Math.min(REVIEW_ROUND, Math.max(1, own))) {
+        recordPractice(reviewTaskId(unitFilter));
+        showToast('Repaso de la unidad hecho');
+      }
+    }
     if (ok) {
       setStreak((s) => s + 1);
-      if (unitFilter && current.unitId === unitFilter) markUnitStudied(unitFilter, undefined, 100);
+      if (unitFilter && unitDrills(unitFilter).some((d) => d.id === current.id)) {
+        recordUnitSolved(unitFilter, current.id);
+      }
     } else {
       setStreak(0);
       logError({
@@ -152,7 +197,7 @@ export function GymView({
   const handleCheckOrder = () => {
     const userStr = orderedTokens.join(' ');
     const targetStr = (current.answerTokens || []).join(' ');
-    finalizeAnswer(userStr === targetStr, userStr, targetStr);
+    finalizeAnswer(isOrderCorrect(current, orderedTokens), userStr, targetStr);
   };
 
   const handleSelectOption = (opt: string) => {
@@ -168,6 +213,13 @@ export function GymView({
     const ok = idx === current.wrongIndex;
     const words = current.sentenceWords || [];
     finalizeAnswer(ok, words[idx] || '', `${current.correctedWord || ''} (${words.join(' ')})`);
+  };
+
+  const handleType = (text: string) => {
+    if (revealed) return;
+    const result = checkTyped(current, text);
+    setTyped({ text, result });
+    finalizeAnswer(result !== 'wrong', text, current.correctAnswer || '');
   };
 
   const handleGenerateAI = async () => {
@@ -277,7 +329,7 @@ export function GymView({
         </button>
 
         <section className="space-y-3">
-          <h2 className="text-xl font-bold">Escuchar y hablar</h2>
+          <h2 className="text-xl font-bold">Escuchar, hablar y escribir</h2>
           <div className="space-y-2">
             {MORE.map((item) => (
               <button key={item.tab} onClick={() => onNavigate(item.tab)} className="signpost">
@@ -316,7 +368,11 @@ export function GymView({
               />
             ))}
           </div>
-          <span className="shrink-0 font-bold">{streak} seguidas</span>
+          <span className="shrink-0 font-bold">
+            {activeUnit && !state.unitProgress[activeUnit.id]?.completed
+              ? `${Math.min(solvedCount(state.unitProgress[activeUnit.id]), unitTarget(activeUnit.id))} de ${unitTarget(activeUnit.id)} aciertos`
+              : `${streak} seguidas`}
+          </span>
         </>
       }
     >
@@ -453,8 +509,11 @@ export function GymView({
           </div>
         )}
 
+        {/* Escribir la respuesta */}
+        {current.mode === 'type' && <TypeAnswer key={`${current.id}-${poolCursor}`} disabled={revealed} onSubmit={handleType} />}
+
         {/* Elegir una opción */}
-        {current.options && current.mode !== 'order' && current.mode !== 'error_hunt' && (
+        {current.options && current.mode !== 'order' && current.mode !== 'error_hunt' && current.mode !== 'type' && (
           <div className="grid gap-2.5">
             {current.options.map((opt) => {
               const target = current.correctAnswer || current.clozeAnswers?.[0];
@@ -516,6 +575,12 @@ export function GymView({
                     Se dice <span lang="de">{current.correctedWord}</span>
                   </p>
                 )}
+                {current.mode === 'type' && (
+                  <p className="text-xl font-semibold">
+                    <German>{current.correctAnswer || ''}</German>
+                  </p>
+                )}
+                {typed?.result === 'case' && <p className="font-semibold">Cuidado con las mayúsculas: en el examen cuentan.</p>}
                 <p>{current.explanation}</p>
               </div>
             </div>

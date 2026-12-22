@@ -11,13 +11,17 @@ export const EXAM_MODEL_4: ExamModel = assignExamIds({
     durationMin: 65,
     t1: {
       title: 'Blogbeitrag: Mit dem Nachtzug nach Rom',
-      text: `Liebe Reisefreunde! Dieses Jahr haben mein Mann und ich beschlossen, nicht mehr zu fliegen. Trotzdem wollten wir unbedingt nach Italien. Also haben wir den Nachtzug von München nach Rom gebucht, und zwar ein Abteil mit zwei Betten.
+      text: `Liebe Reisefreunde! Dieses Jahr haben mein Mann und ich beschlossen, nicht mehr zu fliegen. Trotzdem wollten wir unbedingt nach Italien. Also haben wir den Nachtzug von München nach Rom gebucht, und zwar ein Abteil mit zwei Betten. Unsere Kinder haben uns für verrückt erklärt. „Mit dem Flugzeug seid ihr in neunzig Minuten da!“, haben sie gesagt.
 
-Um kurz nach acht ging es los. Der Zug war ziemlich voll, aber sehr sauber. Zum Glück hatten wir belegte Brote dabei, denn einen Speisewagen gab es nicht. Geschlafen habe ich am Anfang schlecht, weil der Zug oft gebremst hat. Mein Mann dagegen hat überhaupt nichts gehört und bis zum Frühstück durchgeschlafen.
+Um kurz nach acht ging es los. Der Zug war ziemlich voll, aber sehr sauber. Das Abteil war kleiner als auf den Fotos im Internet, und für unsere beiden Koffer gab es kaum Platz. Zum Glück hatten wir belegte Brote dabei, denn einen Speisewagen gab es nicht. Wir haben am Fenster gegessen und zugesehen, wie es draußen langsam dunkel wurde.
+
+Geschlafen habe ich am Anfang schlecht, weil der Zug oft gebremst hat. Einmal standen wir fast eine Stunde an einem kleinen Bahnhof, und niemand wusste, warum. Mein Mann dagegen hat überhaupt nichts gehört und bis zum Frühstück durchgeschlafen.
 
 Am Morgen brachte uns ein freundlicher Mitarbeiter Kaffee und Brötchen ans Bett. Draußen sah man schon das Meer! Mit nur zwanzig Minuten Verspätung kamen wir mitten in der Stadt an und konnten sofort losgehen. Unser Hotel war nur fünf Minuten vom Bahnhof entfernt.
 
-War die Reise teuer? Ja, wir haben etwas mehr bezahlt als für einen Flug. Dafür haben wir eine Hotelnacht gespart. Auf dem Rückweg sind wir tagsüber gefahren, um die Alpen zu sehen. Das war fast noch schöner als Rom selbst.
+War die Reise teuer? Ja, wir haben etwas mehr bezahlt als für einen Flug. Dafür haben wir eine Hotelnacht gespart, und der Bus zum Flughafen kostet ja auch Geld. Für uns ist die Rechnung also in Ordnung.
+
+Auf dem Rückweg sind wir tagsüber gefahren, um die Alpen zu sehen. Wir mussten zweimal umsteigen und waren den ganzen Tag unterwegs, aber der Blick aus dem Fenster war fast noch schöner als Rom selbst. Neben uns saß eine Familie aus Bologna, mit der wir Karten gespielt haben.
 
 Nächstes Jahr wollen wir nach Schweden. Hat jemand von euch Tipps?
 
@@ -34,7 +38,13 @@ Eure Bettina`,
     t2: {
       article1: {
         title: 'Artikel 1: Zu gut für die Tonne',
-        text: `Jeden Abend werfen Bäckereien und Restaurants Lebensmittel weg, die noch gut sind. Dagegen wollen Mara Vogt und Emil Sander aus Dresden etwas tun. Seit März betreiben sie den Laden „Restlos“, in dem sie Brot vom Vortag, Gemüse mit kleinen Fehlern und Joghurt kurz vor dem Ablaufdatum verkaufen. Feste Preise gibt es nicht: Jeder bezahlt, was er kann und möchte. „Am Anfang hatten wir Angst, dass die Leute nur ein paar Cent geben“, sagt Emil Sander. „Aber die meisten sind erstaunlich großzügig.“ Von den Einnahmen können die beiden die Miete bezahlen, aber noch keinen Lohn. Mara arbeitet deshalb vormittags weiter in einer Apotheke. Im Herbst möchten sie zusätzlich Kochkurse anbieten, um zu zeigen, was man aus Resten machen kann.`,
+        text: `Jeden Abend werfen Bäckereien und Restaurants Lebensmittel weg, die noch gut sind. Dagegen wollen Mara Vogt und Emil Sander aus Dresden etwas tun. Seit März betreiben sie den Laden „Restlos“, in dem sie Brot vom Vortag, Gemüse mit kleinen Fehlern und Joghurt kurz vor dem Ablaufdatum verkaufen. Jeden Morgen um sechs fahren sie mit einem alten Lieferwagen zu zwanzig Betrieben und holen ab, was sonst im Müll landen würde.
+
+Feste Preise gibt es nicht: Jeder bezahlt, was er kann und möchte. „Am Anfang hatten wir Angst, dass die Leute nur ein paar Cent geben“, sagt Emil Sander. „Aber die meisten sind erstaunlich großzügig.“ Zu den Kunden gehören Studierende, die sparen müssen, genauso wie Familien, denen die Umwelt wichtig ist. Nur wer mehr als zwei Taschen füllen möchte, wird gebeten, auch an die anderen zu denken. Geöffnet ist der Laden von Dienstag bis Samstag, und zwar so lange, bis alles weg ist.
+
+Was es zu kaufen gibt, weiß man vorher nie. An manchen Tagen liegen im Laden fünfzig Brote, an anderen nur Karotten. Viele Kunden finden genau das spannend und kochen spontan etwas Neues.
+
+Von den Einnahmen können die beiden die Miete bezahlen, aber noch keinen Lohn. Mara arbeitet deshalb vormittags weiter in einer Apotheke. Im Herbst möchten sie zusätzlich Kochkurse anbieten, um zu zeigen, was man aus Resten machen kann.`,
         items: [
           mc('a', 'Was verkauft der Laden?', ['Lebensmittel, die andere wegwerfen würden.', 'Bio-Produkte von Bauern.', 'Fertige Gerichte aus Restaurants.'], 'Pan del día anterior, verdura con defectos, yogures a punto de caducar.'),
           mc('b', 'Was ist bei „Restlos“ besonders?', ['Man muss Mitglied sein.', 'Die Kunden entscheiden selbst über den Preis.', 'Alles kostet einen Euro.'], '"Jeder bezahlt, was er kann und möchte".'),
@@ -43,7 +53,13 @@ Eure Bettina`,
       },
       article2: {
         title: 'Artikel 2: Ferien ohne Koffer',
-        text: `Wer mit der Bahn verreist, muss oft schwere Koffer tragen. Eine Region in Graubünden hat dafür jetzt eine Lösung gefunden. Seit diesem Sommer können Gäste dort Wanderschuhe, Regenjacken, Rucksäcke und sogar Kinderwagen im Hotel ausleihen. „Viele Besucher kommen aus der Stadt und benutzen ihre Wanderschuhe nur einmal im Jahr“, erklärt Tourismuschef Andri Caduff. Die Ausrüstung wird bei der Buchung bestellt und liegt bei der Ankunft im Zimmer bereit. Für Gäste, die mit dem Zug anreisen, ist der Service gratis; Autofahrer bezahlen 25 Franken. Damit will die Region erreichen, dass weniger Autos ins Tal fahren. Ob das klappt, ist noch offen: Bis jetzt haben zwar viele Gäste das Angebot genutzt, die meisten von ihnen kamen aber trotzdem mit dem Auto.`,
+        text: `Wer mit der Bahn verreist, muss oft schwere Koffer tragen. Eine Region in Graubünden hat dafür jetzt eine Lösung gefunden. Seit diesem Sommer können Gäste dort Wanderschuhe, Regenjacken, Rucksäcke und sogar Kinderwagen im Hotel ausleihen. „Viele Besucher kommen aus der Stadt und benutzen ihre Wanderschuhe nur einmal im Jahr“, erklärt Tourismuschef Andri Caduff.
+
+Die Ausrüstung wird bei der Buchung bestellt und liegt bei der Ankunft im Zimmer bereit. Passt eine Größe nicht, bringt das Hotel innerhalb einer Stunde Ersatz. Am Ende der Ferien lässt man alles einfach im Zimmer liegen. Gereinigt und repariert werden die Sachen von einer kleinen Firma im Dorf, die dafür drei neue Mitarbeiter eingestellt hat. Auch die Sportgeschäfte im Ort machen mit und verkaufen der Region ihre Sachen günstiger.
+
+Für Gäste, die mit dem Zug anreisen, ist der Service gratis; Autofahrer bezahlen 25 Franken. Damit will die Region erreichen, dass weniger Autos ins Tal fahren. Im letzten Sommer standen sie an manchen Tagen kilometerlang im Stau, und die Einwohner beschwerten sich über Lärm und schlechte Luft.
+
+Ob das klappt, ist noch offen: Bis jetzt haben zwar viele Gäste das Angebot genutzt, die meisten von ihnen kamen aber trotzdem mit dem Auto. Caduff bleibt optimistisch. „Gewohnheiten ändert man nicht in einem Sommer“, sagt er. Im Winter sollen auch Skischuhe und Helme dazukommen.`,
         items: [
           mc('b', 'Für wen ist das Angebot besonders praktisch?', ['Für Leute, die in den Bergen wohnen.', 'Für Leute, die selten wandern.', 'Für professionelle Sportler.'], 'Muchos usan las botas "nur einmal im Jahr".'),
           mc('a', 'Wer bezahlt nichts für den Service?', ['Gäste, die mit der Bahn kommen.', 'Familien mit Kindern.', 'Alle Hotelgäste.'], '"Für Gäste, die mit dem Zug anreisen, ist der Service gratis".'),
@@ -123,9 +139,9 @@ Eure Bettina`,
       ),
       clip(
         'Ansage 4: Radiowerbung',
-        line('A', 'Sprecher', 'Reparieren statt wegwerfen! Am Samstag öffnet das Repair-Café im Kulturhaus wieder seine Türen. Bringen Sie Ihre kaputten Lampen, Radios oder Hosen mit, unsere Freiwilligen helfen Ihnen beim Reparieren. Das kostet nichts, wir freuen uns aber über eine kleine Spende. Für große Geräte wie Waschmaschinen haben wir leider keinen Platz.'),
-        rf('F', 'Man muss für die Reparatur einen festen Preis bezahlen.', 'Es gratis; solo se agradece un donativo.'),
-        mc('b', 'Was kann man nicht mitbringen?', ['Kleidung.', 'Eine Waschmaschine.', 'Ein Radio.'], 'No hay sitio para aparatos grandes.')
+        line('A', 'Sprecher', 'Suchen Sie etwas Besonderes? Am Samstag findet im Stadtpark wieder der große Flohmarkt statt. Von neun bis sechzehn Uhr finden Sie dort Bücher, Lampen, Spielzeug und vieles mehr. Der Eintritt ist frei. Möchten Sie selbst etwas verkaufen? Dann melden Sie sich bis Donnerstag auf unserer Webseite an. Neue Waren und Lebensmittel sind nicht erlaubt.'),
+        rf('F', 'Die Besucher müssen Eintritt bezahlen.', '"Der Eintritt ist frei".'),
+        mc('b', 'Was darf man auf dem Flohmarkt nicht verkaufen?', ['Alte Bücher.', 'Selbst gebackenen Kuchen.', 'Gebrauchtes Spielzeug.'], '"Neue Waren und Lebensmittel sind nicht erlaubt".')
       ),
       clip(
         'Ansage 5: Nachricht vom Reisebüro',
@@ -137,11 +153,13 @@ Eure Bettina`,
     t2: {
       title: 'Einführung in einen Kletterkurs (Monolog)',
       lines: [
-        line('Narrator', 'Kursleiter Beat', 'Hallo zusammen und willkommen im Kletterzentrum! Ich heiße Beat und begleite euch die nächsten sechs Wochen. Wir treffen uns immer mittwochs. Nur der letzte Kurstag ist ein Samstag, denn da klettern wir draußen am Felsen.'),
-        line('Narrator', 'Kursleiter Beat', 'Zuerst zur Ausrüstung: Seile und Helme bekommt ihr von uns. Kletterschuhe könnt ihr an der Kasse für vier Franken leihen. Kauft bitte noch keine eigenen. Viele merken nach dem Kurs, dass sie eine andere Größe brauchen.'),
-        line('Narrator', 'Kursleiter Beat', 'Das Wichtigste ist die Sicherheit. Bevor jemand losklettert, kontrolliert ihr euch immer gegenseitig. Das gilt auch für mich. Die meisten Unfälle passieren nämlich nicht den Anfängern, sondern den Erfahrenen, weil sie nicht mehr aufpassen.'),
-        line('Narrator', 'Kursleiter Beat', 'Bitte esst direkt vor dem Training nichts Schweres. Eine Banane ist in Ordnung. Wasser könnt ihr jederzeit am Brunnen neben der Garderobe holen.'),
-        line('Narrator', 'Kursleiter Beat', 'Wenn ihr einmal nicht kommen könnt, schreibt mir eine Nachricht. Ihr könnt die Stunde dann im nächsten Kurs nachholen, das Geld gibt es aber nicht zurück. Alles klar? Dann wärmen wir uns jetzt auf!')
+        line('Narrator', 'Kursleiter Beat', 'Hallo zusammen und willkommen im Kletterzentrum! Ich heiße Beat und begleite euch die nächsten sechs Wochen. Hier sagen übrigens alle Du, ich hoffe, das ist für euch in Ordnung. Wir treffen uns immer mittwochs um halb sieben. Nur der letzte Kurstag ist ein Samstag, denn da klettern wir draußen am Felsen. Wenn es regnet, verschieben wir das um eine Woche.'),
+        line('Narrator', 'Kursleiter Beat', 'Zuerst zur Ausrüstung: Seile und Helme bekommt ihr von uns. Kletterschuhe könnt ihr an der Kasse für vier Franken leihen. Kauft bitte noch keine eigenen. Viele merken nach dem Kurs, dass sie eine andere Größe brauchen, und dann stehen die teuren Schuhe im Schrank. Zieht am besten eine bequeme Hose an und lasst Ketten und Ringe zu Hause.'),
+        line('Narrator', 'Kursleiter Beat', 'Das Wichtigste ist die Sicherheit. Bevor jemand losklettert, kontrolliert ihr euch immer gegenseitig: Ist der Knoten richtig? Ist alles geschlossen? Das gilt auch für mich. Die meisten Unfälle passieren nämlich nicht den Anfängern, sondern den Erfahrenen, weil sie nicht mehr aufpassen. Telefonieren und Sichern geht gar nicht zusammen. Das Handy bleibt also in der Garderobe.'),
+        line('Narrator', 'Kursleiter Beat', 'Vielleicht hat jemand von euch ein bisschen Angst vor der Höhe. Das ist völlig normal und kein Grund, sich zu schämen. Niemand muss am ersten Tag bis ganz nach oben. Klettert so weit, wie ihr euch wohlfühlt, und sagt mir, wenn ihr eine Pause braucht. Ihr werdet sehen: Beim dritten Mal ist es schon viel leichter. Eine Frau aus dem letzten Kurs wollte zuerst nicht höher als zwei Meter klettern. Heute ist sie öfter hier als ich!'),
+        line('Narrator', 'Kursleiter Beat', 'Bitte esst direkt vor dem Training nichts Schweres. Eine Banane ist in Ordnung. Wasser könnt ihr jederzeit am Brunnen neben der Garderobe holen. Morgen werdet ihr wahrscheinlich eure Arme spüren. Dagegen hilft ein warmes Bad, und nach zwei Tagen ist alles wieder gut.'),
+        line('Narrator', 'Kursleiter Beat', 'Mit eurer Kurskarte dürft ihr auch an den anderen Tagen in die Halle, aber nur in den unteren Bereich ohne Seil. Dort gibt es dicke Matten und viele leichte Routen. Am ruhigsten ist es am Vormittag. Am Wochenende wird es dagegen oft sehr voll. Wer möchte, kann nach dem Kurs noch mit uns etwas trinken gehen. Gleich nebenan ist ein nettes kleines Lokal.'),
+        line('Narrator', 'Kursleiter Beat', 'Wenn ihr einmal nicht kommen könnt, schreibt mir eine Nachricht. Ihr könnt die Stunde dann im nächsten Kurs nachholen, das Geld gibt es aber nicht zurück. Meine Nummer steht auf dem Blatt, das ihr am Eingang bekommen habt. Alles klar? Dann wärmen wir uns jetzt auf!')
       ],
       items: [
         mc('b', 'Was ist am letzten Kurstag anders?', ['Es gibt eine Prüfung.', 'Der Kurs findet im Freien statt.', 'Ein anderer Lehrer kommt.'], '"da klettern wir draußen am Felsen".'),

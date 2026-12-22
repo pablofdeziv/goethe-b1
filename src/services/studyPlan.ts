@@ -2,6 +2,7 @@ import { COURSE_UNITS } from '../data/units';
 import type { ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPlan, UserPersistedState } from '../types';
 import { countSessions, daysUntil, scheduleOf, sessionsPerWeek, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
+import { completedDate, isUnitReviewDue, nextUnitReview, reviewTaskId } from './unitReview';
 
 export interface ExamSession {
   date: string;
@@ -27,6 +28,8 @@ const HOURS_TO_B1: Record<StartLevel, [number, number]> = {
 };
 
 const EXAM_MODULES: ExamAttempt['module'][] = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
+/** Orden de los simulacros: alterna comprensión y producción. */
+const EXAM_ROTATION: ExamAttempt['module'][] = ['lesen', 'schreiben', 'hoeren', 'sprechen'];
 const MODULE_LABELS: Record<ExamAttempt['module'], string> = {
   lesen: 'Lesen',
   hoeren: 'Hören',
@@ -39,6 +42,9 @@ const MODULE_MINUTES: Record<ExamAttempt['module'], number> = { lesen: 65, hoere
 const FINAL_DAYS = 21;
 const CARDS_PER_DAY = 20;
 const CARDS_WHEN_SPACED = 30;
+/** Texto corto semanal, aparte de los simulacros de Schreiben. */
+const WRITING_MINUTES = 15;
+const REVIEW_MINUTES = 10;
 /** A partir de este tiempo diario caben dos unidades, o un simulacro cada día al final. */
 const PLENTY_MINUTES = 90;
 
@@ -158,48 +164,88 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     cardsToday >= cardsGoal
   );
 
-  // 2. Gramática: las unidades terminadas hoy y las siguientes pendientes, salvo los días de simulacro.
+  // 2. Reparto de sesiones: una de simulacro por ciclo, una con escritura y el resto entre unidades y repaso.
   const finalStretch = daysLeft <= FINAL_DAYS;
   const plenty = plan.minutesPerDay >= PLENTY_MINUTES;
   // Un simulacro por semana: los domingos si se estudia a diario; si no, cada tantas sesiones.
   const examEvery = Math.max(2, Math.round(perWeek));
-  const isExamSession = perWeek === 7 ? toDate(today).getDay() === 0 : sessionsLeft % examEvery === 0;
-  const examToday = finalStretch ? plenty || sessionsLeft % 2 === 0 : isExamSession;
+  const cycle = Math.floor(sessionsLeft / examEvery);
+  const position = perWeek === 7 ? toDate(today).getDay() : sessionsLeft % examEvery;
+  const examToday = finalStretch ? plenty || sessionsLeft % 2 === 0 : position === 0;
+  // Con dos sesiones por semana o menos, la sesión libre alterna entre unidad y práctica.
+  const practiceSession = examEvery === 2 ? cycle % 2 === 1 : position % 2 === 0;
+  const writingToday = !examToday && practiceSession && position <= 2;
+
   if (!examToday) {
-    const doneToday = COURSE_UNITS.filter((u) => {
-      const progress = state.unitProgress[u.id];
-      return progress?.completed && isToday(progress.lastStudiedAt);
-    });
-    [...doneToday, ...pendingUnits(state, plan.startLevel)].slice(0, plenty ? 2 : 1).forEach((unit) => {
+    if (writingToday) {
+      add('writing', 'Escribe un texto corto', 'Un correo o una opinión, como en el examen', WRITING_MINUTES, { view: 'writing' });
+    }
+
+    const perSession = plenty ? 2 : 1;
+    const doneToday = COURSE_UNITS.filter((u) => completedDate(state.unitProgress[u.id]) === today);
+    const pending = pendingUnits(state, plan.startLevel);
+    // Si hay margen, las unidades van en sesiones alternas y dejan sitio para repasar y practicar.
+    const unitShare = examEvery === 2 ? 1 / 4 : Math.floor(examEvery / 2) / examEvery;
+    const sessionsBeforeFinal = sessionsLeft - (FINAL_DAYS / 7) * perWeek;
+    const hasMargin = pending.length + doneToday.length <= sessionsBeforeFinal * unitShare * perSession;
+    const newUnits = hasMargin && practiceSession ? 0 : perSession;
+    const units = [...doneToday, ...pending].slice(0, Math.max(newUnits, doneToday.length));
+    units.forEach((unit) => {
+      const minutes = Math.min(left >= 30 ? 30 : 25, unit.estimatedMin + 5);
+      // La escritura tiene prioridad: si no caben las dos, la unidad pasa a la próxima sesión.
+      if (writingToday && left < minutes && !doneToday.includes(unit)) return;
       add(
         `unit:${unit.id}`,
         `${unit.code} · ${unit.title}`,
         'Lee la unidad y haz sus ejercicios',
-        Math.min(25, unit.estimatedMin + 5),
+        minutes,
         { view: 'unit', unitId: unit.id },
         doneToday.includes(unit)
       );
     });
   }
 
-  // 3. Simulacro: uno por semana y, en la recta final, en cada sesión o en una sí y otra no según el tiempo disponible, empezando por lo más flojo.
+  // 3. Simulacro: los cuatro módulos por turno, porque se aprueban por separado, y un quinto turno para el más flojo.
   // El orden se calcula sin los intentos de hoy, para que la tarea no cambie al terminarla.
   if (examToday && left >= 10) {
     const past = state.examHistory.filter((a) => !isToday(a.completedAt));
-    const order = modulesByWeakness(past);
-    const module = order[Math.floor(sessionsLeft / (!finalStretch ? examEvery : plenty ? 1 : 2)) % 2];
+    const turn = finalStretch ? Math.floor(sessionsLeft / (plenty ? 1 : 2)) : cycle;
+    const extraTurn = turn % (EXAM_MODULES.length + 1) === EXAM_MODULES.length;
+    const module = extraTurn ? modulesByWeakness(past)[0] : EXAM_ROTATION[turn % (EXAM_MODULES.length + 1)];
     const fullTime = left >= MODULE_MINUTES[module];
     add(
       module,
       `Simulacro de ${MODULE_LABELS[module]}`,
-      fullTime ? 'Es uno de tus módulos más flojos' : 'Haz una parte hoy; se guarda para seguir en la próxima sesión',
+      !fullTime
+        ? 'Haz una parte hoy; se guarda para seguir en la próxima sesión'
+        : extraTurn
+          ? 'Es tu módulo más flojo'
+          : 'Cada módulo se aprueba por separado',
       fullTime ? MODULE_MINUTES[module] : left,
       { view: 'simulator' },
       state.examHistory.some((a) => a.module === module && isToday(a.completedAt))
     );
   }
 
-  // 4. El resto del tiempo rota entre destrezas para no dejar ninguna atrás.
+  // 4. Repaso de unidades terminadas: vuelven a los 7, 21 y 60 días, primero la que más tiempo lleva esperando.
+  if (left >= REVIEW_MINUTES) {
+    const due = COURSE_UNITS.filter((u) => isUnitReviewDue(state, u.id, today)).sort((a, b) =>
+      nextUnitReview(state, a.id, today)!.localeCompare(nextUnitReview(state, b.id, today)!)
+    );
+    // La que se ha repasado hoy desde el curso cuenta aunque no fuera la primera.
+    const [unit] = [...due.filter((u) => log.includes(reviewTaskId(u.id))), ...due];
+    if (unit) {
+      add(
+        reviewTaskId(unit.id),
+        `Repaso de ${unit.code} · ${unit.title}`,
+        'Relee la unidad y repite sus ejercicios',
+        REVIEW_MINUTES,
+        { view: 'unit', unitId: unit.id }
+      );
+    }
+  }
+
+  // 5. El resto del tiempo rota entre destrezas para no dejar ninguna atrás.
   const skills: [string, string, string, number, PlanTarget][] = [
     ['dictation', 'Dictado corto', 'Escucha y escribe 5 frases', 10, { view: 'dictation' }],
     ['speaking', 'Habla un minuto', 'Grábate con el tema del día', 10, { view: 'speaking' }],

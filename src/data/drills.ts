@@ -1,6 +1,7 @@
 import type { DrillItem } from '../types';
+import { UNIT_DRILLS } from './unitDrills';
 
-export const STATIC_DRILLS: DrillItem[] = [
+const BASE_DRILLS: DrillItem[] = [
   // --- ORDER (Tap-to-Order) ---
   {
     id: 'ord-1',
@@ -9,8 +10,12 @@ export const STATIC_DRILLS: DrillItem[] = [
     unitId: 'bridge',
     errorCategory: 'E',
     prompt: 'Hoy aprendo alemán dos horas en casa.',
-    tokens: ['zu Hause.', 'Heute', 'zwei Stunden', 'ich', 'Deutsch', 'lerne'],
-    answerTokens: ['Heute', 'lerne', 'ich', 'zwei Stunden', 'Deutsch', 'zu Hause.'],
+    tokens: ['zu Hause', 'Heute', 'zwei Stunden', 'ich', 'Deutsch', 'lerne'],
+    answerTokens: ['Heute', 'lerne', 'ich', 'zwei Stunden', 'Deutsch', 'zu Hause'],
+    altAnswers: [
+      ['Heute', 'lerne', 'ich', 'zu Hause', 'zwei Stunden', 'Deutsch'],
+      ['Heute', 'lerne', 'ich', 'zwei Stunden', 'zu Hause', 'Deutsch']
+    ],
     audioText: 'Heute lerne ich zwei Stunden Deutsch zu Hause.',
     explanation: 'Regla V2: al empezar con "Heute", el verbo "lerne" va en posición 2 y el sujeto "ich" pasa detrás.'
   },
@@ -370,7 +375,7 @@ export const STATIC_DRILLS: DrillItem[] = [
     level: 'B1',
     unitId: 'u17',
     errorCategory: 'G',
-    prompt: 'Toca el pronombre relativo erróneo (femenino Dativo? No, Akk).',
+    prompt: 'Toca el pronombre relativo erróneo.',
     sentenceWords: ['Die', 'Stelle,', 'den', 'ich', 'gefunden', 'habe,', 'ist', 'spannend.'],
     wrongIndex: 2,
     correctedWord: 'die',
@@ -389,10 +394,10 @@ export const STATIC_DRILLS: DrillItem[] = [
     prompt: 'Postularse a un puesto de trabajo',
     clozeParts: ['Ich bewerbe mich ', ' die Stelle.'],
     clozeAnswers: ['um'],
-    options: ['um (+ Akk)', 'für (+ Akk)', 'auf (+ Akk)', 'an (+ Dat)'],
+    options: ['um (+ Akk)', 'für (+ Akk)', 'nach (+ Dat)', 'an (+ Dat)'],
     correctAnswer: 'um (+ Akk)',
     audioText: 'Ich bewerbe mich um die Stelle.',
-    explanation: 'sich bewerben um + Akkusativ. Pregunta: Worum? / Respuesta: Darum.'
+    explanation: 'sich bewerben um + Akkusativ. También es correcto «auf eine Stelle». Pregunta: Worum? / Respuesta: Darum.'
   },
   {
     id: 'vp-d2',
@@ -629,7 +634,7 @@ export const STATIC_DRILLS: DrillItem[] = [
     options: ['gern', 'gut', 'viel', 'oft'],
     correctAnswer: 'gern',
     audioText: 'Am Sonntag wandere ich sehr gern.',
-    explanation: 'Con verbos/actividades se usa verbo + gern (nunca "ich mag wandern").'
+    explanation: 'Con verbos/actividades lo más natural es verbo + gern.'
   },
   {
     id: 'a1u6-1',
@@ -930,7 +935,7 @@ export const STATIC_DRILLS: DrillItem[] = [
     level: 'B1',
     unitId: 'u20',
     errorCategory: 'G',
-    prompt: 'La factura debe pagarse antes del lunes (pasiva modal).',
+    prompt: 'La factura debe pagarse el lunes como muy tarde (pasiva modal).',
     tokens: ['werden.', 'Die Rechnung', 'bis Montag', 'muss', 'bezahlt'],
     answerTokens: ['Die Rechnung', 'muss', 'bis Montag', 'bezahlt', 'werden.'],
     audioText: 'Die Rechnung muss bis Montag bezahlt werden.',
@@ -1258,3 +1263,5 @@ export const STATIC_DRILLS: DrillItem[] = [
     explanation: 'Akkusativ masculino: einen neuen Mantel.'
   }
 ];
+
+export const STATIC_DRILLS: DrillItem[] = [...BASE_DRILLS, ...UNIT_DRILLS];

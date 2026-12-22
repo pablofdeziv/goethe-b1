@@ -35,7 +35,9 @@ import { computeNextSRS, isCardDue } from '../services/srs';
 import { speakGerman as audioSpeak } from '../services/audio';
 import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
 import { buildDailyPlan } from '../services/studyPlan';
-import { keepsStreak } from '../services/studySchedule';
+import { deviceId } from '../services/deviceId';
+import { keepsStreak, studiedDays } from '../services/studySchedule';
+import { unitTarget } from '../services/unitGate';
 
 /** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
 function markDeleted(prev: UserPersistedState, id: string): Pick<UserPersistedState, 'deletedAt'> {
@@ -46,6 +48,12 @@ function addToDailyLog(prev: UserPersistedState, taskId: string): Record<string,
   const today = todayISODate();
   const done = prev.dailyLog?.[today] || [];
   return { ...prev.dailyLog, [today]: done.includes(taskId) ? done : [...done, taskId] };
+}
+
+/** La primera vez de cada día se guardan también los días que solo se deducían de otras fechas, porque esas cambian. */
+function withToday(prev: UserPersistedState, today: string): string[] {
+  if (prev.studyDays?.includes(today)) return prev.studyDays;
+  return Array.from(studiedDays(prev, today).add(today)).sort();
 }
 
 /** Las repeticiones vencen a medianoche, no 24 horas después, para que entren en la sesión del día. */
@@ -81,11 +89,14 @@ interface AppContextValue {
   dueErrors: ErrorLogEntry[];
   setStudyPlan: (plan: Omit<StudyPlan, 'updatedAt'>) => void;
   recordPractice: (taskId: string) => void;
+  addStudyTime: (seconds: number) => void;
   togglePlanTask: (taskId: string) => void;
   todayPlan: PlanTask[];
   deleteError: (errorId: string) => void;
   convertErrorToCard: (errorId: string, deckId?: DeckId) => void;
   markUnitStudied: (unitId: string, completed?: boolean, drillScore?: number) => void;
+  /** Guarda un ejercicio propio acertado; al llegar al mínimo, la unidad queda hecha. */
+  recordUnitSolved: (unitId: string, drillId: string) => void;
   recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => void;
   recordArticleAttempt: (nounKey: string, correct: boolean) => void;
   markVocabReviewed: (topicId: string, entryId: string) => void;
@@ -264,14 +275,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return {
         streakDays: Math.max(1, prev.streakDays),
         lastStudyDate: today,
-        todayReviewed: prev.todayReviewed + amount
+        todayReviewed: prev.todayReviewed + amount,
+        studyDays: withToday(prev, today)
       };
     }
     const continues = keepsStreak(prev.lastStudyDate, prev.studyPlan, today);
     return {
       streakDays: continues ? prev.streakDays + 1 : 1,
       lastStudyDate: today,
-      todayReviewed: amount
+      todayReviewed: amount,
+      studyDays: withToday(prev, today)
     };
   };
 
@@ -463,6 +476,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateState]
   );
 
+  const addStudyTime = useCallback(
+    (seconds: number) => {
+      mutateState((prev) => {
+        const today = todayISODate();
+        const device = deviceId();
+        const day = prev.studyTime?.[today] || {};
+        return {
+          ...prev,
+          studyTime: { ...prev.studyTime, [today]: { ...day, [device]: (day[device] || 0) + seconds } }
+        };
+      });
+    },
+    [mutateState]
+  );
+
   const togglePlanTask = useCallback(
     (taskId: string) => {
       mutateState((prev) => {
@@ -529,6 +557,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (unitId: string, completed?: boolean, drillScore?: number) => {
       mutateState((prev) => {
         const cur = prev.unitProgress[unitId];
+        const done = completed ?? cur?.completed ?? false;
         const stats = bumpStudyStats(prev, 1);
         return {
           ...prev,
@@ -537,7 +566,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ...prev.unitProgress,
             [unitId]: {
               unitId,
-              completed: completed ?? cur?.completed ?? false,
+              ...(cur?.solvedDrills ? { solvedDrills: cur.solvedDrills } : {}),
+              completed: done,
+              ...(done ? { completedAt: cur?.completed ? cur.completedAt || cur.lastStudiedAt : Date.now() } : {}),
               drillScore: Math.max(cur?.drillScore ?? 0, drillScore ?? 0),
               lastStudiedAt: Date.now()
             }
@@ -546,6 +577,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
     },
     [mutateState]
+  );
+
+  const recordUnitSolved = useCallback(
+    (unitId: string, drillId: string) => {
+      const cur = stateRef.current.unitProgress[unitId];
+      const known = cur?.solvedDrills || [];
+      const isNew = !known.includes(drillId);
+      // Solo se completa al cruzar el mínimo, para respetar a quien la desmarque después.
+      const passes = isNew && !cur?.completed && known.length + 1 === unitTarget(unitId);
+      mutateState((prev) => {
+        const old = prev.unitProgress[unitId];
+        const solved = old?.solvedDrills || [];
+        const now = Date.now();
+        return {
+          ...prev,
+          ...bumpStudyStats(prev, 1),
+          unitProgress: {
+            ...prev.unitProgress,
+            [unitId]: {
+              ...old,
+              unitId,
+              completed: Boolean(old?.completed) || passes,
+              ...(passes ? { completedAt: now } : {}),
+              solvedDrills: solved.includes(drillId) ? solved : [...solved, drillId],
+              drillScore: 100,
+              lastStudiedAt: now
+            }
+          }
+        };
+      });
+      if (passes) showToast('Unidad completada');
+    },
+    [mutateState, showToast]
   );
 
   const recordExamAttempt = useCallback(
@@ -767,11 +831,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     dueErrors,
     setStudyPlan,
     recordPractice,
+    addStudyTime,
     togglePlanTask,
     todayPlan,
     deleteError,
     convertErrorToCard,
     markUnitStudied,
+    recordUnitSolved,
     recordExamAttempt,
     recordArticleAttempt,
     markVocabReviewed,

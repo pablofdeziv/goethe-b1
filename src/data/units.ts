@@ -1,10 +1,9 @@
 import type { CourseUnit } from '../types';
-import { GRAMMAR_A1_UNITS } from './grammarA1';
-import { GRAMMAR_A2_UNITS } from './grammarA2';
+import { GRAMMAR_A1_UNITS as A1_UNITS } from './grammarA1';
+import { GRAMMAR_A2_UNITS as A2_UNITS } from './grammarA2';
+import { withExtras } from './unitExtras';
 
-export { GRAMMAR_A1_UNITS, GRAMMAR_A2_UNITS };
-
-export const GRAMMAR_B1_UNITS: CourseUnit[] = [
+const B1_UNITS: CourseUnit[] = [
   {
     id: 'u16',
     code: 'U16',
@@ -45,7 +44,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
           'Ambos son conectores subordinantes (verbo al final). Con "nachdem" cambia el tiempo verbal (Plusquamperfekt → Präteritum/Perfekt; Perfekt → Präsens). Con "bevor" ambos verbos pueden ir en el mismo tiempo.',
         examples: [
           { de: 'Nachdem ich gefrühstückt habe, fahre ich zur Arbeit.', es: 'Después de desayunar, voy al trabajo. (Perfekt → Präsens)' },
-          { de: 'Bevor ich eine Wohnung miete, prüfe ich die Nebenkosten.', es: 'Antes de alquilar un piso, reviso los gastos comunitarios.', swiss: 'En Suiza los gastos (Nebenkosten) se calculan aparte del Nettomiete.' }
+          { de: 'Bevor ich eine Wohnung miete, prüfe ich die Nebenkosten.', es: 'Antes de alquilar un piso, reviso los gastos comunitarios.', swiss: 'En Suiza los gastos (Nebenkosten) se calculan aparte de la Nettomiete.' }
         ]
       },
       {
@@ -84,7 +83,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
     tags: ['Passiv', 'werden', 'sein', 'Relativsätze'],
     recommendedDrillMode: 'transform',
     swissHighlight:
-      'La pasiva es clave en carteles, normas (Lesen Teil 5), trámites y anuncios laborales en Suiza: "Die Bewerbung wird online eingereicht", "Das Haus ist ab sofort vermietet".',
+      'La pasiva es clave en carteles, normas (Lesen Teil 5), trámites y anuncios laborales en Suiza: "Die Bewerbung wird online eingereicht", "Die Wohnung ist ab sofort zu vermieten".',
     sections: [
       {
         title: '1. Pasiva de proceso (werden) vs. de estado (sein)',
@@ -130,7 +129,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
         summary:
           'Usa "von + Dativ" para personas/instituciones, y "durch + Akkusativ" para causas o medios. En normas aparece mucho la pasiva modal sin sujeto.',
         examples: [
-          { de: 'Die Heizung wurde durch ein technisches Problem gestört.', es: 'La calefacción se averió por un problema técnico.' },
+          { de: 'Der Zugverkehr wurde durch ein technisches Problem gestört.', es: 'La circulación de trenes se vio afectada por un problema técnico.' },
           { de: 'Im Treppenhaus dürfen keine Velos abgestellt werden.', es: 'En la escalera no se pueden dejar bicicletas.' }
         ]
       }
@@ -177,7 +176,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
         title: '2. Konjunktiv II cortés',
         summary: 'Imprescindible en Schreiben Formal y Sprechen: könnte, hätte, wäre, würde + Infinitiv.',
         examples: [
-          { de: 'Könnten Sie mir bitte die Unterlagen bis Freitag zusenden?', es: '¿Podría enviarme por favor los documentos antes del viernes?' },
+          { de: 'Könnten Sie mir bitte die Unterlagen bis Freitag zusenden?', es: '¿Podría enviarme por favor los documentos el viernes como muy tarde?' },
           { de: 'Ich hätte gern einen Termin für die Anmeldung.', es: 'Querría una cita para el empadronamiento.' }
         ]
       },
@@ -398,7 +397,7 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
       }
     ],
     commonErrors: [
-      { wrong: 'die Stelle, für die ich mich beworben habe', right: 'die Stelle, um die ich mich beworben habe', tip: 'sich bewerben rige siempre um + Akk.' },
+      { wrong: 'die Stelle, für die ich mich beworben habe', right: 'die Stelle, um die ich mich beworben habe', tip: 'sich bewerben va con um o auf + Akk, nunca con für. También es correcto: die Stelle, auf die ich mich beworben habe.' },
       { wrong: 'Ich weiß nicht, ob kommt er.', right: 'Ich weiß nicht, ob er kommt.', tip: 'En la pregunta indirecta el verbo conjugado va al final.' }
     ]
   },
@@ -507,8 +506,8 @@ export const GRAMMAR_B1_UNITS: CourseUnit[] = [
   }
 ];
 
-export const COURSE_UNITS: CourseUnit[] = [
-  ...GRAMMAR_A1_UNITS,
-  ...GRAMMAR_A2_UNITS,
-  ...GRAMMAR_B1_UNITS
-];
+export const GRAMMAR_A1_UNITS = A1_UNITS.map(withExtras);
+export const GRAMMAR_A2_UNITS = A2_UNITS.map(withExtras);
+export const GRAMMAR_B1_UNITS = B1_UNITS.map(withExtras);
+
+export const COURSE_UNITS: CourseUnit[] = [...GRAMMAR_A1_UNITS, ...GRAMMAR_A2_UNITS, ...GRAMMAR_B1_UNITS];

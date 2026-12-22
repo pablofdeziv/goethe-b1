@@ -9,6 +9,7 @@ import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
 import { German } from './German';
 import { ElevationProfile } from './ElevationProfile';
+import { WeekSummary } from './WeekSummary';
 
 interface Props {
   onNavigate: (tab: TabId) => void;
@@ -222,6 +223,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
           </section>
 
           <div className="space-y-10">
+            <WeekSummary onOpen={() => onNavigate('progress')} />
             {state.studyPlan ? (
               <PlanForecastCard onEdit={() => setEditingPlan(true)} />
             ) : (

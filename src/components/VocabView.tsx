@@ -358,7 +358,7 @@ export function VocabView({ onOpenSettings }: Props) {
       <div className="space-y-1">
         <h1 className="text-3xl font-bold">Vocabulario por temas</h1>
         <p className="text-slate-500">
-          Los 17 temas del Goethe B1, con frases reales y audio.
+          Los {VOCAB_TOPICS.length} temas del Goethe B1, con frases reales y audio.
         </p>
       </div>
 

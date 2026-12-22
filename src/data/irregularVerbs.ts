@@ -13,7 +13,7 @@ interface VerbSpec {
 const VERBS: VerbSpec[] = [
   { inf: 'sein', prat: 'war', perf: 'ist gewesen', es: 'ser / estar', ex: 'Gestern war ich den ganzen Tag müde.', level: 'A1-A2', note: 'Siempre con sein.' },
   { inf: 'haben', prat: 'hatte', perf: 'hat gehabt', es: 'tener / haber', ex: 'Ich habe leider keine Zeit gehabt.', level: 'A1-A2' },
-  { inf: 'werden', prat: 'wurde', perf: 'ist geworden', es: 'llegar a ser / hacerse', ex: 'Das Wetter ist plötzlich kalt geworden.', level: 'A1-A2', note: 'Cambio de estado → sein.' },
+  { inf: 'werden', prat: 'wurde', perf: 'ist geworden', es: 'llegar a ser / hacerse', ex: 'Es ist plötzlich kalt geworden.', level: 'A1-A2', note: 'Cambio de estado → sein.' },
   { inf: 'gehen', prat: 'ging', perf: 'ist gegangen', es: 'ir (a pie)', ex: 'Wir sind ins Kino gegangen.', level: 'A1-A2' },
   { inf: 'kommen', prat: 'kam', perf: 'ist gekommen', es: 'venir / llegar', ex: 'Er ist pünktlich zum Termin gekommen.', level: 'A1-A2' },
   { inf: 'fahren', prat: 'fuhr', perf: 'ist gefahren', es: 'ir en vehículo / conducir', ex: 'Ich bin mit dem Zug nach Zürich gefahren.', level: 'A1-A2', note: 'fährt en presente.' },
@@ -66,7 +66,7 @@ const VERBS: VerbSpec[] = [
   { inf: 'aussehen', prat: 'sah aus', perf: 'hat ausgesehen', es: 'parecer / tener aspecto', ex: 'Die Wohnung hat auf den Fotos größer ausgesehen.', level: 'A1-A2' },
   { inf: 'vergleichen', prat: 'verglich', perf: 'hat verglichen', es: 'comparar', ex: 'Ich habe die drei Angebote verglichen.', level: 'B1' },
   { inf: 'beschreiben', prat: 'beschrieb', perf: 'hat beschrieben', es: 'describir', ex: 'Sie hat das Problem sehr genau beschrieben.', level: 'B1' },
-  { inf: 'bewerben (sich)', prat: 'bewarb sich', perf: 'hat sich beworben', es: 'postularse (um + Akk)', ex: 'Ich habe mich um die Stelle beworben.', level: 'B1', note: 'bewirbt sich en presente.' },
+  { inf: 'bewerben (sich)', prat: 'bewarb sich', perf: 'hat sich beworben', es: 'postularse (um / auf + Akk)', ex: 'Ich habe mich um die Stelle beworben.', level: 'B1', note: 'bewirbt sich en presente.' },
   { inf: 'entstehen', prat: 'entstand', perf: 'ist entstanden', es: 'surgir / originarse', ex: 'Durch den Stau ist eine Verspätung entstanden.', level: 'B1', note: 'Con sein.' },
   { inf: 'gelten', prat: 'galt', perf: 'hat gegolten', es: 'ser válido / regir', ex: 'Dieses Ticket hat nur einen Tag gegolten.', level: 'B1', note: 'gilt en presente.' },
   { inf: 'ziehen', prat: 'zog', perf: 'hat/ist gezogen', es: 'tirar / mudarse', ex: 'Ich bin wegen der Arbeit in die Schweiz gezogen.', level: 'B1', note: 'Con desplazamiento → sein.' },

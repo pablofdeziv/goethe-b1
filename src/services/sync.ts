@@ -13,7 +13,8 @@ import type {
   VocabTopicProgress,
   VocabEntry,
   ArticleContextDrill,
-  StudyPlan
+  StudyPlan,
+  UnitProgress
 } from '../types';
 
 const STORAGE_KEY = 'goethe_b1_pro_state_v1';
@@ -130,7 +131,8 @@ export function saveLocalState(state: UserPersistedState): void {
 }
 
 const MAX_DELETED_MARKS = 1000;
-const MAX_LOG_DAYS = 90;
+/** Un año: de aquí salen también los repasos de las unidades. */
+const MAX_LOG_DAYS = 365;
 
 function mergeDailyLog(
   a: Record<string, string[]> = {},
@@ -140,6 +142,20 @@ function mergeDailyLog(
   return Object.fromEntries(
     days.map((day) => [day, Array.from(new Set([...(a[day] || []), ...(b[day] || [])]))])
   );
+}
+
+function mergeStudyTime(
+  a: Record<string, Record<string, number>> = {},
+  b: Record<string, Record<string, number>> = {}
+): Record<string, Record<string, number>> {
+  const merged = { ...a };
+  Object.entries(b).forEach(([day, devices]) => {
+    merged[day] = { ...merged[day] };
+    Object.entries(devices).forEach(([device, seconds]) => {
+      merged[day][device] = Math.max(merged[day][device] || 0, seconds);
+    });
+  });
+  return merged;
 }
 
 function newestPlan(a?: StudyPlan, b?: StudyPlan): StudyPlan | undefined {
@@ -160,6 +176,10 @@ function dedupeById<T extends { id: string }>(a: T[], b: T[]): T[] {
  * Preserves the most recent SRS review per card, all unique AI/custom content,
  * error logs, and exam history.
  */
+const mergeSolved = (a?: UnitProgress, b?: UnitProgress): string[] => [
+  ...new Set([...(a?.solvedDrills || []), ...(b?.solvedDrills || [])])
+];
+
 export function mergeStates(local: UserPersistedState, remote: UserPersistedState): UserPersistedState {
   // Lo anterior a un «Reiniciar progreso» hecho en otro dispositivo se descarta.
   if ((local.resetAt || 0) > remote.updatedAt) return { ...local, settings: { ...local.settings } };
@@ -196,8 +216,16 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
       unitProgress[unitId] = {
         ...localUnit,
         completed: localUnit.completed || Boolean(remUnit?.completed),
+        ...(localUnit.solvedDrills || remUnit?.solvedDrills
+          ? { solvedDrills: mergeSolved(localUnit, remUnit) }
+          : {}),
+        ...(localUnit.completedAt || remUnit?.completedAt
+          ? { completedAt: localUnit.completedAt || remUnit?.completedAt }
+          : {}),
         drillScore: Math.max(localUnit.drillScore, remUnit?.drillScore || 0)
       };
+    } else if (localUnit.solvedDrills) {
+      unitProgress[unitId] = { ...remUnit, solvedDrills: mergeSolved(localUnit, remUnit) };
     }
   }
 
@@ -287,6 +315,8 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     deletedAt,
     studyPlan: newestPlan(local.studyPlan, remote.studyPlan),
     dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
+    studyDays: Array.from(new Set([...(local.studyDays || []), ...(remote.studyDays || [])])).sort(),
+    studyTime: mergeStudyTime(local.studyTime, remote.studyTime),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }

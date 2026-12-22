@@ -4,44 +4,60 @@ import { ads, clip, line, match, mc, opinion, rf, said } from './examBuilder';
 
 export const EXAM_MODEL_3: ExamModel = assignExamIds({
   id: 'modelltest-3',
-  title: 'Modelltest 3 · Mudanza, Trabajo y Salud',
+  title: 'Modelltest 3 · Salud, Trabajo y Ciudad',
   description: 'Tercer simulacro completo en formato Goethe-Zertifikat B1 (Lesen 30, Hören 30, Schreiben 3, Sprechen 3).',
   createdAt: 1735000000002,
   lesen: {
     durationMin: 65,
     t1: {
-      title: 'Blogbeitrag: Mein erster Monat in Bern',
-      text: `Hallo zusammen! Seit genau vier Wochen wohne ich jetzt in Bern, und endlich habe ich Zeit, euch davon zu erzählen. Eigentlich wollte ich schon im Frühling umziehen, aber meine neue Firma brauchte mich erst ab September. So konnte ich den Sommer noch zu Hause in Valencia genießen.
+      title: 'Blogbeitrag: Vom Sofa auf die Laufstrecke',
+      text: `Hallo zusammen! Wer mich kennt, weiß: Sport war nie mein Ding. In der Schule wurde ich immer als Letzter in die Mannschaft gewählt, und meine Abende habe ich zwanzig Jahre lang auf dem Sofa verbracht. Am letzten Sonntag bin ich trotzdem zehn Kilometer gelaufen. Wie konnte das passieren?
 
-Die Wohnungssuche war schwieriger als gedacht. Ich habe mir zwölf Wohnungen angesehen und immer eine Absage bekommen. Schließlich hat mir eine Kollegin geholfen: Ihre Tante vermietet ein Zimmer im Dachgeschoss, und dort wohne ich jetzt. Es ist klein, hat aber einen wunderbaren Blick auf die Berge.
+Schuld ist nicht mein Arzt, wie viele glauben, sondern meine Nachbarin Greta. Sie ist siebenundsechzig und läuft dreimal pro Woche durch den Wald. Im Januar hat sie mich im Treppenhaus gefragt, ob ich mitkommen möchte. Aus Höflichkeit habe ich Ja gesagt. Nach fünf Minuten konnte ich nicht mehr sprechen, und Greta hat die ganze Zeit fröhlich weitererzählt!
 
-Bei der Arbeit sprechen alle Hochdeutsch mit mir. In der Mittagspause wechseln sie aber ins Berndeutsche, und dann verstehe ich fast nichts. Am Anfang war mir das peinlich. Jetzt frage ich einfach nach, und die Kollegen erklären mir gern alles. Nächste Woche beginnt sogar ein Dialektkurs, für den ich mich angemeldet habe.
+Danach wollte ich eigentlich aufhören. Greta hatte aber einen einfachen Plan: eine Minute laufen, zwei Minuten gehen, und das eine halbe Stunde lang. Jede Woche wurden die Pausen kürzer. Teure Kleidung habe ich nicht gekauft, nur gute Schuhe. Die waren allerdings wichtig, denn in meinen alten taten mir schon nach dem ersten Mal die Knie weh.
 
-Was ich vermisse? Natürlich meine Familie und das späte Abendessen. Hier wird um halb sieben gegessen! Dafür liebe ich es, nach der Arbeit in der Aare zu schwimmen. Zu Hause war ich im September nie im Wasser.
+Im März hatte ich eine starke Erkältung und durfte drei Wochen lang nicht trainieren. Das war für mich der schwerste Moment. Ich dachte, ich müsste wieder ganz von vorn anfangen. Zu meiner Überraschung ging es nach ein paar Tagen aber fast so gut wie vorher.
 
-Bis bald, Euer Álvaro`,
+Und dann kam der Lauf am See. Zweihundert Leute standen am Start, und ich war furchtbar nervös. Greta ist natürlich viel schneller ins Ziel gekommen als ich. Aber sie hat dort mit einer Flasche Wasser auf mich gewartet und laut meinen Namen gerufen. Ich war auf Platz 183, und ich war noch nie so stolz.
+
+Abgenommen habe ich übrigens kaum. Dafür schlafe ich viel besser und bin im Büro nicht mehr ständig müde. Im Herbst laufen wir wieder zusammen. Wer macht mit?
+
+Euer Jonas`,
       items: [
-        rf('F', 'Álvaro ist später umgezogen, weil er noch keine Wohnung hatte.', 'Fue por el trabajo: "meine neue Firma brauchte mich erst ab September".'),
-        rf('R', 'Eine Arbeitskollegin hat ihm bei der Wohnungssuche geholfen.', '"Schließlich hat mir eine Kollegin geholfen".'),
-        rf('F', 'Álvaro wohnt in einer großen Wohnung.', 'Es una habitación pequeña en el ático: "Es ist klein".'),
-        rf('F', 'In der Pause sprechen die Kollegen Hochdeutsch.', 'En la pausa cambian al dialecto de Berna.'),
-        rf('R', 'Álvaro möchte den Dialekt besser verstehen.', 'Se ha apuntado a un "Dialektkurs".'),
-        rf('R', 'In Bern macht Álvaro etwas, das er zu Hause im September nicht gemacht hat.', 'Nada en el Aare: "Zu Hause war ich im September nie im Wasser".')
+        rf('F', 'Jonas hat auf Rat seines Arztes mit dem Laufen begonnen.', 'La culpable es su vecina: "Schuld ist nicht mein Arzt ... sondern meine Nachbarin Greta".'),
+        rf('F', 'Beim ersten Mal konnten sich Jonas und Greta gut unterhalten.', 'Él ya no podía hablar: "Nach fünf Minuten konnte ich nicht mehr sprechen".'),
+        rf('R', 'Jonas hat sich für das Training neue Schuhe gekauft.', '"Teure Kleidung habe ich nicht gekauft, nur gute Schuhe".'),
+        rf('F', 'Nach der Krankheit musste Jonas ganz neu beginnen.', 'Lo temía, pero no: "ging es nach ein paar Tagen aber fast so gut wie vorher".'),
+        rf('R', 'Greta war beim Lauf am See vor Jonas im Ziel.', '"Greta ist natürlich viel schneller ins Ziel gekommen als ich".'),
+        rf('R', 'Seit Jonas läuft, fühlt er sich am Arbeitsplatz fitter.', '"bin im Büro nicht mehr ständig müde".')
       ]
     },
     t2: {
       article1: {
-        title: 'Artikel 1: Kürzer arbeiten, besser arbeiten?',
-        text: `Seit einem Jahr arbeiten die 45 Angestellten der Softwarefirma Lindner in Freiburg nur noch von Montag bis Donnerstag, und zwar bei gleichem Lohn. „Viele Bewerber haben uns wegen des Gehalts abgesagt, weil große Firmen mehr bezahlen“, sagt Chefin Ina Lindner. „Also mussten wir etwas anderes bieten.“ Der Plan funktioniert: Auf eine freie Stelle bewerben sich heute dreimal so viele Menschen wie früher. Damit in vier Tagen alles fertig wird, hat die Firma die Besprechungen auf fünfzehn Minuten gekürzt. Nicht alle waren sofort zufrieden. Einige Kunden ärgerten sich, dass freitags niemand ans Telefon ging. Deshalb arbeitet nun jeden Freitag eine Person und bekommt dafür den Montag frei.`,
+        title: 'Artikel 1: Kollege mit vier Pfoten',
+        text: `Wenn man die Tür der Softwarefirma Lindner in Freiburg öffnet, wird man zuerst von Bruno begrüßt. Bruno ist ein großer brauner Hund und gehört der Buchhalterin. Seit einem Jahr dürfen die 45 Angestellten ihre Hunde mit ins Büro bringen. „Viele Bewerber haben uns abgesagt, weil große Firmen mehr bezahlen“, sagt Chefin Ina Lindner. „Also mussten wir etwas anderes bieten.“ Der Plan funktioniert: Auf eine freie Stelle bewerben sich heute deutlich mehr Menschen als früher.
+
+Natürlich gibt es Regeln. Höchstens vier Hunde dürfen gleichzeitig im Haus sein, deshalb trägt man sich vorher in einen Kalender ein. In die Küche und in die Besprechungsräume dürfen die Tiere nicht. Wer einen Hund mitbringt, muss außerdem eine Versicherung haben und mittags mit ihm nach draußen gehen. An ihrem ersten Tag kommen neue Hunde nur für zwei Stunden, damit sie sich langsam gewöhnen.
+
+Gerade diese Spaziergänge haben etwas verändert. Früher aßen die meisten schnell am Schreibtisch, heute gehen oft auch Kollegen ohne Hund mit. „Dabei lösen wir mehr Probleme als in jeder Sitzung“, meint ein Programmierer.
+
+Nicht alle waren sofort zufrieden. Eine Mitarbeiterin hat eine Allergie, ein anderer hatte als Kind schlechte Erfahrungen gemacht. Für sie wurde der zweite Stock eingerichtet, in dem keine Tiere erlaubt sind. Beschwerden gibt es seitdem kaum noch. Nur der Teppich im Eingang musste schon zweimal erneuert werden.`,
         items: [
-          mc('b', 'Warum hat die Firma die Viertagewoche eingeführt?', ['Weil sie Geld sparen musste.', 'Weil sie neue Mitarbeiter finden wollte.', 'Weil es zu wenig Arbeit gab.'], 'Muchos candidatos la rechazaban: "mussten wir etwas anderes bieten".'),
-          mc('c', 'Was hat sich bei der Arbeit geändert?', ['Die Angestellten verdienen weniger.', 'Die Pausen sind kürzer.', 'Die Besprechungen dauern nicht mehr so lange.'], '"hat die Firma die Besprechungen auf fünfzehn Minuten gekürzt".'),
-          mc('a', 'Was macht die Firma jetzt am Freitag?', ['Ein Mitarbeiter ist für Kunden erreichbar.', 'Alle arbeiten von zu Hause.', 'Das Büro bleibt ganz geschlossen.'], '"arbeitet nun jeden Freitag eine Person".')
+          mc('b', 'Warum dürfen die Angestellten ihre Hunde mitbringen?', ['Weil die Chefin selbst einen Hund hat.', 'Weil die Firma neue Mitarbeiter finden wollte.', 'Weil das Büro bewacht werden muss.'], 'Muchos candidatos la rechazaban: "mussten wir etwas anderes bieten".'),
+          mc('c', 'Was müssen Mitarbeiter tun, die einen Hund mitbringen möchten?', ['Den Hund in der Küche lassen.', 'Die Chefin jeden Tag fragen.', 'Den Besuch vorher in einen Kalender eintragen.'], '"trägt man sich vorher in einen Kalender ein". En la cocina no pueden entrar.'),
+          mc('a', 'Was wurde für Personen gemacht, die keine Hunde möchten?', ['Es gibt für sie einen Bereich ohne Tiere.', 'Sie arbeiten von zu Hause.', 'Sie bekommen mehr Geld.'], 'El segundo piso, "in dem keine Tiere erlaubt sind".')
         ]
       },
       article2: {
         title: 'Artikel 2: Der Arzt am Bildschirm',
-        text: `Halsschmerzen am Sonntag, und die Praxis ist zu? Immer mehr Menschen sprechen in solchen Fällen per Video mit einer Ärztin oder einem Arzt. Eine Umfrage der Universität Basel zeigt, dass besonders Eltern mit kleinen Kindern den Dienst nutzen, weil sie so nicht im Wartezimmer sitzen müssen. Ältere Menschen sind dagegen vorsichtiger. Viele von ihnen haben zwar ein Tablet, möchten aber lieber persönlich untersucht werden. Auch die Ärztin Dr. Sibylle Graf sieht Grenzen: „Ich kann am Bildschirm eine Haut ansehen, aber keinen Bauch abtasten.“ Bei etwa jedem dritten Gespräch schickt sie die Patienten deshalb doch noch in eine Praxis. Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäusern haben dadurch weniger zu tun.`,
+        text: `Halsschmerzen am Sonntag, und die Praxis ist zu? Immer mehr Menschen sprechen in solchen Fällen per Video mit einer Ärztin oder einem Arzt. Man meldet sich in einer App an, beschreibt seine Beschwerden und wartet meistens weniger als eine halbe Stunde. Wenn es nötig ist, bekommt man danach ein Rezept oder eine Krankschreibung auf das Handy.
+
+Eine Umfrage der Universität Basel zeigt, dass besonders Eltern mit kleinen Kindern den Dienst nutzen, weil sie so nicht im Wartezimmer sitzen müssen. Ältere Menschen sind dagegen vorsichtiger. Viele von ihnen haben zwar ein Tablet, möchten aber lieber persönlich untersucht werden. „Mein Hausarzt kennt mich seit dreißig Jahren“, sagt eine 78-jährige Teilnehmerin. „Der sieht schon an der Tür, ob es mir schlecht geht.“
+
+Auch die Ärztin Dr. Sibylle Graf, die zweimal pro Woche am Bildschirm arbeitet, sieht Grenzen: „Ich kann per Video eine Haut ansehen, aber keinen Bauch abtasten.“ Bei etwa jedem dritten Gespräch schickt sie die Patienten deshalb doch noch in eine Praxis. Schwierig sei es auch, wenn die Internetverbindung schlecht ist und sie nur die Hälfte versteht.
+
+Trotzdem findet sie das Angebot gut, denn die Notaufnahmen in den Krankenhäusern haben dadurch weniger zu tun. Außerdem erreicht sie so auch Menschen in Bergdörfern, in denen es schon lange keinen Arzt mehr gibt.`,
         items: [
           mc('a', 'Wer benutzt die Videosprechstunde besonders oft?', ['Familien mit kleinen Kindern.', 'Studierende in Basel.', 'Menschen über 65.'], '"besonders Eltern mit kleinen Kindern".'),
           mc('c', 'Warum sind ältere Menschen vorsichtig?', ['Sie haben kein passendes Gerät.', 'Der Dienst ist ihnen zu teuer.', 'Sie wollen direkt vom Arzt untersucht werden.'], 'Tienen tableta, pero quieren "persönlich untersucht werden".'),
@@ -85,16 +101,16 @@ Bis bald, Euer Álvaro`,
       ]
     },
     t5: {
-      title: 'Hausordnung – Wohnhaus Lindenstraße 14',
-      text: `1. Ruhezeiten: Von 22 Uhr bis 7 Uhr sowie an Sonn- und Feiertagen vermeiden Sie bitte jeden Lärm. Musikinstrumente dürfen täglich höchstens zwei Stunden gespielt werden, jedoch nicht während der Ruhezeiten.
-2. Waschküche: Die Waschmaschinen stehen allen Mietern zur Verfügung. Tragen Sie sich bitte spätestens am Vortag in die Liste ein. Nach der Benutzung ist der Raum sauber zu verlassen. In der Wohnung darf keine Wäsche getrocknet werden, da sonst Feuchtigkeitsschäden entstehen können.
-3. Treppenhaus: Aus Sicherheitsgründen dürfen im Treppenhaus keine Fahrräder oder Möbel stehen. Kinderwagen können Sie unter der Treppe im Erdgeschoss abstellen. Die Haustür muss ab 21 Uhr abgeschlossen werden.
-4. Haustiere: Kleine Tiere wie Hamster oder Vögel sind ohne Weiteres erlaubt. Für Hunde und Katzen brauchen Sie die schriftliche Zustimmung der Hausverwaltung.`,
+      title: 'Hausordnung – Fitnessstudio Vital',
+      text: `1. Mitgliedskarte: Zeigen Sie Ihre Karte bei jedem Besuch am Eingang vor. Sie ist persönlich und darf nicht verliehen werden. Wenn Sie die Karte verlieren, bekommen Sie an der Rezeption für 10 Euro eine neue.
+2. Training: Benutzen Sie die Geräte nur mit sauberen Sportschuhen und legen Sie immer ein Handtuch unter. Zwischen 17 und 20 Uhr dürfen Sie an den Laufbändern höchstens 30 Minuten trainieren, damit alle an die Reihe kommen. Jugendliche unter 16 Jahren trainieren nur in Begleitung eines Trainers.
+3. Kurse: Für alle Kurse ist eine Anmeldung über die App erforderlich. Können Sie nicht kommen, melden Sie sich bitte spätestens zwei Stunden vorher ab. Wer dreimal ohne Abmeldung fehlt, kann einen Monat lang keine Kurse buchen.
+4. Umkleiden: Die Schränke dürfen nur während des Trainings benutzt werden. Schränke, die am Abend noch verschlossen sind, werden vom Personal geöffnet. Den Inhalt können Sie innerhalb von zwei Wochen an der Rezeption abholen. Essen ist in den Umkleiden nicht gestattet.`,
       items: [
-        mc('b', 'Wann darf man Klavier spielen?', ['Am Sonntag zwei Stunden.', 'An einem Werktag am Nachmittag.', 'Jeden Tag bis 23 Uhr.'], 'Máximo dos horas y fuera de las horas de silencio, que incluyen el domingo.'),
-        mc('a', 'Was muss man tun, wenn man waschen möchte?', ['Sich vorher in eine Liste eintragen.', 'Den Hausmeister anrufen.', 'Die Wäsche in der Wohnung aufhängen.'], '"spätestens am Vortag in die Liste ein".'),
-        mc('c', 'Was darf im Treppenhaus stehen?', ['Ein Fahrrad.', 'Ein kleiner Schrank.', 'Ein Kinderwagen.'], 'Solo los cochecitos, bajo la escalera de la planta baja.'),
-        mc('b', 'Was gilt für Haustiere?', ['Alle Tiere sind verboten.', 'Für einen Hund braucht man eine Erlaubnis.', 'Katzen sind immer erlaubt.'], 'Para perros y gatos hace falta permiso por escrito.')
+        mc('b', 'Was gilt für die Mitgliedskarte?', ['Man kann sie einem Freund geben.', 'Man bezahlt für eine neue Karte.', 'Man braucht sie nur beim ersten Besuch.'], 'Si la pierdes, la nueva cuesta 10 euros. No se puede prestar.'),
+        mc('a', 'Wann ist die Zeit auf den Laufbändern begrenzt?', ['Am frühen Abend.', 'Den ganzen Tag.', 'Nur für Jugendliche.'], 'Entre las 17 y las 20 h, "höchstens 30 Minuten".'),
+        mc('c', 'Was passiert, wenn man mehrmals ohne Abmeldung nicht zum Kurs kommt?', ['Man muss eine Gebühr bezahlen.', 'Man verliert die Mitgliedschaft.', 'Man darf eine Zeit lang nicht an Kursen teilnehmen.'], 'Tras tres faltas, "einen Monat lang keine Kurse buchen".'),
+        mc('b', 'Was macht das Personal mit Schränken, die abends noch zu sind?', ['Es lässt sie bis zum nächsten Tag zu.', 'Es öffnet sie und bewahrt die Sachen auf.', 'Es wirft den Inhalt sofort weg.'], 'Los abren y puedes recoger tus cosas durante dos semanas.')
       ]
     }
   },
@@ -135,11 +151,13 @@ Bis bald, Euer Álvaro`,
     t2: {
       title: 'Führung durch eine Schokoladenfabrik (Monolog)',
       lines: [
-        line('Narrator', 'Frau Amstutz', 'Guten Morgen und herzlich willkommen in unserer Schokoladenfabrik! Mein Name ist Regula Amstutz. Die Führung dauert heute neunzig Minuten. Am Ende dürfen Sie natürlich auch probieren.'),
-        line('Narrator', 'Frau Amstutz', 'Unsere Firma wurde 1908 gegründet, und zwar nicht von einem Koch, sondern von einem Apotheker. Er verkaufte Schokolade zuerst als Medizin gegen Müdigkeit. Erst sein Sohn hat daraus eine richtige Fabrik gemacht.'),
-        line('Narrator', 'Frau Amstutz', 'Bevor wir hineingehen, noch ein paar Regeln. Bitte ziehen Sie alle die weißen Mäntel an, und legen Sie Ringe und Uhren ab. Fotografieren dürfen Sie gern, aber nicht in der Halle mit den neuen Maschinen.'),
-        line('Narrator', 'Frau Amstutz', 'Heute arbeiten hier hundertzwanzig Menschen. Die meisten Schokoladen verkaufen wir inzwischen nicht in der Schweiz, sondern in Japan. Dort mag man vor allem unsere dunklen Sorten.'),
-        line('Narrator', 'Frau Amstutz', 'Nach der Führung haben Sie Zeit für unseren Laden. Mit Ihrer Eintrittskarte bekommen Sie dort zehn Prozent Rabatt. Das Café ist heute leider geschlossen, es wird gerade renoviert. So, dann gehen wir los!')
+        line('Narrator', 'Frau Amstutz', 'Guten Morgen und herzlich willkommen in unserer Schokoladenfabrik! Mein Name ist Regula Amstutz, und ich arbeite schon seit zweiundzwanzig Jahren hier. Nein, dick wird man davon nicht, das ist immer die erste Frage! Die Führung dauert heute neunzig Minuten. Am Ende dürfen Sie natürlich auch probieren.'),
+        line('Narrator', 'Frau Amstutz', 'Zuerst ein bisschen Geschichte. Unsere Firma wurde 1908 gegründet, und zwar nicht von einem Koch, sondern von einem Apotheker. Er verkaufte Schokolade zuerst als Medizin gegen Müdigkeit. Sie war damals so bitter, dass Kinder sie nicht essen wollten. Erst sein Sohn hat Milch und Zucker dazugegeben und daraus eine richtige Fabrik gemacht.'),
+        line('Narrator', 'Frau Amstutz', 'Bevor wir hineingehen, noch ein paar Regeln. In der Produktion muss alles sehr sauber sein. Bitte ziehen Sie alle die weißen Mäntel an, die hier an der Wand hängen, und legen Sie Ringe und Uhren ab. Sie können sie in die kleinen Boxen legen, ich schließe diese danach ab. Fotografieren dürfen Sie gern, aber nicht in der Halle mit den neuen Maschinen. Und bitte bleiben Sie immer hinter der gelben Linie.'),
+        line('Narrator', 'Frau Amstutz', 'Unser Kakao kommt aus Ghana und Ecuador. Mit den Bauern dort arbeiten wir direkt zusammen und bezahlen ihnen mehr als den normalen Preis. Das ist uns wichtig, denn ohne gute Bohnen gibt es keine gute Schokolade. Zweimal im Jahr fliegt jemand aus unserem Team dorthin und schaut, wie die Ernte läuft. Die Milch dagegen kommt jeden Morgen frisch aus dem Emmental.'),
+        line('Narrator', 'Frau Amstutz', 'Heute arbeiten hier hundertzwanzig Menschen, vor Weihnachten sind es sogar fast zweihundert. Die meisten Schokoladen verkaufen wir inzwischen nicht in der Schweiz, sondern in Japan. Dort mag man vor allem unsere dunklen Sorten. In Deutschland sind wir dagegen noch wenig bekannt, aber das wollen wir in den nächsten Jahren ändern. Übrigens arbeiten manche Familien schon in der dritten Generation bei uns. Der Großvater von unserem heutigen Verkaufsleiter hat noch jede Tafel mit der Hand eingepackt.'),
+        line('Narrator', 'Frau Amstutz', 'Am Ende kommen wir in den Probierraum. Dort warten acht Sorten auf Sie. Eine davon gibt es noch gar nicht im Laden. Schreiben Sie uns bitte auf, wie sie Ihnen schmeckt! Falls Sie keine Nüsse essen dürfen, sagen Sie mir das bitte vorher.'),
+        line('Narrator', 'Frau Amstutz', 'Nach der Führung haben Sie Zeit für unseren Laden. Mit Ihrer Eintrittskarte bekommen Sie dort zehn Prozent Rabatt. Das Café ist heute leider geschlossen, es wird gerade renoviert. Einen Kaffee bekommen Sie aber in der Bäckerei auf der anderen Straßenseite. So, haben alle einen Mantel? Dann gehen wir los!')
       ],
       items: [
         mc('c', 'Was ist am Ende der Führung geplant?', ['Ein Film.', 'Ein Gespräch mit dem Chef.', 'Eine Probe der Schokolade.'], '"Am Ende dürfen Sie natürlich auch probieren".'),
@@ -208,19 +226,19 @@ Bis bald, Euer Álvaro`,
       targetWords: 80,
       minWordsWarning: 40,
       register: 'personal',
-      prompt: 'Sie sind vor zwei Wochen in eine neue Wohnung gezogen. Schreiben Sie einer Freundin / einem Freund, die/der Ihnen beim Umzug nicht helfen konnte:',
+      prompt: 'Sie hatten vor zwei Wochen einen kleinen Unfall und waren ein paar Tage im Krankenhaus. Eine Freundin / Ein Freund konnte Sie nicht besuchen. Schreiben Sie ihr/ihm eine E-Mail:',
       bullets: [
-        'Beschreiben Sie: Wie ist die neue Wohnung?',
-        'Begründen Sie: Was gefällt Ihnen besonders gut oder nicht so gut und warum?',
-        'Laden Sie Ihre Freundin / Ihren Freund zu einer kleinen Einweihungsparty ein.'
+        'Beschreiben Sie: Wie ist der Unfall passiert?',
+        'Begründen Sie: Was war im Krankenhaus gut oder nicht so gut und warum?',
+        'Machen Sie einen Vorschlag für ein Treffen.'
       ],
       redemittel: [
-        'Liebe/r …, endlich habe ich Zeit, dir zu schreiben.',
-        'Die Wohnung liegt … und hat …',
-        'Besonders gefällt mir, dass …',
-        'Leider ist … ein bisschen …, weil …',
-        'Ich möchte dich herzlich zu … einladen.',
-        'Sag mir bitte Bescheid, ob du kommen kannst.'
+        'Liebe/r …, vielen Dank für deine Nachricht!',
+        'Stell dir vor, vor zwei Wochen bin ich …',
+        'Als ich …, habe ich mir … verletzt.',
+        'Besonders nett war …, weil …',
+        'Inzwischen geht es mir wieder besser.',
+        'Hast du am … Zeit? Wir könnten …'
       ]
     },
     {
@@ -231,18 +249,18 @@ Bis bald, Euer Álvaro`,
       targetWords: 80,
       minWordsWarning: 40,
       register: 'opinion',
-      prompt: 'Sie haben im Radio eine Sendung zum Thema „Arbeiten im Homeoffice“ gehört. Im Gästebuch der Sendung lesen Sie: „Zu Hause arbeitet man viel besser als im Büro. Büros brauchen wir bald nicht mehr!“ Schreiben Sie Ihre Meinung dazu:',
+      prompt: 'Sie haben im Radio eine Sendung zum Thema „Gesunde Ernährung“ gehört. Im Gästebuch der Sendung lesen Sie: „Gesund essen kann nur, wer viel Geld und viel Zeit hat. Für normale Leute ist das unmöglich!“ Schreiben Sie Ihre Meinung dazu:',
       bullets: [
         'Sagen Sie, ob Sie der gleichen Meinung sind.',
-        'Nennen Sie einen Vorteil und einen Nachteil vom Homeoffice.',
-        'Berichten Sie von eigenen Erfahrungen oder von Personen, die Sie kennen.'
+        'Nennen Sie Gründe für Ihre Meinung.',
+        'Berichten Sie, wie Sie selbst im Alltag essen.'
       ],
       redemittel: [
         'Ich sehe das ein bisschen anders, denn …',
-        'Einerseits spart man …, andererseits …',
-        'Zu Hause kann man sich besser/schlechter konzentrieren, weil …',
-        'Ein Freund von mir arbeitet …',
-        'Meiner Meinung nach wäre … die beste Lösung.'
+        'Es stimmt, dass … teuer sind, aber …',
+        'Man muss nicht jeden Tag …, um gesund zu essen.',
+        'Ich selbst koche meistens …, weil …',
+        'Meiner Meinung nach ist es wichtig, dass …'
       ]
     },
     {

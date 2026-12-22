@@ -64,10 +64,19 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
           'En Dativo plural no solo cambia el artículo a "den", sino que el sustantivo añade una "-n" si no termina ya en -n o -s (den Kindern, den Freunden).',
         table: {
           title: 'Dativo completo',
-          headers: ['Mask.', 'Fem.', 'Neut.', 'Plural'],
+          headers: ['Nominativo', 'Dativo', 'Español'],
           rows: [
-            ['dem / einem', 'der / einer', 'dem / einem', 'den (+n) / –'],
-            ['mir (a mí)', 'dir (a ti)', 'ihm / ihr / ihm', 'uns / euch / ihnen / Ihnen']
+            ['der / ein (masc.)', 'dem / einem', 'al / a un'],
+            ['die / eine (fem.)', 'der / einer', 'a la / a una'],
+            ['das / ein (neutro)', 'dem / einem', 'al / a un'],
+            ['die (plural)', 'den … -n', 'a los, a las'],
+            ['ich', 'mir', 'a mí'],
+            ['du', 'dir', 'a ti'],
+            ['er / es', 'ihm', 'a él'],
+            ['sie', 'ihr', 'a ella'],
+            ['wir', 'uns', 'a nosotros'],
+            ['ihr', 'euch', 'a vosotros'],
+            ['sie / Sie', 'ihnen / Ihnen', 'a ellos / a usted']
           ]
         },
         examples: [
@@ -106,7 +115,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
       {
         title: '1. Tres grupos de conectores (¡no los mezcles!)',
         summary:
-          'Memoriza en qué posición cae el verbo según el tipo de conector. Esta tabla evita el 80% de los errores en Schreiben B1.',
+          'Memoriza en qué posición cae el verbo según el tipo de conector. Es una de las claves para escribir bien en el B1.',
         table: {
           title: 'Mapa de posición verbal',
           headers: ['Tipo', 'Conectores', 'Posición del verbo'],
@@ -125,7 +134,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
       {
         title: '2. Primeros verbos con preposición fija',
         summary:
-          'Apréndelos siempre como bloque con su caso: sich bewerben um + Akk, teilnehmen an + Dat, warten auf + Akk, sich interessieren für + Akk.',
+          'Apréndelos siempre como bloque con su caso: sich bewerben um (o auf) + Akk, teilnehmen an + Dat, warten auf + Akk, sich interessieren für + Akk.',
         examples: [
           { de: 'Ich bewerbe mich um die Stelle als Techniker.', es: 'Me postulo al puesto de técnico.' },
           { de: 'Wir nehmen am nächsten Deutschkurs teil.', es: 'Participamos en el próximo curso de alemán.' }
@@ -273,7 +282,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
           'Con cosas/ideas usa da(r)+prep y wo(r)+prep (worauf? → darauf, worüber? → darüber). Con personas usa prep + wen/wem.',
         examples: [
           { de: 'Obwohl es regnet, gehe ich joggen. = Es regnet. Trotzdem gehe ich joggen.', es: 'Aunque llueve, salgo a correr.' },
-          { de: 'Worauf freust du dich? — Ich freue mich auf den Urlaub. Ich freue mich darauf.', es: '¿Por qué te alegras? — Por las vacaciones / Por ello.' }
+          { de: 'Worauf freust du dich? — Ich freue mich auf den Urlaub. Ich freue mich darauf.', es: '¿Qué te hace ilusión? — Las vacaciones. Me hacen ilusión.' }
         ]
       },
       {
@@ -287,7 +296,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
       }
     ],
     commonErrors: [
-      { wrong: 'Trotzdem ich bin müde, lerne ich.', right: 'Trotzdem lerne ich, obwohl ich müde bin.', tip: 'trotzdem es V2; obwohl manda el verbo al final.' },
+      { wrong: 'Trotzdem ich bin müde, lerne ich.', right: 'Ich bin müde. Trotzdem lerne ich.', tip: 'Tras trotzdem va el verbo. Con obwohl sería: Obwohl ich müde bin, lerne ich. No uses los dos a la vez.' },
       { wrong: 'Warten auf was?', right: 'Worauf wartest du?', tip: 'Para cosas, mejor wo(r)+prep.' }
     ]
   },
