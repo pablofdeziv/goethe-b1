@@ -67,7 +67,7 @@ const ROWS: Record<string, [Row, Row, Row]> = {
   'a2-u10': [
     ['¿Qué final es correcto?', 'Ich glaube, dass …', 'er morgen kommt.', ['er kommt morgen.', 'kommt er morgen.', 'morgen kommt er.'], 'Con dass el verbo va al final.'],
     ['¿Qué final es correcto?', 'Ich habe keine Zeit, denn …', 'ich muss arbeiten.', ['ich arbeiten muss.', 'muss ich arbeiten.', 'arbeiten ich muss.'], 'denn no cambia el orden: sujeto y después verbo.'],
-    ['', 'Ich nehme ___ einem Deutschkurs teil.', 'an', ['in', 'bei', 'für'], 'teilnehmen va con an + dativo.']
+    ['', 'Ich nehme ___ einem Deutschkurs teil.', 'an', ['in', 'auf', 'für'], 'teilnehmen va con an + dativo.']
   ],
   'a2-u11': [
     ['', 'Ich wasche ___ die Hände.', 'mir', ['mich', 'sich', 'mein'], 'Si hay otro objeto (die Hände), el reflexivo va en dativo: mir.'],
