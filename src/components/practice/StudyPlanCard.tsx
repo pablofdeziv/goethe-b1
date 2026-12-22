@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
-import { SEVILLA_SESSIONS, forecastPlan } from '../../services/studyPlan';
+import { SEVILLA_SESSIONS, forecastPlan, type PlanVerdict, type UnitPace } from '../../services/studyPlan';
 import { WEEKDAYS, addDays, daysUntil, describeSchedule, scheduleOf, sessionsPerWeek, todayStatus } from '../../services/studySchedule';
+import { formatDuration } from '../../services/studyStats';
 import { todayISODate } from '../../services/sync';
 import type { StartLevel, StudySchedule } from '../../types';
 
@@ -12,11 +13,22 @@ const LEVELS: { id: StartLevel; label: string }[] = [
   { id: 'B1', label: 'Casi B1' }
 ];
 
-const VERDICTS = {
-  realista: { label: 'Ritmo realista', cls: 'text-emerald-700 dark:text-emerald-300' },
-  justo: { label: 'Ritmo justo', cls: 'text-amber-700 dark:text-amber-300' },
-  muy_justo: { label: 'Va muy justo', cls: 'text-rose-700 dark:text-rose-300' }
+const VERDICTS: Record<PlanVerdict, { label: string; cls: string }> = {
+  buen_camino: { label: 'Vas por buen camino', cls: 'text-emerald-700 dark:text-emerald-300' },
+  justo: { label: 'Vas justo de tiempo', cls: 'text-amber-700 dark:text-amber-300' },
+  faltan_datos: { label: 'Aún faltan simulacros para saberlo', cls: '' },
+  reforzar: { label: 'Hay módulos por debajo de 60', cls: 'text-amber-700 dark:text-amber-300' },
+  acelerar: { label: 'A este ritmo no acabas las unidades', cls: 'text-rose-700 dark:text-rose-300' }
 };
+
+const PACES: Record<UnitPace, string> = {
+  holgado: 'y vas con margen',
+  justo: 'y vas justo',
+  insuficiente: 'y no caben en tus sesiones: añade días o minutos, o elige otra fecha'
+};
+
+const listOf = (items: string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}` : items[0];
 
 function formatDate(iso: string): string {
   const [y, m, d] = iso.split('-').map(Number);
@@ -64,14 +76,28 @@ export function PlanForecastCard({ onEdit }: { onEdit: () => void }) {
         {session ? `, en Sevilla. ${session.registration}` : '.'}
       </p>
       <p className={`font-bold ${verdict.cls}`}>{verdict.label}</p>
+      <ul className="space-y-1">
+        <li>
+          {forecast.unitsLeft > 0
+            ? `Unidades: te quedan ${forecast.unitsLeft}, ${
+                forecast.unitsPerWeek <= 1 ? 'una' : `unas ${String(forecast.unitsPerWeek).replace('.', ',')}`
+              } por semana, ${PACES[forecast.pace]}.`
+            : 'Unidades: todas completadas.'}
+        </li>
+        <li>
+          {forecast.weakModules.length > 0 && `Simulacros: refuerza ${listOf(forecast.weakModules)}. `}
+          {forecast.untestedModules.length === 4
+            ? 'Simulacros: aún no has hecho ninguno.'
+            : forecast.untestedModules.length > 0
+              ? `${forecast.weakModules.length > 0 ? 'Te' : 'Simulacros: te'} falta probar ${listOf(forecast.untestedModules)}.`
+              : forecast.weakModules.length === 0 && 'Simulacros: 60 o más en los cuatro módulos.'}
+        </li>
+      </ul>
       <p className="text-sm text-slate-500">
-        Con {plan.minutesPerDay} min {describeSchedule(scheduleOf(plan))} te quedan {forecast.sessionsLeft} sesiones, unas{' '}
-        {forecast.hoursAvailable} h, y suelen hacer falta entre{' '}
-        {forecast.hoursNeeded[0]} y {forecast.hoursNeeded[1]}.
-        {forecast.verdict === 'muy_justo' &&
-          ` Para llegar al mínimo necesitarías unos ${forecast.minutesNeeded} min por sesión, más días o una fecha posterior.`}
-        {forecast.unitsLeft > 0 &&
-          ` Te quedan ${forecast.unitsLeft} unidades, unas ${String(forecast.unitsPerWeek).replace('.', ',')} por semana.`}
+        Te quedan {forecast.sessionsLeft} sesiones de {plan.minutesPerDay} min, {describeSchedule(scheduleOf(plan))}: unas{' '}
+        {forecast.hoursAvailable} h. {forecast.hoursDone >= 1 / 60 && `Llevas ${formatDuration(forecast.hoursDone * 3600)}. `}
+        Como referencia, desde tu nivel suelen hacer falta de {forecast.hoursReference[0]} a {forecast.hoursReference[1]} horas de
+        clase.
       </p>
       <button onClick={onEdit} className="min-h-[44px] font-semibold underline underline-offset-4">
         Cambiar fecha, días o tiempo

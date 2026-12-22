@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
+import { StudyBar } from './StudyBar';
 
 interface Props {
   onExit: () => void;
@@ -36,6 +37,7 @@ export function FocusShell({ onExit, exitLabel, header, width = 'normal', childr
         </div>
       </header>
       <div className={`flex-1 flex flex-col w-full mx-auto px-5 pt-2 sm:pt-6 pb-8 ${width === 'wide' ? 'max-w-7xl' : 'max-w-3xl'}`}>
+        <StudyBar onlyReminder />
         {children}
       </div>
     </div>

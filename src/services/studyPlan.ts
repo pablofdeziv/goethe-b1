@@ -1,6 +1,6 @@
 import { COURSE_UNITS } from '../data/units';
 import type { ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPlan, UserPersistedState } from '../types';
-import { countSessions, daysUntil, scheduleOf, sessionsPerWeek, toDate, todayStatus } from './studySchedule';
+import { countSessions, daysUntil, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
 import { completedDate, isUnitReviewDue, nextUnitReview, reviewTaskId } from './unitReview';
 
@@ -18,7 +18,7 @@ export const SEVILLA_SESSIONS: ExamSession[] = [
 ];
 
 /**
- * Horas orientativas hasta el B1. El Goethe-Institut calcula 200–350 unidades de 45 min para el A2
+ * Horas de clase orientativas hasta el B1. El Goethe-Institut calcula 200–350 unidades de 45 min para el A2
  * y 350–650 para el B1; aquí se usa la diferencia. Para quien ya está en B1 es una estimación propia.
  */
 const HOURS_TO_B1: Record<StartLevel, [number, number]> = {
@@ -47,6 +47,8 @@ const WRITING_MINUTES = 15;
 const REVIEW_MINUTES = 10;
 /** A partir de este tiempo diario caben dos unidades, o un simulacro cada día al final. */
 const PLENTY_MINUTES = 90;
+/** Mínimo para aprobar cada módulo. */
+const PASS_SCORE = 60;
 
 const LEVELS: StartLevel[] = ['A1', 'A2', 'B1'];
 
@@ -60,53 +62,95 @@ function pendingUnits(state: UserPersistedState, startLevel: StartLevel) {
   return pathUnits(startLevel).filter((u) => !state.unitProgress[u.id]?.completed);
 }
 
+/** Reparto de unidades y sesiones: con cuántas unidades por sesión se llega a las últimas semanas. */
+function unitCapacity(plan: StudyPlan, sessionsLeft: number) {
+  const perWeek = sessionsPerWeek(scheduleOf(plan));
+  const examEvery = Math.max(2, Math.round(perWeek));
+  const perSession = plan.minutesPerDay >= PLENTY_MINUTES ? 2 : 1;
+  const sessionsBeforeFinal = Math.max(0, sessionsLeft - (FINAL_DAYS / 7) * perWeek);
+  const unitShare = examEvery === 2 ? 1 / 4 : Math.floor(examEvery / 2) / examEvery;
+  return {
+    /** Dejando sesiones libres para repasar y practicar. */
+    relaxed: sessionsBeforeFinal * unitShare * perSession,
+    /** Con unidades en todas las sesiones, salvo una por semana para el simulacro. */
+    max: sessionsBeforeFinal * (1 - 1 / examEvery) * perSession
+  };
+}
+
+export type UnitPace = 'holgado' | 'justo' | 'insuficiente';
+export type PlanVerdict = 'acelerar' | 'reforzar' | 'faltan_datos' | 'justo' | 'buen_camino';
+
 export interface PlanForecast {
   daysLeft: number;
   sessionsLeft: number;
   hoursAvailable: number;
-  hoursNeeded: [number, number];
+  /** Horas de clase de referencia hasta el B1. No deciden el pronóstico. */
+  hoursReference: [number, number];
+  hoursDone: number;
   unitsLeft: number;
   /** Unidades por semana para dejar libres las últimas tres semanas. */
   unitsPerWeek: number;
-  verdict: 'realista' | 'justo' | 'muy_justo';
-  /** Minutos por sesión para llegar al mínimo orientativo. */
-  minutesNeeded: number;
+  pace: UnitPace;
+  untestedModules: string[];
+  weakModules: string[];
+  verdict: PlanVerdict;
 }
 
+/** Dice si se llega por lo que lo demuestra: el ritmo de unidades y las notas de los cuatro módulos. */
 export function forecastPlan(plan: StudyPlan, state: UserPersistedState, today = todayISODate()): PlanForecast {
   const daysLeft = Math.max(0, daysUntil(plan.examDate, today));
   const sessionsLeft = countSessions(plan, state, today);
-  const hoursAvailable = Math.round((sessionsLeft * plan.minutesPerDay) / 60);
-  // Las horas necesarias bajan a medida que se completan unidades del camino.
-  const [min, max] = HOURS_TO_B1[plan.startLevel];
   const unitsLeft = pendingUnits(state, plan.startLevel).length;
-  const totalUnits = pathUnits(plan.startLevel).length;
-  const share = 0.3 + 0.7 * (unitsLeft / totalUnits);
-  const hoursNeeded: [number, number] = [Math.round(min * share), Math.round(max * share)];
   const weeksForUnits = Math.max(1, (daysLeft - FINAL_DAYS) / 7);
+  const capacity = unitCapacity(plan, sessionsLeft);
+  const pace: UnitPace =
+    unitsLeft <= capacity.relaxed ? 'holgado' : unitsLeft <= capacity.max ? 'justo' : 'insuficiente';
+
+  const scores = EXAM_MODULES.map((module) => ({ label: MODULE_LABELS[module], score: recentScore(state.examHistory, module) }));
+  const untestedModules = scores.filter((m) => m.score === null).map((m) => m.label);
+  const weakModules = scores.filter((m) => m.score !== null && m.score < PASS_SCORE).map((m) => m.label);
+
   return {
     daysLeft,
     sessionsLeft,
-    hoursAvailable,
-    hoursNeeded,
+    hoursAvailable: Math.round((sessionsLeft * plan.minutesPerDay) / 60),
+    hoursReference: HOURS_TO_B1[plan.startLevel],
+    hoursDone:
+      timedDays(state, today)
+        .filter((day) => day >= (plan.levelSince || ''))
+        .reduce((sum, day) => sum + secondsOn(state, day), 0) / 3600,
     unitsLeft,
     unitsPerWeek: Math.ceil((unitsLeft / weeksForUnits) * 2) / 2,
+    pace,
+    untestedModules,
+    weakModules,
     verdict:
-      hoursAvailable >= (hoursNeeded[0] + hoursNeeded[1]) / 2
-        ? 'realista'
-        : hoursAvailable >= hoursNeeded[0]
-          ? 'justo'
-          : 'muy_justo',
-    minutesNeeded: sessionsLeft > 0 ? Math.ceil((hoursNeeded[0] * 60) / sessionsLeft / 5) * 5 : 0
+      pace === 'insuficiente'
+        ? 'acelerar'
+        : weakModules.length > 0
+          ? 'reforzar'
+          : untestedModules.length > 0
+            ? 'faltan_datos'
+            : pace === 'justo'
+              ? 'justo'
+              : 'buen_camino'
   };
+}
+
+const RECENT_ATTEMPTS = 3;
+
+/** Media de los últimos simulacros de un módulo; `null` si no hay ninguno. */
+function recentScore(history: ExamAttempt[], module: ExamAttempt['module']): number | null {
+  const recent = history
+    .filter((a) => a.module === module)
+    .sort((a, b) => b.completedAt - a.completedAt)
+    .slice(0, RECENT_ATTEMPTS);
+  return recent.length ? recent.reduce((sum, a) => sum + a.percentage, 0) / recent.length : null;
 }
 
 /** Módulos ordenados del más flojo al más fuerte; sin intentos cuenta como 0 %. */
 export function modulesByWeakness(history: ExamAttempt[]): ExamAttempt['module'][] {
-  const score = (module: ExamAttempt['module']) => {
-    const recent = history.filter((a) => a.module === module).slice(0, 3);
-    return recent.length ? recent.reduce((sum, a) => sum + a.percentage, 0) / recent.length : 0;
-  };
+  const score = (module: ExamAttempt['module']) => recentScore(history, module) ?? 0;
   return [...EXAM_MODULES].sort((a, b) => score(a) - score(b));
 }
 
@@ -185,9 +229,7 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, tod
     const doneToday = COURSE_UNITS.filter((u) => completedDate(state.unitProgress[u.id]) === today);
     const pending = pendingUnits(state, plan.startLevel);
     // Si hay margen, las unidades van en sesiones alternas y dejan sitio para repasar y practicar.
-    const unitShare = examEvery === 2 ? 1 / 4 : Math.floor(examEvery / 2) / examEvery;
-    const sessionsBeforeFinal = sessionsLeft - (FINAL_DAYS / 7) * perWeek;
-    const hasMargin = pending.length + doneToday.length <= sessionsBeforeFinal * unitShare * perSession;
+    const hasMargin = pending.length + doneToday.length <= unitCapacity(plan, sessionsLeft).relaxed;
     const newUnits = hasMargin && practiceSession ? 0 : perSession;
     const units = [...doneToday, ...pending].slice(0, Math.max(newUnits, doneToday.length));
     units.forEach((unit) => {

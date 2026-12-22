@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  ManualTime,
   AppSettings,
   ArticleContextDrill,
   AuthUserInfo,
@@ -36,7 +37,8 @@ import { speakGerman as audioSpeak } from '../services/audio';
 import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
 import { buildDailyPlan } from '../services/studyPlan';
 import { deviceId } from '../services/deviceId';
-import { keepsStreak, studiedDays } from '../services/studySchedule';
+import { isStudying } from '../services/studySession';
+import { MIN_DAY_SECONDS, keepsStreak, recordedDays, secondsOn, studiedDays } from '../services/studySchedule';
 import { unitTarget } from '../services/unitGate';
 
 /** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
@@ -50,10 +52,8 @@ function addToDailyLog(prev: UserPersistedState, taskId: string): Record<string,
   return { ...prev.dailyLog, [today]: done.includes(taskId) ? done : [...done, taskId] };
 }
 
-/** La primera vez de cada día se guardan también los días que solo se deducían de otras fechas, porque esas cambian. */
 function withToday(prev: UserPersistedState, today: string): string[] {
-  if (prev.studyDays?.includes(today)) return prev.studyDays;
-  return Array.from(studiedDays(prev, today).add(today)).sort();
+  return prev.studyDays?.includes(today) ? prev.studyDays : Array.from(new Set([...recordedDays(prev), today])).sort();
 }
 
 /** Las repeticiones vencen a medianoche, no 24 horas después, para que entren en la sesión del día. */
@@ -90,6 +90,8 @@ interface AppContextValue {
   setStudyPlan: (plan: Omit<StudyPlan, 'updatedAt'>) => void;
   recordPractice: (taskId: string) => void;
   addStudyTime: (seconds: number) => void;
+  addManualTime: (entry: Pick<ManualTime, 'day' | 'minutes' | 'kind'>) => void;
+  deleteManualTime: (id: string) => void;
   togglePlanTask: (taskId: string) => void;
   todayPlan: PlanTask[];
   deleteError: (errorId: string) => void;
@@ -269,7 +271,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [user]);
 
-  const bumpStudyStats = (prev: UserPersistedState, amount = 1) => {
+  /** Fuera de una sesión se guarda lo aprendido, pero no cuenta como día de estudio ni para la racha. */
+  const bumpStudyStats = (prev: UserPersistedState, amount = 1): Partial<UserPersistedState> =>
+    isStudying() ? countStudy(prev, amount) : {};
+
+  const countStudy = (prev: UserPersistedState, amount: number) => {
     const today = todayISODate();
     if (prev.lastStudyDate === today) {
       return {
@@ -459,8 +465,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setStudyPlan = useCallback(
-    (plan: Omit<StudyPlan, 'updatedAt'>) => {
-      mutateState((prev) => ({ ...prev, studyPlan: { ...plan, updatedAt: Date.now() } }));
+    (plan: Omit<StudyPlan, 'updatedAt' | 'levelSince'>) => {
+      mutateState((prev) => {
+        const sameLevel = !prev.studyPlan || prev.studyPlan.startLevel === plan.startLevel;
+        const levelSince = sameLevel ? prev.studyPlan?.levelSince : todayISODate();
+        return {
+          ...prev,
+          studyPlan: { ...plan, ...(levelSince ? { levelSince } : {}), updatedAt: Date.now() }
+        };
+      });
     },
     [mutateState]
   );
@@ -482,9 +495,50 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const today = todayISODate();
         const device = deviceId();
         const day = prev.studyTime?.[today] || {};
+        const total = secondsOn(prev, today) + seconds;
         return {
           ...prev,
+          ...(total >= MIN_DAY_SECONDS ? countStudy(prev, 0) : {}),
           studyTime: { ...prev.studyTime, [today]: { ...day, [device]: (day[device] || 0) + seconds } }
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const addManualTime = useCallback(
+    (entry: Pick<ManualTime, 'day' | 'minutes' | 'kind'>) => {
+      mutateState((prev) => {
+        const createdAt = Date.now();
+        const next: UserPersistedState = {
+          ...prev,
+          manualTime: [...(prev.manualTime || []), { ...entry, id: `time-${createdAt}-${entry.minutes}`, createdAt }]
+        };
+        // Un día posterior al último estudiado alarga la racha, igual que una sesión en la app.
+        if (entry.day <= prev.lastStudyDate || !studiedDays(next).has(entry.day)) return next;
+        const continues = keepsStreak(prev.lastStudyDate, prev.studyPlan, entry.day);
+        return { ...next, streakDays: continues ? prev.streakDays + 1 : 1, lastStudyDate: entry.day, todayReviewed: 0 };
+      });
+    },
+    [mutateState]
+  );
+
+  const deleteManualTime = useCallback(
+    (id: string) => {
+      mutateState((prev) => {
+        const next: UserPersistedState = {
+          ...prev,
+          ...markDeleted(prev, id),
+          manualTime: (prev.manualTime || []).filter((m) => m.id !== id)
+        };
+        const days = studiedDays(next);
+        if (!prev.lastStudyDate || days.has(prev.lastStudyDate)) return next;
+        // Ese día solo contaba por lo que se acaba de borrar.
+        return {
+          ...next,
+          streakDays: Math.max(0, prev.streakDays - 1),
+          lastStudyDate: Array.from(days).sort().pop() || '',
+          todayReviewed: 0
         };
       });
     },
@@ -832,6 +886,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setStudyPlan,
     recordPractice,
     addStudyTime,
+    addManualTime,
+    deleteManualTime,
     togglePlanTask,
     todayPlan,
     deleteError,

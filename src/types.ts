@@ -100,6 +100,8 @@ export interface StudyPlan {
   /** Sin valor en los planes antiguos, que eran diarios. */
   schedule?: StudySchedule;
   startLevel: StartLevel;
+  /** Día en que se eligió otro nivel: las horas anteriores ya van incluidas en él. */
+  levelSince?: string;
   updatedAt: number;
 }
 
@@ -494,6 +496,17 @@ export interface ArticleContextDrill {
   isAI?: boolean;
 }
 
+export type ManualTimeKind = 'class' | 'talk' | 'write' | 'book' | 'other';
+
+/** Estudio activo hecho fuera de la app y apuntado a mano. */
+export interface ManualTime {
+  id: string;
+  day: string; // YYYY-MM-DD
+  minutes: number;
+  kind: ManualTimeKind;
+  createdAt: number;
+}
+
 export interface UserPersistedState {
   version: number;
   updatedAt: number;
@@ -523,6 +536,7 @@ export interface UserPersistedState {
   studyDays?: string[];
   /** Segundos de estudio por día y dispositivo; cada dispositivo solo suma en su casilla. */
   studyTime?: Record<string, Record<string, number>>;
+  manualTime?: ManualTime[];
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

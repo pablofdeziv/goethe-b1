@@ -1,7 +1,9 @@
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { getFirebaseDb } from './firebase';
 import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from './geminiModels';
+import { recordedDays } from './studySchedule';
 import type {
+  ManualTime,
   UserPersistedState,
   SRSState,
   Flashcard,
@@ -40,6 +42,7 @@ export function createDefaultState(): UserPersistedState {
     streakDays: 0,
     lastStudyDate: '',
     todayReviewed: 0,
+    studyDays: [],
     unitProgress: {},
     srsStates: {},
     customCards: [],
@@ -107,7 +110,8 @@ export function loadLocalState(): UserPersistedState {
       aiVocabEntries: Array.isArray(parsed.aiVocabEntries) ? parsed.aiVocabEntries : [],
       aiArticleDrills: Array.isArray(parsed.aiArticleDrills) ? parsed.aiArticleDrills : []
     };
-    return merged;
+    // Desde aquí los días solo se añaden con una sesión en marcha.
+    return { ...merged, studyDays: Array.from(new Set(recordedDays({ ...merged, studyDays: parsed.studyDays }))).sort() };
   } catch {
     return defaults;
   }
@@ -315,8 +319,9 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     deletedAt,
     studyPlan: newestPlan(local.studyPlan, remote.studyPlan),
     dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
-    studyDays: Array.from(new Set([...(local.studyDays || []), ...(remote.studyDays || [])])).sort(),
+    studyDays: Array.from(new Set([...recordedDays(local), ...recordedDays(remote)])).sort(),
     studyTime: mergeStudyTime(local.studyTime, remote.studyTime),
+    manualTime: mergeItems<ManualTime>(older.manualTime, newer.manualTime),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }
@@ -404,6 +409,8 @@ export async function parseImportedJSON(file: File): Promise<UserPersistedState>
   return {
     ...defaults,
     ...parsed,
+    // Las copias antiguas no lo traen: se deduce de lo hecho.
+    studyDays: parsed.studyDays,
     updatedAt: Date.now(),
     settings: {
       ...defaults.settings,

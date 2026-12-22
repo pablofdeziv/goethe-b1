@@ -11,7 +11,8 @@ import {
   Settings
 } from 'lucide-react';
 import { AppProvider, useAppStore } from './store/useAppStore';
-import { useStudyTimer } from './store/useStudyTimer';
+import { StudyTimerProvider } from './store/useStudyTimer';
+import { StudyBar } from './components/StudyBar';
 import { DashboardView } from './components/DashboardView';
 import { CourseView } from './components/CourseView';
 import { GymView } from './components/GymView';
@@ -71,9 +72,6 @@ function AppShell() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [tab]);
-
-  // En Inicio y en el calendario no se estudia; la sesión rápida, que se abre sobre Inicio, lleva su propia cuenta.
-  useStudyTimer(tab !== 'home' && tab !== 'progress');
 
   const openModal = (initial: 'account' | 'settings' | 'bank') => {
     setModalTab(initial);
@@ -212,6 +210,7 @@ function AppShell() {
         </header>
 
         <main className="flex-1 max-w-6xl w-full px-5 lg:px-12 pt-7 lg:pt-10 pb-nav-safe lg:pb-14">
+          <StudyBar />
           {navId === 'words' && (
             <div className="flex gap-6 mb-7 border-b border-slate-200 dark:border-slate-800">
               {(
@@ -316,7 +315,9 @@ function AppShell() {
 export default function App() {
   return (
     <AppProvider>
-      <AppShell />
+      <StudyTimerProvider>
+        <AppShell />
+      </StudyTimerProvider>
     </AppProvider>
   );
 }

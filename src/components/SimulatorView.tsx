@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { StudyBar } from './StudyBar';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
 import { generateAIExamModel } from '../services/gemini';
 import { hasExamDraft } from '../services/examDrafts';
@@ -28,7 +29,8 @@ export function SimulatorView({ onOpenSettings }: Props) {
     return (
       // El examen ocupa toda la pantalla: sin menús, como el día de la prueba.
       <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden overscroll-contain bg-slate-50 dark:bg-slate-950">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8 pb-16">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 pt-3 pb-16">
+          <StudyBar onlyReminder />
           {activeMod === 'lesen' && <LesenSim exam={activeExam} onExit={exit} />}
           {activeMod === 'hoeren' && <HoerenSim exam={activeExam} onExit={exit} />}
           {activeMod === 'schreiben' && <SchreibenSim exam={activeExam} onExit={exit} onOpenSettings={onOpenSettings} />}

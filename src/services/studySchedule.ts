@@ -77,27 +77,46 @@ export function countSessions(plan: StudyPlan, state: UserPersistedState, today 
   return count;
 }
 
-/** Un día sin ejercicios, por ejemplo solo leyendo teoría, cuenta desde este tiempo. */
-const MIN_DAY_SECONDS = 10 * 60;
+/** Una sesión sin ejercicios, por ejemplo solo leyendo teoría, cuenta como día desde este tiempo. */
+export const MIN_DAY_SECONDS = 10 * 60;
 
-/** Días con estudio hasta hoy. Junta el registro propio con las fechas de lo ya hecho, para no perder lo anterior a él. */
-export function studiedDays(state: UserPersistedState, today = todayISODate()): Set<string> {
-  const days = new Set<string>([state.lastStudyDate, ...(state.studyDays || [])]);
-  Object.entries(state.dailyLog || {}).forEach(([day, ids]) => {
-    if (ids.some((id) => id !== EXTRA_SESSION)) days.add(day);
-  });
-  Object.entries(state.studyTime || {}).forEach(([day, devices]) => {
-    if (Object.values(devices).reduce((sum, s) => sum + s, 0) >= MIN_DAY_SECONDS) days.add(day);
-  });
-  [
+/** Días deducidos de lo ya hecho, para los datos de antes de llevar la cuenta de los días. */
+function inferredDays(state: UserPersistedState): string[] {
+  const logged = Object.entries(state.dailyLog || {})
+    .filter(([, ids]) => ids.some((id) => id !== EXTRA_SESSION))
+    .map(([day]) => day);
+  const times = [
     ...Object.values(state.srsStates).map((s) => s.lastReviewedAt),
     ...Object.values(state.unitProgress).flatMap((u) => [u.lastStudiedAt, u.completedAt]),
     ...Object.values(state.vocabTopicProgress || {}).map((t) => t.lastStudiedAt),
     ...Object.values(state.articleMastery || {}).map((a) => a.lastSeenAt),
     ...state.errorLog.map((e) => e.createdAt),
     ...state.examHistory.map((a) => a.completedAt)
-  ].forEach((time) => time && days.add(toISODate(new Date(time))));
-  return new Set(Array.from(days).filter((day) => day && day <= today));
+  ];
+  return [...logged, ...times.flatMap((time) => (time ? [toISODate(new Date(time))] : []))];
+}
+
+/** Segundos de estudio de un día: los medidos en la app y los apuntados a mano. */
+export function secondsOn(state: UserPersistedState, day: string): number {
+  const measured = Object.values(state.studyTime?.[day] || {}).reduce((sum, s) => sum + s, 0);
+  return (state.manualTime || []).reduce((sum, m) => (m.day === day ? sum + m.minutes * 60 : sum), measured);
+}
+
+/** Días con algún tiempo, en orden. */
+export function timedDays(state: UserPersistedState, today = todayISODate()): string[] {
+  const days = new Set([...Object.keys(state.studyTime || {}), ...(state.manualTime || []).map((m) => m.day)]);
+  return Array.from(days).filter((day) => day <= today && secondsOn(state, day) > 0).sort();
+}
+
+/** Días guardados como de estudio, o los deducidos si aún no se llevaba la cuenta. */
+export function recordedDays(state: UserPersistedState): string[] {
+  return (state.studyDays || [state.lastStudyDate, ...inferredDays(state)]).filter(Boolean);
+}
+
+/** Días con estudio hasta hoy: los guardados y los que tienen tiempo suficiente. */
+export function studiedDays(state: UserPersistedState, today = todayISODate()): Set<string> {
+  const timed = timedDays(state, today).filter((day) => secondsOn(state, day) >= MIN_DAY_SECONDS);
+  return new Set([...recordedDays(state).filter((day) => day <= today), ...timed]);
 }
 
 /** Días distintos de hoy en los que se ha estudiado desde el lunes. */

@@ -3,7 +3,7 @@ import { X, Volume2, CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } fr
 import { German } from './German';
 import { TypeAnswer } from './TypeAnswer';
 import { useAppStore } from '../store/useAppStore';
-import { useStudyTimer } from '../store/useStudyTimer';
+import { StudyBar } from './StudyBar';
 import { generateProceduralDrill } from '../services/proceduralDrills';
 import { checkTyped, isOrderCorrect, isPlayableDrill, shuffleDrill } from '../services/drillUtils';
 import { pickErrorsToReview } from '../services/errorReview';
@@ -39,7 +39,6 @@ function toErrorStep(error: ErrorLogEntry): SessionStep {
 
 export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props) {
   const { dueCards, dueErrors, speak, reviewCard, reviewError, logError, showToast } = useAppStore();
-  useStudyTimer(open);
   const [stepIndex, setStepIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
@@ -175,6 +174,7 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
         </div>
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          <StudyBar onlyReminder />
           {finished ? (
             <div className="text-center py-6 space-y-4">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">

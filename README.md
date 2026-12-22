@@ -8,7 +8,8 @@ Aplicación web progresiva (**PWA**) ultrarrápida, *mobile-first* y optimizada 
 - **Motor híbrido infinito:** Generador procedural local instantáneo + botón para generar lotes de 15 ejercicios, 20 flashcards o simulacros completos con **Google Gemini (BYOK)**. Todo el contenido IA queda guardado en tu **Banco Propio**.
 - **7 mazos SRS precargados (210 flashcards reales):** Conectores, Redemittel Schreiben, Redemittel Sprechen, Palabras Trampa, Verbos + Preposición, Vocabulario B1 y **60 Verbos Irregulares**.
 - **Plan de estudio diario:** eliges la fecha del examen (se puede cambiar), los días que estudias (a diario, un día sí y otro no, días fijos o varios por semana), los minutos por sesión y tu nivel, y la app ordena las tareas de cada sesión. Incluye un texto corto por semana, simulacros de los cuatro módulos por turno y repaso de cada unidad a los 7, 21 y 60 días.
-- **Calendario de progreso:** días estudiados, racha de semanas cumplidas y horas de estudio. El tiempo se mide solo mientras la app está abierta y en uso, y se suma entre dispositivos.
+- **Calendario de progreso:** días estudiados, racha de semanas cumplidas y horas de estudio. Solo cuenta lo hecho entre «Empezar a estudiar» y «Terminar sesión», así que enseñar la app no suma. El tiempo se para sin actividad y se suma entre dispositivos. El estudio activo fuera de la app (clases, conversación…) se añade a mano desde el día.
+- **Pronóstico del examen:** se basa en el ritmo de unidades y en las notas recientes de los cuatro módulos, con 60 como mínimo. Las horas de clase del Goethe-Institut quedan como referencia.
 - **Repaso de errores:** los fallos vuelven a los 0, 1 y 4 días, con su ejercicio original, hasta acertarlos tres veces.
 - **Vocabulario por temas:** 734 palabras y expresiones con ejemplo en 23 bloques.
 - **Textos cortos:** 16 tareas de escritura (6 de A2 y 10 de B1) con frases útiles, un modelo para comparar y corrección opcional con Gemini.

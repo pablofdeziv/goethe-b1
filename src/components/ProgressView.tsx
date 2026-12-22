@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import { ManualTimeEditor } from './ManualTimeEditor';
 import { dayActivities } from '../services/dayActivities';
-import { WEEKDAYS, addDays, isScheduled, scheduleOf, toDate } from '../services/studySchedule';
-import { formatDuration, mondayOf, secondsOn, studyStats, type StudyWeek } from '../services/studyStats';
+import { WEEKDAYS, addDays, isScheduled, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate } from '../services/studySchedule';
+import { formatDuration, mondayOf, studyStats, type StudyWeek } from '../services/studyStats';
 import { todayISODate } from '../services/sync';
 
 const monthOf = (iso: string) => iso.slice(0, 7);
@@ -63,7 +64,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
   const isPlanned = (day: string) =>
     Boolean(plan) && schedule.kind !== 'flexible' && day >= today && day < plan!.examDate && isScheduled(schedule, day);
 
-  const firstDay = [...stats.days, ...(stats.timedSince ? [stats.timedSince] : []), today].sort()[0];
+  const firstDay = [...stats.days, ...timedDays(state, today), addDays(today, -31)].sort()[0];
   const lastMonth = monthOf(plan && plan.examDate > today ? plan.examDate : today);
 
   const weeks: string[] = [];
@@ -71,16 +72,27 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
     weeks.push(monday);
   }
   const monthDays = [...stats.days].filter((day) => monthOf(day) === month);
-  const monthSeconds = Object.keys(state.studyTime || {})
+  const monthSeconds = timedDays(state, today)
     .filter((day) => monthOf(day) === month)
     .reduce((sum, day) => sum + secondsOn(state, day), 0);
 
   // Antes de empezar a medir no hay ceros que enseñar, solo falta el dato.
-  const measuredWeeks = stats.recentWeeks.filter((w) => stats.timedSince && addDays(w.monday, 6) >= stats.timedSince);
+  const measuredWeeks = stats.recentWeeks.filter(
+    (w) => w.seconds > 0 || (stats.timedSince && addDays(w.monday, 6) >= stats.timedSince)
+  );
 
-  const activities = dayActivities(state, selected);
   const selectedSeconds = secondsOn(state, selected);
+  // Lo hecho sin sesión, por ejemplo al enseñar la app, no se presenta como estudio.
+  const activities = stats.days.has(selected) || selectedSeconds >= 60 ? dayActivities(state, selected) : [];
   const missing = stats.goal - stats.thisWeek.days;
+
+  const plannedSeconds = plan ? Math.round((sessionsPerWeek(schedule) * plan.minutesPerDay) / 5) * 300 : 0;
+  const extraSeconds = stats.thisWeek.seconds - plannedSeconds;
+  const weekDetail = !plan
+    ? 'de estudio'
+    : extraSeconds >= 60
+      ? `${formatDuration(extraSeconds)} más de lo previsto`
+      : `de ${formatDuration(plannedSeconds)} previstas`;
 
   const changeMonth = (by: number) => {
     const next = shiftMonth(month, by);
@@ -112,9 +124,15 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
         <Stat
           label="Tiempo total"
           value={formatDuration(stats.totalSeconds)}
-          detail={stats.timedSince ? `Desde el ${shortDate(stats.timedSince)}` : 'Empieza a contar hoy'}
+          detail={
+            stats.manualSeconds > 0
+              ? `${formatDuration(stats.manualSeconds)} fuera de la app`
+              : stats.timedSince
+                ? `Desde el ${shortDate(stats.timedSince)}`
+                : 'Aún sin sesiones'
+          }
         />
-        <Stat label="Esta semana" value={formatDuration(stats.thisWeek.seconds)} detail="de estudio" />
+        <Stat label="Esta semana" value={formatDuration(stats.thisWeek.seconds)} detail={weekDetail} />
         <Stat
           label="Mejor racha"
           value={String(stats.bestWeekStreak)}
@@ -239,6 +257,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
                     : 'Sin estudio registrado.'}
             </p>
           )}
+          {selected <= today && <ManualTimeEditor key={selected} day={selected} />}
         </section>
       </div>
 
@@ -246,7 +265,8 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
         <h2 className="text-xl font-bold">Tiempo por semana</h2>
         {stats.totalSeconds >= 60 && <WeekBars weeks={measuredWeeks} />}
         <p className="text-sm text-slate-500">
-          El tiempo cuenta mientras estudias con la app abierta, y se para si pasas tres minutos sin tocar nada.
+          Cuenta lo que haces entre «Empezar a estudiar» y «Terminar sesión», y lo que añadas a mano. El tiempo se para si pasas tres minutos sin
+          tocar nada, y la sesión termina sola a la media hora.
           {stats.timedSince
             ? ` Se mide desde el ${shortDate(stats.timedSince)}; los días anteriores aparecen sin horas.`
             : ' Los días anteriores aparecen sin horas.'}

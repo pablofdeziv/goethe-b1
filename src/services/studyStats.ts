@@ -1,10 +1,6 @@
 import type { StudyPlan, UserPersistedState } from '../types';
-import { addDays, daysSinceMonday, scheduleOf, studiedDays } from './studySchedule';
+import { addDays, daysSinceMonday, scheduleOf, secondsOn, studiedDays, timedDays } from './studySchedule';
 import { todayISODate } from './sync';
-
-export function secondsOn(state: UserPersistedState, day: string): number {
-  return Object.values(state.studyTime?.[day] || {}).reduce((sum, s) => sum + s, 0);
-}
 
 export const mondayOf = (iso: string): string => addDays(iso, -daysSinceMonday(iso));
 
@@ -30,8 +26,10 @@ export interface StudyStats {
   weekStreak: number;
   bestWeekStreak: number;
   totalSeconds: number;
-  /** Primer día con tiempo medido. */
+  /** Primer día con tiempo medido en la app. */
   timedSince: string | null;
+  /** Parte del total apuntada a mano. */
+  manualSeconds: number;
   thisWeek: StudyWeek;
   /** Las últimas ocho semanas, de la más antigua a la actual. */
   recentWeeks: StudyWeek[];
@@ -52,9 +50,7 @@ export function studyStats(state: UserPersistedState, today = todayISODate()): S
   days.forEach((day) => {
     weekOf(day).days += 1;
   });
-  const timed = Object.keys(state.studyTime || {})
-    .filter((day) => day <= today && secondsOn(state, day) > 0)
-    .sort();
+  const timed = timedDays(state, today);
   timed.forEach((day) => {
     weekOf(day).seconds += secondsOn(state, day);
   });
@@ -81,7 +77,8 @@ export function studyStats(state: UserPersistedState, today = todayISODate()): S
     weekStreak,
     bestWeekStreak,
     totalSeconds: timed.reduce((sum, day) => sum + secondsOn(state, day), 0),
-    timedSince: timed[0] || null,
+    timedSince: Object.keys(state.studyTime || {}).sort()[0] || null,
+    manualSeconds: (state.manualTime || []).reduce((sum, m) => sum + m.minutes * 60, 0),
     thisWeek: weekAt(current),
     recentWeeks: Array.from({ length: RECENT_WEEKS }, (_, i) => weekAt(addDays(current, (i - RECENT_WEEKS + 1) * 7)))
   };
