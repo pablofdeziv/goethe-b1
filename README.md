@@ -7,8 +7,13 @@ Aplicación web progresiva (**PWA**) ultrarrápida, *mobile-first* y optimizada 
 - **Sincronización multi-dispositivo (Firebase Free Tier):** Login con Email/Contraseña y Google Sign-In. Al iniciar sesión, fusiona automáticamente tu progreso local con la nube en tiempo real.
 - **Motor híbrido infinito:** Generador procedural local instantáneo + botón para generar lotes de 15 ejercicios, 20 flashcards o simulacros completos con **Google Gemini (BYOK)**. Todo el contenido IA queda guardado en tu **Banco Propio**.
 - **7 mazos SRS precargados (210 flashcards reales):** Conectores, Redemittel Schreiben, Redemittel Sprechen, Palabras Trampa, Verbos + Preposición, Vocabulario B1 y **60 Verbos Irregulares**.
+- **Plan de estudio diario:** eliges la fecha del examen (se puede cambiar), los minutos al día y tu nivel, y la app ordena las tareas de cada día.
+- **Repaso de errores:** los fallos vuelven a los 0, 1 y 4 días, con su ejercicio original, hasta acertarlos tres veces.
+- **Vocabulario por temas:** 546 palabras y expresiones con ejemplo en 17 bloques.
+- **Dictados, un minuto de habla y Vida en Suiza:** frases para escribir de oído, grabación diaria corregida con Gemini, y 8 situaciones reales más suizo alemán básico.
+- **Voces naturales (opcional):** con tu clave de Gemini, Hören y los diálogos suenan con voces de Gemini y quedan guardados en el dispositivo; sin clave se usa la voz del navegador.
 - **Curso A1–B1 con audio y notas de Suiza:** 24 unidades (8 de A1, 8 de A2 y 8 de B1) con ejercicios propios en el Gimnasio.
-- **Simulador en formato Goethe B1 con 2 exámenes incluidos:** guarda en el dispositivo los simulacros a medias y corrige Lesen y Hören al acabarse el tiempo. Lesen (65 min, 30 ítems), Hören (40 min, 30 ítems con TTS multi-voz), Schreiben (60 min, 3 tareas + rúbrica IA) y Sprechen (15 min, 3 partes, 5 láminas, grabadora `MediaRecorder` iOS y diálogo IA).
+- **Simulador en formato Goethe B1 con 5 exámenes incluidos:** guarda en el dispositivo los simulacros a medias y corrige Lesen y Hören al acabarse el tiempo. Lesen (65 min, 30 ítems), Hören (40 min, 30 ítems con TTS multi-voz), Schreiben (60 min, 3 tareas + rúbrica IA) y Sprechen (15 min, 3 partes, 5 láminas, grabadora `MediaRecorder` iOS y diálogo IA).
 
 ---
 

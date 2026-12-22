@@ -363,45 +363,44 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
   return (
     <div className="space-y-4 animate-fade-up">
-      <SimHeader onExit={onExit} onRestart={handleRestart} confirmRestart canRestart={!t2Busy && !t1Busy && (hasWork(draft) || audioUrl !== null)}>
+      <SimHeader title="Sprechen" onExit={onExit} onRestart={handleRestart} confirmRestart canRestart={!t2Busy && !t1Busy && (hasWork(draft) || audioUrl !== null)}>
         <button
           onClick={() => setShowRescue((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-bold"
+          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border-2 border-slate-900 dark:border-slate-300 text-sm font-bold"
         >
-          <LifeBuoy className="w-3.5 h-3.5" /> Rescate
+          <LifeBuoy className="w-4 h-4" /> Ayuda
         </button>
       </SimHeader>
 
       {showRescue && (
-        <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 space-y-2 animate-fade-up">
-          <p className="text-xs font-bold text-rose-800 dark:text-rose-300">Redemittel rápidos para salir de un bloqueo:</p>
+        <div className="max-w-3xl p-5 rounded-2xl bg-sign text-ink space-y-2 animate-fade-up">
+          <p className="font-bold">Frases para salir del paso:</p>
           {RESCUE_PHRASES.map((p) => (
             <button
               key={p}
               onClick={() => speak(p)}
-              className="w-full flex items-center justify-between gap-2 p-2 rounded-xl bg-white/80 dark:bg-slate-900/60 text-left text-xs font-semibold"
+              className="w-full min-h-[44px] flex items-center justify-between gap-2 border-t border-ink/25 text-left font-semibold"
             >
               <span>{p}</span>
-              <Volume2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+              <Volume2 className="w-5 h-5 shrink-0" />
             </button>
           ))}
         </div>
       )}
 
       {/* 3 Parts */}
-      <div className="grid grid-cols-3 gap-2">
+      <div lang="de" className="flex gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800">
         {([
-          [1, 'Teil 1 · Planen'],
-          [2, 'Teil 2 · Vortrag'],
-          [3, 'Teil 3 · Fragen']
+          [1, 'Teil 1: Planen'],
+          [2, 'Teil 2: Vortrag'],
+          [3, 'Teil 3: Fragen']
         ] as const).map(([p, label]) => (
           <button
             key={p}
             onClick={() => setPart(p)}
-            className={`py-2.5 px-2 rounded-2xl text-xs font-bold border transition ${
-              part === p
-                ? 'bg-rose-600 text-white border-rose-600'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            aria-current={part === p ? 'step' : undefined}
+            className={`shrink-0 min-h-[48px] px-1 border-b-4 ${
+              part === p ? 'border-sign font-bold' : 'border-transparent font-medium text-slate-500'
             }`}
           >
             {label}
@@ -411,11 +410,11 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
       {/* TEIL 1 */}
       {part === 1 && (
-        <div className="space-y-4">
+        <div className="max-w-3xl space-y-5">
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h2 className="font-extrabold text-sm">{exam.sprechen.t1.title}</h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">{exam.sprechen.t1.situation}</p>
-            <ul className="list-disc pl-5 text-xs font-semibold space-y-0.5 text-slate-700 dark:text-slate-300">
+            <h2 lang="de" className="font-bold text-xl">{exam.sprechen.t1.title}</h2>
+            <p lang="de">{exam.sprechen.t1.situation}</p>
+            <ul lang="de" className="list-disc pl-5 font-medium space-y-1">
               {exam.sprechen.t1.bullets.map((b, i) => <li key={i}>{b}</li>)}
             </ul>
           </div>
@@ -424,21 +423,21 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             {history.map((h, i) => (
               <div
                 key={i}
-                className={`p-3.5 rounded-2xl text-sm space-y-1 ${
+                className={`p-4 rounded-2xl space-y-1 ${
                   h.role === 'partner'
-                    ? 'bg-slate-100 dark:bg-slate-800 mr-6'
-                    : 'bg-brand-600 text-white ml-6'
+                    ? 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mr-6'
+                    : 'bg-slate-200 dark:bg-slate-700 ml-6'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium">{h.text}</p>
                   {h.role === 'partner' && (
                     <button onClick={() => speak(h.text)} className="shrink-0 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">
-                      <Volume2 className="w-4 h-4 text-brand-600" />
+                      <Volume2 className="w-5 h-5" />
                     </button>
                   )}
                 </div>
-                {h.tip && <p className="text-[11px] text-slate-500 dark:text-slate-400">💡 {h.tip}</p>}
+                {h.tip && <p className="text-xs text-slate-500 dark:text-slate-400">{h.tip}</p>}
               </div>
             ))}
           </div>
@@ -456,12 +455,12 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
               onChange={(e) => setT1Input(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendT1()}
               placeholder="Habla o escribe tu propuesta en alemán…"
-              className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"
+              className="flex-1 px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"
             />
             <button
               onClick={handleSendT1}
               disabled={t1Busy || !t1Input.trim()}
-              className="p-3 rounded-2xl bg-rose-600 text-white disabled:opacity-40 shrink-0"
+              className="p-3 rounded-2xl bg-brand-600 text-white disabled:opacity-40 shrink-0"
             >
               {t1Busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
             </button>
@@ -471,15 +470,15 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
       {/* TEIL 2 */}
       {part === 2 && (
-        <div className="space-y-4">
+        <div className="max-w-3xl space-y-5">
           <div className="grid grid-cols-2 gap-2">
             {exam.sprechen.t2Topics.map((tp, idx) => (
               <button
                 key={tp.id}
                 onClick={() => handleTopicChange(idx)}
-                className={`p-3 rounded-2xl text-left border text-xs font-bold transition ${
+                className={`p-4 rounded-2xl text-left border-2 font-semibold transition ${
                   topicIdx === idx
-                    ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-500 text-rose-800 dark:text-rose-200'
+                    ? 'bg-brand-50 dark:bg-brand-950/40 border-slate-900 dark:border-slate-300'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                 }`}
               >
@@ -488,9 +487,9 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             ))}
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center gap-2 font-mono text-lg font-extrabold">
-              <Clock className="w-5 h-5 text-rose-600" /> {t2mm}:{t2ss}
+          <div className="flex flex-wrap gap-3 items-center justify-between p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+            <div className="flex items-center gap-2 text-xl tabular-nums font-bold">
+              <Clock className="w-5 h-5" /> {t2mm}:{t2ss}
             </div>
             <div className="flex gap-2">
               <button
@@ -498,17 +497,17 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
                   if (t2Timer === 0) setT2Timer(PRESENTATION_SEC);
                   setT2Running((r) => !r);
                 }}
-                className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold"
+                className="px-4 min-h-[48px] rounded-xl border-2 border-slate-900 dark:border-slate-300 font-bold"
               >
-                {t2Running ? 'Pausar' : 'Timer'}
+                {t2Running ? 'Pausar' : 'Iniciar tiempo'}
               </button>
               <button
                 onClick={toggleRecording}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white ${
-                  recording ? 'bg-slate-900 animate-pulse' : 'bg-rose-600'
+                className={`inline-flex items-center gap-1.5 px-4 min-h-[48px] rounded-xl font-bold text-white ${
+                  recording ? 'bg-rose-600 animate-pulse' : 'bg-brand-600'
                 }`}
               >
-                {recording ? <Square className="w-3.5 h-3.5 fill-white" /> : <Mic className="w-3.5 h-3.5" />}
+                {recording ? <Square className="w-4 h-4 fill-white" /> : <Mic className="w-4 h-4" />}
                 {recording ? 'Parar' : 'Grabar voz'}
               </button>
             </div>
@@ -525,11 +524,11 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
           <div className="space-y-2.5">
             {activeTopic.slides.map((sl, idx) => (
               <div key={idx} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-                <p className="text-xs font-extrabold text-rose-600 dark:text-rose-400">{sl.title}</p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">{sl.prompt}</p>
+                <h3 lang="de" className="text-lg font-bold">{sl.title}</h3>
+                <p lang="de">{sl.prompt}</p>
                 <div className="flex flex-wrap gap-1">
                   {sl.redemittel.map((r) => (
-                    <span key={r} className="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <span key={r} className="text-sm px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
                       {r}
                     </span>
                   ))}
@@ -538,7 +537,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
                   value={notes[`${topicIdx}-${idx}`] || ''}
                   onChange={(e) => update((p) => ({ notes: { ...p.notes, [`${topicIdx}-${idx}`]: e.target.value } }))}
                   placeholder="Palabras clave (máx. 5–8)…"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+                  className="w-full px-3.5 py-3 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
               </div>
             ))}
@@ -547,17 +546,17 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
           <button
             onClick={handleEvaluateT2}
             disabled={t2Busy}
-            className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-indigo-600 text-white font-extrabold text-sm shadow-md disabled:opacity-60"
+            className="w-full h-[60px] flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-60"
           >
             {t2Busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {t2Busy ? 'Evaluando audio/notas con Gemini…' : 'Evaluar con IA (Rúbrica oficial 28/40/16/16)'}
+            {t2Busy ? 'Corrigiendo…' : 'Corregir como en el examen'}
           </button>
 
           {t2Eval && (
             <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 animate-fade-up">
               <div className="flex justify-between items-center">
-                <p className="text-2xl font-extrabold">{t2Eval.totalScore} / 100</p>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${t2Eval.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+                <p className="text-2xl font-bold">{t2Eval.totalScore} / 100</p>
+                <span className={`px-3 py-1 rounded-lg text-xs font-bold ${t2Eval.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
                   {t2Eval.passed ? 'Bestanden' : 'Repasar'}
                 </span>
               </div>
@@ -583,10 +582,10 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
 
       {/* TEIL 3 */}
       {part === 3 && (
-        <div className="space-y-4">
+        <div className="max-w-3xl space-y-5">
           {t2Eval?.followUpQuestions?.length ? (
             <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <p className="text-xs font-extrabold uppercase text-brand-600">Preguntas de la IA sobre tu presentación (Teil 2)</p>
+              <p className="font-bold">Preguntas de la IA sobre tu presentación (Teil 2)</p>
               {t2Eval.followUpQuestions.map((q, i) => (
                 <div key={i} className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/30 flex items-center justify-between gap-2 text-sm font-semibold">
                   <span>{i + 1}. {q}</span>
@@ -607,14 +606,14 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
           <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-bold uppercase text-rose-600">Modo inverso (Escucha + Feedback)</p>
-                <h3 className="font-extrabold text-sm">{exam.sprechen.t3ReversePresentation.topic}</h3>
+                <p className="text-sm font-semibold text-slate-500">Modo inverso (Escucha + Feedback)</p>
+                <h3 lang="de" className="font-bold text-lg">{exam.sprechen.t3ReversePresentation.topic}</h3>
               </div>
               <button
                 onClick={() => speak(exam.sprechen.t3ReversePresentation.text)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold"
               >
-                <Play className="w-3.5 h-3.5 fill-white" /> Escuchar a {exam.sprechen.t3ReversePresentation.speakerName}
+                <Play className="w-4 h-4 fill-white" /> Escuchar a {exam.sprechen.t3ReversePresentation.speakerName}
               </button>
             </div>
             <p className="text-xs text-slate-500">

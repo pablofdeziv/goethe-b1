@@ -1,49 +1,28 @@
-import React, { useMemo, useState } from 'react';
-import {
-  Zap,
-  Flame,
-  BookOpen,
-  Layers,
-  Headphones,
-  PenTool,
-  Mic,
-  FileText,
-  Plus,
-  Check,
-  Trash2,
-  AlertTriangle,
-  Compass,
-  BookMarked
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, Check, Plus, Trash2, Zap } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { COURSE_UNITS } from '../data/units';
-import { isCardMastered } from '../services/srs';
 import { todayISODate, yesterdayISODate } from '../services/sync';
-import { ERROR_CATEGORY_LABELS, type ErrorCategory, type TabId } from '../types';
+import { daysUntil } from '../services/studyPlan';
+import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
+import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
+import { German } from './German';
+import { ElevationProfile } from './ElevationProfile';
 
 interface Props {
   onNavigate: (tab: TabId) => void;
   onOpenFundamentals?: () => void;
+  onOpenUnit: (unitId: string) => void;
 }
 
-export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
-  const {
-    state,
-    allCards,
-    dueCards,
-    resolveError,
-    deleteError,
-    convertErrorToCard
-  } = useAppStore();
+export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Props) {
+  const { state, dueCards, dueErrors, todayPlan, togglePlanTask, resolveError, deleteError, convertErrorToCard } =
+    useAppStore();
 
-  const [expressOpen, setExpressOpen] = useState(false);
+  const [session, setSession] = useState<'express' | 'errors' | null>(null);
+  const [editingPlan, setEditingPlan] = useState(false);
   const [catFilter, setCatFilter] = useState<ErrorCategory | 'ALL'>('ALL');
-
-  const masteredCount = useMemo(
-    () => allCards.filter((c) => isCardMastered(state.srsStates[c.id])).length,
-    [allCards, state.srsStates]
-  );
 
   const completedUnits = useMemo(
     () => COURSE_UNITS.filter((u) => state.unitProgress[u.id]?.completed).length,
@@ -53,297 +32,316 @@ export function DashboardView({ onNavigate, onOpenFundamentals }: Props) {
   // Lo guardado es del último día de estudio: solo vale si ese día fue hoy (o ayer, para la racha).
   const today = todayISODate();
   const todayReviewed = state.lastStudyDate === today ? state.todayReviewed : 0;
-  const streakDays =
-    state.lastStudyDate === today || state.lastStudyDate === yesterdayISODate() ? state.streakDays : 0;
+  const streakDays = state.lastStudyDate === today || state.lastStudyDate === yesterdayISODate() ? state.streakDays : 0;
 
-  const bestModuleScore = (mod: 'lesen' | 'hoeren' | 'schreiben' | 'sprechen') => {
-    const attempts = state.examHistory.filter((a) => a.module === mod);
-    if (!attempts.length) return 0;
-    return Math.max(...attempts.map((a) => a.percentage));
+  const modules = (
+    [
+      ['lesen', 'Lesen'],
+      ['hoeren', 'Hören'],
+      ['schreiben', 'Schreiben'],
+      ['sprechen', 'Sprechen']
+    ] as const
+  ).map(([id, label]) => {
+    const attempts = state.examHistory.filter((a) => a.module === id);
+    return { id, label, best: attempts.length ? Math.max(...attempts.map((a) => a.percentage)) : null };
+  });
+  // Se sigue desde el nivel indicado en el plan; lo anterior queda para después.
+  const startLevel = state.studyPlan?.startLevel || 'A1';
+  const pending = COURSE_UNITS.filter((u) => !state.unitProgress[u.id]?.completed);
+  const nextUnit = pending.find((u) => (u.cefrLevel || 'B1') >= startLevel) || pending[0];
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [editingPlan]);
+
+  const openTarget = (target: PlanTarget) => {
+    if (target.view === 'errors') setSession('errors');
+    else if (target.view === 'unit') onOpenUnit((target as { unitId: string }).unitId);
+    else onNavigate(target.view);
   };
 
-  const modules = [
-    {
-      label: 'Gramática A1–B1',
-      value: `${completedUnits}/${COURSE_UNITS.length}`,
-      pct: Math.round((completedUnits / COURSE_UNITS.length) * 100),
-      icon: BookOpen,
-      color: 'bg-blue-600',
-      tab: 'course' as TabId
-    },
-    {
-      label: 'Flashcards',
-      value: `${masteredCount}/${allCards.length}`,
-      pct: allCards.length ? Math.round((masteredCount / allCards.length) * 100) : 0,
-      icon: Layers,
-      color: 'bg-emerald-600',
-      tab: 'flashcards' as TabId
-    },
-    {
-      label: 'Lesen',
-      value: `${bestModuleScore('lesen')}%`,
-      pct: bestModuleScore('lesen'),
-      icon: FileText,
-      color: 'bg-sky-600',
-      tab: 'simulator' as TabId
-    },
-    {
-      label: 'Hören',
-      value: `${bestModuleScore('hoeren')}%`,
-      pct: bestModuleScore('hoeren'),
-      icon: Headphones,
-      color: 'bg-indigo-600',
-      tab: 'simulator' as TabId
-    },
-    {
-      label: 'Schreiben',
-      value: `${bestModuleScore('schreiben')}%`,
-      pct: bestModuleScore('schreiben'),
-      icon: PenTool,
-      color: 'bg-violet-600',
-      tab: 'simulator' as TabId
-    },
-    {
-      label: 'Sprechen',
-      value: `${bestModuleScore('sprechen')}%`,
-      pct: bestModuleScore('sprechen'),
-      icon: Mic,
-      color: 'bg-rose-600',
-      tab: 'simulator' as TabId
-    }
-  ];
+  // Con plan manda su lista. Sin fecha de examen, una propuesta sencilla para hoy.
+  const planActive = Boolean(state.studyPlan) && daysUntil(state.studyPlan!.examDate) > 0;
+  const cardsToday = Math.min(dueCards.length, 25);
+  const suggestion: PlanTask[] = [];
+  if (dueErrors.length > 0) {
+    suggestion.push({
+      id: 'errors',
+      title: 'Repasa tus errores',
+      detail: `${dueErrors.length} por repasar`,
+      minutes: 5,
+      target: { view: 'errors' },
+      done: false
+    });
+  }
+  if (cardsToday > 0) {
+    suggestion.push({
+      id: 'cards',
+      title: `Repasa ${cardsToday} ${cardsToday === 1 ? 'tarjeta' : 'tarjetas'}`,
+      detail: 'Las que te tocan hoy',
+      minutes: Math.max(2, Math.round(cardsToday / 3)),
+      target: { view: 'flashcards' },
+      done: false
+    });
+  }
+  if (nextUnit) {
+    suggestion.push({
+      id: 'unit',
+      title: nextUnit.title,
+      detail: `Curso, ${nextUnit.code}`,
+      minutes: nextUnit.estimatedMin,
+      target: { view: 'unit', unitId: nextUnit.id },
+      done: false
+    });
+  }
+  suggestion.push({
+    id: 'gym',
+    title: 'Practica 10 frases',
+    detail: 'Orden, huecos y errores típicos',
+    minutes: 8,
+    target: { view: 'gym' },
+    done: false
+  });
+  const tasks = planActive ? todayPlan : suggestion;
+  const nextTask = tasks.find((t) => !t.done);
+  const minutesLeft = tasks.reduce((sum, t) => sum + (t.done ? 0 : t.minutes), 0);
 
-  const filteredErrors = state.errorLog.filter(
-    (e) => catFilter === 'ALL' || e.category === catFilter
-  );
+  const filteredErrors = state.errorLog.filter((e) => catFilter === 'ALL' || e.category === catFilter);
+
+  if (editingPlan) {
+    return (
+      <div className="max-w-2xl animate-fade-up">
+        <PlanForm onDone={() => setEditingPlan(false)} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 animate-fade-up">
-      {/* Hero CTA: Sesión Exprés de 5 min */}
-      <div className="rounded-3xl p-5 sm:p-6 bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 text-white shadow-lg shadow-brand-900/15">
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-sm">
-              <Flame className="w-3.5 h-3.5 text-amber-300" />
-              Racha: {streakDays} {streakDays === 1 ? 'día' : 'días'} · Hoy: {todayReviewed}
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Listo para tu Goethe B1
-            </h1>
-            <p className="text-sm text-blue-100 max-w-md">
-              Tienes <strong>{dueCards.length} flashcards pendientes</strong> y{' '}
-              <strong>{state.errorLog.filter((e) => !e.resolved).length} fallos activos</strong> por repasar.
-            </p>
-          </div>
-          <div className="hidden sm:flex shrink-0 w-12 h-12 rounded-2xl bg-swiss-500 items-center justify-center shadow-inner" title="Con notas de Suiza">
-            <div className="relative w-6 h-6">
-              <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-2 bg-white rounded-sm" />
-              <div className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-2 bg-white rounded-sm" />
+    <>
+      <div className="space-y-12 animate-fade-up">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_320px] xl:gap-16">
+          <section className="space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-3xl font-bold">{nextTask ? `Hoy, ${minutesLeft} minutos` : 'Por hoy, hecho'}</h1>
+              <p className="text-slate-500">
+                {streakDays > 0 ? `Llevas ${streakDays} ${streakDays === 1 ? 'día seguido' : 'días seguidos'}. ` : ''}
+                {todayReviewed > 0
+                  ? `Hoy has respondido ${todayReviewed}.`
+                  : nextTask
+                    ? 'Empieza por el cartel amarillo.'
+                    : ''}
+              </p>
             </div>
-          </div>
-        </div>
-
-        <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-          <button
-            onClick={() => setExpressOpen(true)}
-            className="flex-1 flex items-center justify-center gap-2 py-3.5 px-5 rounded-2xl bg-white text-brand-700 font-extrabold text-base shadow-sm hover:bg-blue-50 active:scale-[0.99] transition"
-          >
-            <Zap className="w-5 h-5 fill-brand-600" />
-            Sesión Exprés de 5 min
-          </button>
-          <button
-            onClick={() => onNavigate('gym')}
-            className="sm:w-auto py-3.5 px-5 rounded-2xl bg-white/15 hover:bg-white/25 font-bold text-sm transition"
-          >
-            Ir al Gimnasio →
-          </button>
-        </div>
-      </div>
-
-      {/* Quick access to Fundamentos & Vocabulario por Tópicos */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          onClick={() => (onOpenFundamentals ? onOpenFundamentals() : onNavigate('course'))}
-          className="text-left p-4 rounded-2xl bg-gradient-to-br from-rose-50 to-orange-50 dark:from-rose-950/30 dark:to-orange-950/20 border border-rose-200/80 dark:border-rose-900/50 hover:border-rose-400 transition flex items-center gap-3.5"
-        >
-          <div className="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
-            <Compass className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-extrabold">Fundamentos: der/die/das y Satzbau</p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">Wortarten, Declinación, Camaleón y Entrenador</p>
-          </div>
-        </button>
-        <button
-          onClick={() => onNavigate('vocab')}
-          className="text-left p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950/30 dark:to-cyan-950/20 border border-teal-200/80 dark:border-teal-900/50 hover:border-teal-400 transition flex items-center gap-3.5"
-        >
-          <div className="w-10 h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
-            <BookMarked className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
-            <p className="text-sm font-extrabold">Vocabulario por Tópicos (17 bloques)</p>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">Frases reales, notas CH y mini-quiz contextual</p>
-          </div>
-        </button>
-      </div>
-
-      {/* Progreso por módulo */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight">Progreso por módulo</h2>
-          <span className="text-xs text-slate-500">Objetivo Goethe: ≥ 60%</span>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-          {modules.map((m) => {
-            const Icon = m.icon;
-            return (
-              <button
-                key={m.label}
-                onClick={() => onNavigate(m.tab)}
-                className="text-left p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-300 dark:hover:border-brand-700 transition shadow-sm"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <div className={`w-8 h-8 rounded-xl ${m.color} text-white flex items-center justify-center`}>
-                    <Icon className="w-4 h-4" />
-                  </div>
-                  <span className="text-sm font-extrabold">{m.value}</span>
-                </div>
-                <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
-                  {m.label}
-                </p>
-                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full ${m.color} rounded-full transition-all duration-500`}
-                    style={{ width: `${Math.max(m.pct, 2)}%` }}
-                  />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Registro de Errores Activo */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-rose-500" />
-            Registro de Errores Activo
-          </h2>
-          <span className="text-xs text-slate-500">{filteredErrors.length} registros</span>
-        </div>
-
-        {/* Category chips */}
-        <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <button
-            onClick={() => setCatFilter('ALL')}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-              catFilter === 'ALL'
-                ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            Todos
-          </button>
-          {(Object.keys(ERROR_CATEGORY_LABELS) as ErrorCategory[]).map((cat) => {
-            const meta = ERROR_CATEGORY_LABELS[cat];
-            const count = state.errorLog.filter((e) => e.category === cat).length;
-            return (
-              <button
-                key={cat}
-                onClick={() => setCatFilter(cat)}
-                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-                  catFilter === cat
-                    ? 'bg-brand-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                {meta.short} · {meta.label.split(' ')[0]} {count > 0 ? `(${count})` : ''}
-              </button>
-            );
-          })}
-        </div>
-
-        {filteredErrors.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1">
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-              Sin fallos registrados en esta categoría
-            </p>
-            <p className="text-xs text-slate-500">
-              Cada fallo en el Gimnasio, Sesión Exprés o Simulador se clasifica automáticamente aquí.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {filteredErrors.slice(0, 12).map((err) => {
-              const meta = ERROR_CATEGORY_LABELS[err.category];
-              return (
-                <div
-                  key={err.id}
-                  className={`p-4 rounded-2xl bg-white dark:bg-slate-900 border transition ${
-                    err.resolved
-                      ? 'border-emerald-200 dark:border-emerald-900/50 opacity-70'
-                      : 'border-slate-200/80 dark:border-slate-800'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${meta.color}`}>
-                        {meta.short} · {meta.label}
+            <ol className="space-y-2">
+              {tasks.map((task) => (
+                <li key={task.id} className="flex items-center gap-2">
+                  {planActive && (
+                    <button
+                      onClick={() => togglePlanTask(task.id)}
+                      aria-pressed={task.done}
+                      aria-label={
+                        task.done ? `Marcar «${task.title}» como pendiente` : `Marcar «${task.title}» como hecha`
+                      }
+                      className="shrink-0 w-11 h-11 -ml-2 flex items-center justify-center"
+                    >
+                      <span
+                        className={`w-7 h-7 flex items-center justify-center border-2 rounded-lg ${
+                          task.done
+                            ? 'bg-emerald-600 border-emerald-600 text-white'
+                            : 'border-slate-400 dark:border-slate-500'
+                        }`}
+                      >
+                        {task.done && <Check className="w-5 h-5" />}
                       </span>
-                      <span className="text-[11px] text-slate-500">{err.source}</span>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        onClick={() => resolveError(err.id)}
-                        className="p-1.5 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-600"
-                        title="Marcar dominado"
-                      >
-                        <Check className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => deleteError(err.id)}
-                        className="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-500"
-                        title="Eliminar"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                  <p className="text-sm font-semibold mb-1">{err.prompt}</p>
-                  <div className="text-xs space-y-0.5 mb-2">
-                    <p className="text-rose-600 dark:text-rose-400 line-through">{err.userAnswer}</p>
-                    <p className="text-emerald-700 dark:text-emerald-400 font-semibold">{err.correctAnswer}</p>
-                    <p className="text-slate-500 dark:text-slate-400">{err.explanation}</p>
-                  </div>
+                    </button>
+                  )}
                   <button
-                    onClick={() => convertErrorToCard(err.id)}
-                    disabled={err.convertedToCard}
-                    className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl transition ${
-                      err.convertedToCard
-                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
-                        : 'bg-brand-50 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300 hover:bg-brand-100'
+                    onClick={() => openTarget(task.target)}
+                    className={`signpost ${task === nextTask ? 'is-next' : ''} ${task.done ? 'opacity-50' : ''}`}
+                  >
+                    <span>
+                      <span className="flex-1 min-w-0 flex flex-col">
+                        <strong className={`text-lg ${task.done ? 'line-through' : ''}`}>{task.title}</strong>
+                        <span className="text-sm">{task.detail}</span>
+                      </span>
+                      <strong className="shrink-0">{task.minutes} min</strong>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <button
+              onClick={() => setSession('express')}
+              className="min-h-[52px] inline-flex items-center gap-2.5 px-5 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-semibold"
+            >
+              <Zap className="w-5 h-5" />
+              Solo tengo 5 minutos
+            </button>
+          </section>
+
+          <div className="space-y-10">
+            {state.studyPlan ? (
+              <PlanForecastCard onEdit={() => setEditingPlan(true)} />
+            ) : (
+              <section className="space-y-3">
+                <h2 className="text-xl font-bold">¿Cuándo es tu examen?</h2>
+                <p className="text-slate-500">
+                  Elige una fecha orientativa y cada día verás qué te toca. Puedes cambiarla cuando quieras.
+                </p>
+                <button
+                  onClick={() => setEditingPlan(true)}
+                  className="min-h-[52px] px-5 rounded-xl bg-brand-600 text-white font-bold"
+                >
+                  Hacer mi plan
+                </button>
+              </section>
+            )}
+            <section className="space-y-5">
+              <h2 className="text-xl font-bold">Tu mejor nota</h2>
+              {modules.map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => onNavigate('simulator')}
+                  className="group block w-full text-left space-y-1.5"
+                >
+                  <span className="flex justify-between gap-3">
+                    <strong lang="de" className="group-hover:underline underline-offset-4">
+                      {m.label}
+                    </strong>
+                    <span className={m.best === null ? 'text-slate-500' : 'font-bold'}>{m.best ?? 'Sin hacer'}</span>
+                  </span>
+                  <span className="relative block h-3 bg-slate-200 dark:bg-slate-800">
+                    <span
+                      className={`block h-full ${(m.best ?? 0) >= 60 ? 'bg-emerald-600' : 'bg-sign'}`}
+                      style={{ width: `${m.best ?? 0}%` }}
+                    />
+                    <span className="absolute -inset-y-1 left-[60%] w-[3px] bg-rose-600" />
+                  </span>
+                </button>
+              ))}
+              <p className="flex items-center gap-2 text-sm text-slate-500">
+                <span className="w-[3px] h-4 bg-rose-600" aria-hidden="true" /> 60, el mínimo para aprobar
+              </p>
+            </section>
+          </div>
+        </div>
+
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h2 className="text-xl font-bold">El camino al B1</h2>
+            <span className="text-slate-500">
+              {completedUnits} de {COURSE_UNITS.length} unidades
+            </span>
+          </div>
+          <ElevationProfile
+            units={COURSE_UNITS.map((u) => ({ code: u.code, done: Boolean(state.unitProgress[u.id]?.completed) }))}
+            currentCode={nextUnit?.code}
+          />
+          <div className="flex flex-wrap gap-x-8">
+            <button
+              onClick={() => (onOpenFundamentals ? onOpenFundamentals() : onNavigate('course'))}
+              className="min-h-[44px] inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+            >
+              Fundamentos: der, die, das y orden de la frase <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onNavigate('vocab')}
+              className="min-h-[44px] inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+            >
+              Vocabulario por temas <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </section>
+
+        <section className="max-w-3xl space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+            <h2 className="text-xl font-bold">Tus fallos</h2>
+            <span className="text-slate-500">{dueErrors.length} por repasar hoy</span>
+          </div>
+
+          {dueErrors.length > 0 && (
+            <button
+              onClick={() => setSession('errors')}
+              className="min-h-[56px] px-6 inline-flex items-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold"
+            >
+              Repasar mis errores <ArrowRight className="w-5 h-5" />
+            </button>
+          )}
+
+          {state.errorLog.length > 0 && (
+            <div role="group" aria-label="Tipo de fallo" className="flex gap-2 overflow-x-auto no-scrollbar">
+              {(['ALL', ...Object.keys(ERROR_CATEGORY_LABELS)] as (ErrorCategory | 'ALL')[]).map((cat) => {
+                const count = cat === 'ALL' ? 0 : state.errorLog.filter((e) => e.category === cat).length;
+                if (cat !== 'ALL' && count === 0) return null;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setCatFilter(cat)}
+                    aria-pressed={catFilter === cat}
+                    className={`shrink-0 min-h-[44px] px-4 rounded-xl border-2 font-semibold ${
+                      catFilter === cat
+                        ? 'bg-brand-600 text-white border-brand-600'
+                        : 'border-slate-300 dark:border-slate-700'
                     }`}
                   >
-                    {err.convertedToCard ? (
-                      <>
-                        <Check className="w-3.5 h-3.5" /> Ya en Flashcards
-                      </>
-                    ) : (
-                      <>
-                        <Plus className="w-3.5 h-3.5" /> Convertir en Flashcard
-                      </>
-                    )}
+                    {cat === 'ALL' ? 'Todos' : `${ERROR_CATEGORY_LABELS[cat].label} (${count})`}
                   </button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
+                );
+              })}
+            </div>
+          )}
 
-      {expressOpen && <ExpressSessionModal open={expressOpen} onClose={() => setExpressOpen(false)} />}
-    </div>
+          {filteredErrors.length === 0 ? (
+            <p className="text-slate-500">Aquí aparecerá lo que falles al practicar, para repasarlo.</p>
+          ) : (
+            <ul className="border-b border-slate-200 dark:border-slate-800">
+              {filteredErrors.slice(0, 12).map((err) => (
+                <li
+                  key={err.id}
+                  className={`py-5 border-t border-slate-200 dark:border-slate-800 space-y-3 ${err.resolved ? 'opacity-60' : ''}`}
+                >
+                  <div className="space-y-1">
+                    <p className="text-sm text-slate-500">
+                      {ERROR_CATEGORY_LABELS[err.category].label}, {err.source}
+                    </p>
+                    <p className="font-semibold">{err.prompt}</p>
+                    <p lang="de" className="text-rose-600 dark:text-rose-300 line-through">
+                      {err.userAnswer}
+                    </p>
+                    <p className="text-lg font-semibold">
+                      <German>{err.correctAnswer}</German>
+                    </p>
+                    <p className="text-slate-600 dark:text-slate-300">{err.explanation}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-6 text-sm font-semibold">
+                    <button
+                      onClick={() => resolveError(err.id)}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 hover:underline underline-offset-4"
+                    >
+                      <Check className="w-4 h-4" /> {err.resolved ? 'Dominado' : 'Ya lo domino'}
+                    </button>
+                    <button
+                      onClick={() => convertErrorToCard(err.id)}
+                      disabled={err.convertedToCard}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 hover:underline underline-offset-4 disabled:no-underline"
+                    >
+                      {err.convertedToCard ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+                      {err.convertedToCard ? 'Ya es tarjeta' : 'Crear tarjeta'}
+                    </button>
+                    <button
+                      onClick={() => deleteError(err.id)}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 text-slate-500 hover:underline underline-offset-4"
+                    >
+                      <Trash2 className="w-4 h-4" /> Borrar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
+      {session && <ExpressSessionModal open errorsOnly={session === 'errors'} onClose={() => setSession(null)} />}
+    </>
   );
 }

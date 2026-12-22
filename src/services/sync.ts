@@ -12,7 +12,8 @@ import type {
   ArticleMasteryEntry,
   VocabTopicProgress,
   VocabEntry,
-  ArticleContextDrill
+  ArticleContextDrill,
+  StudyPlan
 } from '../types';
 
 const STORAGE_KEY = 'goethe_b1_pro_state_v1';
@@ -135,6 +136,22 @@ export function saveLocalState(state: UserPersistedState): void {
 }
 
 const MAX_DELETED_MARKS = 1000;
+const MAX_LOG_DAYS = 90;
+
+function mergeDailyLog(
+  a: Record<string, string[]> = {},
+  b: Record<string, string[]> = {}
+): Record<string, string[]> {
+  const days = Array.from(new Set([...Object.keys(a), ...Object.keys(b)])).sort().slice(-MAX_LOG_DAYS);
+  return Object.fromEntries(
+    days.map((day) => [day, Array.from(new Set([...(a[day] || []), ...(b[day] || [])]))])
+  );
+}
+
+function newestPlan(a?: StudyPlan, b?: StudyPlan): StudyPlan | undefined {
+  if (!a || !b) return a || b;
+  return a.updatedAt >= b.updatedAt ? a : b;
+}
 
 /** Une ambas listas; si un id se repite, gana la versión de `b`. */
 function dedupeById<T extends { id: string }>(a: T[], b: T[]): T[] {
@@ -220,7 +237,12 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
       lastStudiedAt: Math.max(loc.lastStudiedAt || 0, rem?.lastStudiedAt || 0)
     };
   }
+  const olderErrors = new Map(older.errorLog.map((e) => [e.id, e]));
   const errorLog = mergeItems<ErrorLogEntry>(older.errorLog, newer.errorLog)
+    .map((e) => {
+      const other = olderErrors.get(e.id);
+      return other && (other.reviewedAt || 0) > (e.reviewedAt || 0) ? other : e;
+    })
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 300);
   const examHistory = dedupeById<ExamAttempt>(remote.examHistory, local.examHistory)
@@ -269,6 +291,8 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
       geminiModel: resolveGeminiModel(newer.settings.geminiModel)
     },
     deletedAt,
+    studyPlan: newestPlan(local.studyPlan, remote.studyPlan),
+    dailyLog: mergeDailyLog(local.dailyLog, remote.dailyLog),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }

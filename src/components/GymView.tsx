@@ -1,30 +1,36 @@
 import React, { useCallback, useState } from 'react';
-import {
-  Flame,
-  Volume2,
-  Sparkles,
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  RotateCcw,
-  Loader2,
-  X
-} from 'lucide-react';
+import { Volume2, Sparkles, CheckCircle2, XCircle, ArrowRight, RotateCcw, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { STATIC_DRILLS } from '../data/drills';
 import { COURSE_UNITS } from '../data/units';
 import { generateProceduralDrill } from '../services/proceduralDrills';
 import { shuffleDrill } from '../services/drillUtils';
 import { generateAIDrillsBatch } from '../services/gemini';
-import type { DrillItem, DrillMode, LevelFilter } from '../types';
+import type { DrillItem, DrillMode, LevelFilter, TabId } from '../types';
+import { FocusShell } from './FocusShell';
+import { German } from './German';
 
 const MODES: { id: DrillMode; label: string; short: string; desc: string }[] = [
-  { id: 'order', label: 'Constructor de Frases', short: 'Orden V2', desc: 'Toca bloques en orden para automatizar V2 y verbo final.' },
-  { id: 'cloze', label: 'Huecos Redemittel', short: 'Cloze', desc: 'Completa la palabra exacta en fórmulas oficiales de examen.' },
-  { id: 'transform', label: 'Transformación Exprés', short: 'Transformar', desc: 'obwohl ↔ trotzdem, Activa ↔ Pasiva, um...zu, du ↔ Sie.' },
-  { id: 'error_hunt', label: 'Caza del Error', short: 'Error', desc: 'Detecta y toca el fallo típico de hispanohablante.' },
-  { id: 'verb_prep', label: 'Verbo + Preposición', short: 'Verbo+Prep', desc: 'Ronda rápida de régimen (Akk/Dat) y da-/wo-.' }
+  { id: 'order', label: 'Ordenar frases', short: 'Orden V2', desc: 'Coloca el verbo en su sitio: posición 2 o final' },
+  { id: 'cloze', label: 'Completar huecos', short: 'Cloze', desc: 'La palabra exacta en frases de examen' },
+  {
+    id: 'transform',
+    label: 'Transformar frases',
+    short: 'Transformar',
+    desc: 'obwohl y trotzdem, activa y pasiva, du y Sie'
+  },
+  { id: 'error_hunt', label: 'Cazar el error', short: 'Error', desc: 'Los fallos típicos de hispanohablantes' },
+  { id: 'verb_prep', label: 'Verbo + preposición', short: 'Verbo+Prep', desc: 'warten auf, denken an, träumen von…' }
 ];
+
+const MORE: { tab: TabId; label: string; desc: string }[] = [
+  { tab: 'dictation', label: 'Dictado', desc: 'Escucha y escribe 5 frases' },
+  { tab: 'speaking', label: 'Hablar un minuto', desc: 'Grábate y corrige la pronunciación' },
+  { tab: 'swiss', label: 'Vida en Suiza', desc: 'Situaciones reales y suizo alemán' }
+];
+
+/** Respuestas que forman una ronda en la barra de progreso. */
+const ROUND = 10;
 
 interface Props {
   initialUnitFilter?: string | null;
@@ -32,6 +38,7 @@ interface Props {
   initialMode?: DrillMode;
   onClearUnitFilter?: () => void;
   onOpenSettings: () => void;
+  onNavigate: (tab: TabId) => void;
 }
 
 interface DrillRequest {
@@ -44,9 +51,7 @@ interface DrillRequest {
 
 function pickDrill(aiDrills: DrillItem[], { mode, level, unitId, cursor }: DrillRequest): DrillItem {
   const curated = [...aiDrills, ...STATIC_DRILLS].filter(
-    (d) =>
-      (!mode || d.mode === mode) &&
-      (unitId ? d.unitId === unitId : level === 'mixed' || d.level === level)
+    (d) => (!mode || d.mode === mode) && (unitId ? d.unitId === unitId : level === 'mixed' || d.level === level)
   );
 
   // Con una unidad elegida, primero todos sus ejercicios; después se intercalan variaciones nuevas.
@@ -58,8 +63,15 @@ function pickDrill(aiDrills: DrillItem[], { mode, level, unitId, cursor }: Drill
   return generateProceduralDrill(mode || unit?.recommendedDrillMode || 'order', unit?.level || level);
 }
 
-export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearUnitFilter, onOpenSettings }: Props) {
-  const { state, speak, logError, addAIDrills, markUnitStudied, showToast } = useAppStore();
+export function GymView({
+  initialUnitFilter,
+  initialLevel,
+  initialMode,
+  onClearUnitFilter,
+  onOpenSettings,
+  onNavigate
+}: Props) {
+  const { state, speak, logError, recordPractice, addAIDrills, markUnitStudied, showToast } = useAppStore();
   const [level, setLevel] = useState<LevelFilter>(initialLevel || 'mixed');
   const [unitFilter, setUnitFilter] = useState<string | null>(initialUnitFilter || null);
   // Al entrar desde una unidad se practican todos sus tipos hasta que se elige una pestaña.
@@ -73,9 +85,10 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
     })
   );
   const mode = current.mode;
+  // Desde una unidad del curso se entra directo a practicar; si no, primero se elige ejercicio.
+  const [practicing, setPracticing] = useState(Boolean(initialUnitFilter));
   const [streak, setStreak] = useState(0);
   const [totalAnswered, setTotalAnswered] = useState(0);
-  const [correctTotal, setCorrectTotal] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
   const [orderedTokens, setOrderedTokens] = useState<string[]>([]);
@@ -104,6 +117,7 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
   const handleModeChange = (nextMode: DrillMode) => {
     setAnyMode(false);
     showDrill({ mode: nextMode, level, unitId: unitFilter, cursor: 0 });
+    setPracticing(true);
   };
 
   const handleLevelChange = (nextLevel: LevelFilter) => {
@@ -117,9 +131,9 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
     setRevealed(true);
     setIsCorrect(ok);
     setTotalAnswered((t) => t + 1);
+    if (totalAnswered + 1 === ROUND) recordPractice('gym');
     if (ok) {
       setStreak((s) => s + 1);
-      setCorrectTotal((c) => c + 1);
       if (unitFilter && current.unitId === unitFilter) markUnitStudied(unitFilter, undefined, 100);
     } else {
       setStreak(0);
@@ -129,7 +143,8 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
         prompt: current.prompt + (current.sourceSentence ? ` — ${current.sourceSentence}` : ''),
         userAnswer,
         correctAnswer,
-        explanation: current.explanation
+        explanation: current.explanation,
+        drill: current
       });
     }
   };
@@ -176,6 +191,7 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
       if (batch.length > 0) {
         setCurrent(shuffleDrill(batch[0]));
         resetRound();
+        setPracticing(true);
       }
       showToast(`${batch.length} ejercicios IA guardados en tu Banco Propio`);
     } catch (err) {
@@ -186,210 +202,249 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
   };
 
   const activeUnit = COURSE_UNITS.find((u) => u.id === unitFilter);
-  const aiCountForMode = state.aiDrills.filter((d) => d.mode === mode).length;
+  const activeMode = MODES.find((m) => m.id === mode);
 
-  return (
-    <div className="space-y-4 animate-fade-up">
-      {/* Header + Streak */}
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Gimnasio de Estructuras</h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            Memoria muscular instantánea offline + lotes infinitos con Gemini IA.
-          </p>
+  const clearUnit = () => {
+    setUnitFilter(null);
+    onClearUnitFilter?.();
+  };
+
+  if (!practicing) {
+    return (
+      <div className="max-w-3xl space-y-8 animate-fade-up">
+        <h1 className="text-3xl font-bold">Practicar</h1>
+
+        <h2 className="text-xl font-bold">Frases</h2>
+
+        <div role="group" aria-label="Nivel" className="flex flex-wrap gap-2">
+          {(
+            [
+              ['A1-A2', 'A1 y A2'],
+              ['B1', 'B1'],
+              ['mixed', 'Todo mezclado']
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => handleLevelChange(id)}
+              aria-pressed={level === id && !unitFilter}
+              className={`min-h-[44px] px-4 rounded-xl border-2 font-semibold ${
+                level === id && !unitFilter
+                  ? 'bg-brand-600 text-white border-brand-600'
+                  : 'border-slate-300 dark:border-slate-700'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-extrabold text-sm shrink-0">
-          <Flame className="w-4 h-4" />
-          {streak}
-        </div>
-      </div>
 
-      {/* Top Level Filter */}
-      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
-        {(
-          [
-            ['A1-A2', 'Bases A1–A2'],
-            ['B1', 'B1 Completo'],
-            ['mixed', 'Mezclado']
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            onClick={() => handleLevelChange(id)}
-            className={`flex-1 py-2 px-2 rounded-xl text-xs font-bold transition ${
-              level === id
-                ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400'
-            }`}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {activeUnit && (
-        <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 text-xs">
-          <span className="font-semibold text-brand-800 dark:text-brand-200">
-            Enfoque unidad: <strong>{activeUnit.code}</strong> · {activeUnit.title}
-          </span>
-          <button
-            onClick={() => {
-              setUnitFilter(null);
-              onClearUnitFilter?.();
-            }}
-            className="p-1 text-brand-600 hover:bg-brand-100 rounded-md"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* 5 Mode Tabs */}
-      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-        {MODES.map((m) => (
-          <button
-            key={m.id}
-            onClick={() => handleModeChange(m.id)}
-            className={`shrink-0 px-3.5 py-2.5 rounded-2xl text-xs font-bold border transition ${
-              mode === m.id
-                ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
-            }`}
-          >
-            {m.short}
-          </button>
-        ))}
-      </div>
-
-      {/* Exercise Card */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
-        <div className="flex items-center justify-between text-[11px] text-slate-500">
-          <div className="flex items-center gap-2">
-            <span className="font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              {current.level}
+        {activeUnit && (
+          <div className="flex items-center justify-between gap-4 py-3 border-y border-slate-200 dark:border-slate-800">
+            <span>
+              Solo ejercicios de <strong>{activeUnit.code}</strong>, {activeUnit.title}
             </span>
-            {current.isAI && (
-              <span className="font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
-                IA Propia
-              </span>
-            )}
-            <span>{totalAnswered > 0 ? `${Math.round((correctTotal / totalAnswered) * 100)}% acierto` : MODES.find((m) => m.id === mode)?.label}</span>
+            <button onClick={clearUnit} className="shrink-0 min-h-[44px] font-semibold underline underline-offset-4">
+              Quitar
+            </button>
           </div>
-          {aiCountForMode > 0 && <span className="font-semibold text-violet-600 dark:text-violet-400">+{aiCountForMode} IA</span>}
-        </div>
+        )}
 
         <div className="space-y-2">
-          {current.verbBase && (
-            <span className="inline-block text-sm font-extrabold px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
-              {current.verbBase}
-            </span>
-          )}
-          <h2 className="text-lg font-bold leading-snug">{current.prompt}</h2>
-          {current.sourceSentence && (
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-sm font-semibold">
-              {current.sourceSentence}
-            </div>
-          )}
-          {current.targetCue && (
-            <p className="text-xs font-bold text-brand-600 dark:text-brand-400">{current.targetCue}</p>
-          )}
+          {MODES.map((m, i) => (
+            <button
+              key={m.id}
+              onClick={() => handleModeChange(m.id)}
+              className={`signpost ${i === 0 ? 'is-next' : ''}`}
+            >
+              <span>
+                <span className="flex flex-col">
+                  <strong className="text-lg">{m.label}</strong>
+                  <span className="text-sm">{m.desc}</span>
+                </span>
+              </span>
+            </button>
+          ))}
         </div>
 
-        {/* Cloze sentence display */}
+        <button
+          onClick={handleGenerateAI}
+          disabled={aiBusy}
+          className="min-h-[52px] inline-flex items-center gap-2.5 px-5 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-semibold disabled:opacity-60"
+        >
+          {aiBusy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+          {aiBusy ? 'Creando 15 ejercicios…' : `Crear 15 más de «${activeMode?.label}» con IA`}
+        </button>
+
+        <section className="space-y-3">
+          <h2 className="text-xl font-bold">Escuchar y hablar</h2>
+          <div className="space-y-2">
+            {MORE.map((item) => (
+              <button key={item.tab} onClick={() => onNavigate(item.tab)} className="signpost">
+                <span>
+                  <span className="flex flex-col">
+                    <strong className="text-lg">{item.label}</strong>
+                    <span className="text-sm">{item.desc}</span>
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  const roundDone = totalAnswered === 0 ? 0 : ((totalAnswered - 1) % ROUND) + 1;
+  // Al pasar de ejercicio tras completar la ronda, la barra vuelve a empezar.
+  const filled = roundDone === ROUND && !revealed ? 0 : roundDone;
+  const chip = 'min-h-[52px] px-4 py-2 rounded-xl border-2 text-lg font-semibold';
+
+  return (
+    <FocusShell
+      exitLabel="Salir de la práctica"
+      onExit={() => setPracticing(false)}
+      header={
+        <>
+          <div role="img" aria-label={`${filled} de ${ROUND} ejercicios de la ronda`} className="flex-1 flex gap-1">
+            {Array.from({ length: ROUND }, (_, i) => (
+              <span
+                key={i}
+                className={`flex-1 h-2.5 ${
+                  i < filled ? 'bg-emerald-600' : i === filled ? 'bg-sign' : 'bg-slate-200 dark:bg-slate-800'
+                }`}
+              />
+            ))}
+          </div>
+          <span className="shrink-0 font-bold">{streak} seguidas</span>
+        </>
+      }
+    >
+      <div className="flex-1 flex flex-col gap-6 sm:gap-8">
+        <div className="space-y-2">
+          <p className="text-slate-500 dark:text-slate-400">
+            {activeMode?.label}, {current.level}
+            {current.isAI ? ', creado con IA' : ''}
+            {activeUnit ? `, ${activeUnit.code}` : ''}
+          </p>
+          {current.verbBase && (
+            <p lang="de" className="text-lg font-bold">
+              {current.verbBase}
+            </p>
+          )}
+          <h1 className="text-2xl sm:text-[2.375rem] font-bold">{current.prompt}</h1>
+          {current.sourceSentence && (
+            <p className="pt-3 text-lg sm:text-xl font-medium">
+              <German>{current.sourceSentence}</German>
+            </p>
+          )}
+          {current.targetCue && <p className="font-semibold">{current.targetCue}</p>}
+        </div>
+
+        {/* Frase con huecos */}
         {current.clozeParts && current.clozeParts.length >= 2 && (
-          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-base font-semibold leading-relaxed">
+          <p
+            lang="de"
+            className="py-5 border-y-2 border-slate-900 dark:border-slate-300 text-xl font-medium leading-relaxed"
+          >
             {current.clozeParts.map((part, idx) => (
               <React.Fragment key={idx}>
                 <span>{part}</span>
                 {idx < current.clozeParts!.length - 1 && (
-                  <span className="inline-block min-w-[56px] text-center px-2.5 py-0.5 mx-1 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold">
-                    {revealed ? current.clozeAnswers?.[idx] || current.correctAnswer : '___'}
+                  <span
+                    className={`inline-block min-w-[72px] text-center px-2 mx-1 font-bold border-b-4 ${
+                      revealed ? 'border-emerald-600' : 'border-sign'
+                    }`}
+                  >
+                    {revealed ? current.clozeAnswers?.[idx] || current.correctAnswer : '\u00a0'}
                   </span>
                 )}
               </React.Fragment>
             ))}
-          </div>
+          </p>
         )}
 
-        {/* Mode 1: Tap-to-Order */}
+        {/* Ordenar */}
         {current.mode === 'order' && (
-          <div className="space-y-3">
-            <div className="min-h-[68px] p-3.5 rounded-2xl border-2 border-dashed border-brand-300 dark:border-brand-700 bg-brand-50/40 dark:bg-brand-950/20 flex flex-wrap gap-2 items-start">
-              {orderedTokens.length === 0 && (
-                <span className="text-xs text-slate-400 py-1">Toca los bloques en el orden correcto…</span>
-              )}
+          <>
+            <div
+              lang="de"
+              aria-label="Tu frase"
+              className="min-h-[80px] py-3 border-y-2 border-slate-900 dark:border-slate-300 flex flex-wrap gap-2 content-start"
+            >
               {orderedTokens.map((tok, idx) => (
                 <button
                   key={`${tok}-${idx}`}
                   disabled={revealed}
                   onClick={() => setOrderedTokens((prev) => prev.filter((_, i) => i !== idx))}
-                  className="px-3.5 py-2 rounded-xl bg-brand-600 text-white text-sm font-bold shadow-sm active:scale-95 transition"
+                  className={`${chip} bg-white dark:bg-slate-900 border-slate-900 dark:border-slate-300`}
                 >
                   {tok}
                 </button>
               ))}
             </div>
-            <div className="flex flex-wrap gap-2">
-              {(current.tokens || []).map((tok, idx) => {
-                // Track duplicate tokens accurately by comparing slice counts
-                const usedCount = orderedTokens.filter((t) => t === tok).length;
-                const priorSameCount = (current.tokens || []).slice(0, idx).filter((t) => t === tok).length;
-                const isUsed = priorSameCount < usedCount;
-                return (
-                  <button
-                    key={`${tok}-${idx}`}
-                    disabled={revealed || isUsed}
-                    onClick={() => setOrderedTokens((prev) => [...prev, tok])}
-                    className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition ${
-                      isUsed
-                        ? 'opacity-25 bg-slate-100 dark:bg-slate-800 border-transparent'
-                        : 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-400 active:scale-95'
-                    }`}
-                  >
-                    {tok}
-                  </button>
-                );
-              })}
-            </div>
             {!revealed && (
-              <div className="flex gap-2 pt-1">
-                <button
-                  onClick={() => setOrderedTokens([])}
-                  className="px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-sm"
-                  aria-label="Limpiar orden"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-                <button
-                  disabled={orderedTokens.length !== (current.tokens || []).length}
-                  onClick={handleCheckOrder}
-                  className="flex-1 py-3 rounded-2xl bg-brand-600 text-white font-extrabold text-sm disabled:opacity-40 transition"
-                >
-                  Comprobar frase
-                </button>
-              </div>
+              <>
+                <div lang="de" className="flex flex-wrap gap-2.5">
+                  {(current.tokens || []).map((tok, idx) => {
+                    // Con palabras repetidas, se apagan tantas como se hayan usado.
+                    const usedCount = orderedTokens.filter((t) => t === tok).length;
+                    const priorSameCount = (current.tokens || []).slice(0, idx).filter((t) => t === tok).length;
+                    const isUsed = priorSameCount < usedCount;
+                    return (
+                      <button
+                        key={`${tok}-${idx}`}
+                        disabled={isUsed}
+                        onClick={() => setOrderedTokens((prev) => [...prev, tok])}
+                        className={`${chip} border-transparent bg-slate-200 dark:bg-slate-800 ${
+                          isUsed ? 'opacity-30' : 'hover:border-slate-900 dark:hover:border-slate-300'
+                        }`}
+                      >
+                        {tok}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-auto sm:mt-0 flex gap-2.5">
+                  <button
+                    onClick={() => setOrderedTokens([])}
+                    className="shrink-0 w-[60px] h-[60px] flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
+                    aria-label="Borrar la frase"
+                  >
+                    <RotateCcw className="w-6 h-6" />
+                  </button>
+                  <button
+                    disabled={orderedTokens.length !== (current.tokens || []).length}
+                    onClick={handleCheckOrder}
+                    className="flex-1 sm:max-w-sm h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-40"
+                  >
+                    Comprobar
+                  </button>
+                </div>
+              </>
             )}
-          </div>
+          </>
         )}
 
-        {/* Mode 4: Error Hunt */}
+        {/* Cazar el error */}
         {current.mode === 'error_hunt' && (
-          <div className="flex flex-wrap gap-2">
+          <div lang="de" className="flex flex-wrap gap-2.5">
             {(current.sentenceWords || []).map((word, idx) => {
               const isWrong = idx === current.wrongIndex;
               const isPicked = idx === selectedWordIdx;
               const cls = !revealed
-                ? 'bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-rose-400 active:scale-95'
+                ? 'border-transparent bg-slate-200 dark:bg-slate-800 hover:border-slate-900 dark:hover:border-slate-300'
                 : isWrong
                   ? 'bg-emerald-600 border-emerald-600 text-white'
                   : isPicked
                     ? 'bg-rose-600 border-rose-600 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 border-transparent opacity-55';
+                    : 'bg-slate-200 dark:bg-slate-800 border-transparent opacity-50';
               return (
                 <button
                   key={`${word}-${idx}`}
+                  disabled={revealed}
                   onClick={() => handleTapWord(idx)}
-                  className={`px-4 py-3 rounded-2xl border text-base font-bold transition ${cls}`}
+                  className={`${chip} ${cls}`}
                 >
                   {word}
                 </button>
@@ -398,7 +453,7 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
           </div>
         )}
 
-        {/* Modes 2, 3, 5: Options */}
+        {/* Elegir una opción */}
         {current.options && current.mode !== 'order' && current.mode !== 'error_hunt' && (
           <div className="grid gap-2.5">
             {current.options.map((opt) => {
@@ -406,17 +461,19 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
               const isRight = opt === target;
               const isPicked = opt === selectedOpt;
               const cls = !revealed
-                ? 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-brand-400 active:scale-[0.99]'
+                ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-300'
                 : isRight
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 text-emerald-800 dark:text-emerald-200'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-600 text-emerald-800 dark:text-emerald-200'
                   : isPicked
-                    ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-500 text-rose-800 dark:text-rose-200'
-                    : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-55';
+                    ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-600 text-rose-800 dark:text-rose-200'
+                    : 'bg-transparent border-slate-200 dark:border-slate-800 opacity-60';
               return (
                 <button
                   key={opt}
+                  lang="de"
+                  disabled={revealed}
                   onClick={() => handleSelectOption(opt)}
-                  className={`w-full text-left px-4 py-3.5 rounded-2xl border text-sm font-bold transition ${cls}`}
+                  className={`${chip} w-full text-left ${cls}`}
                 >
                   {opt}
                 </button>
@@ -425,69 +482,52 @@ export function GymView({ initialUnitFilter, initialLevel, initialMode, onClearU
           </div>
         )}
 
-        {/* Instant Feedback */}
+        {/* Corrección */}
         {revealed && (
-          <div
-            className={`p-4 rounded-2xl border space-y-2.5 animate-fade-up ${
-              isCorrect
-                ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800'
-                : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800'
-            }`}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-2 font-extrabold text-sm">
-                {isCorrect ? (
-                  <>
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                    <span className="text-emerald-800 dark:text-emerald-300">¡Clavado!</span>
-                  </>
-                ) : (
-                  <>
-                    <XCircle className="w-5 h-5 text-rose-600" />
-                    <span className="text-rose-800 dark:text-rose-300">Guardado en Registro de Errores</span>
-                  </>
-                )}
-              </div>
+          <div aria-live="polite" className="space-y-4 animate-fade-up">
+            <p
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 font-bold ${
+                isCorrect
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+              }`}
+            >
+              {isCorrect ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+              {isCorrect ? 'Correcto' : 'Casi. Guardado en tus fallos'}
+            </p>
+            <div className="flex items-start gap-4">
               {current.audioText && (
                 <button
                   onClick={() => speak(current.audioText!)}
-                  className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-brand-600 dark:text-brand-400"
-                  aria-label="Escuchar solución"
+                  className="shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
+                  aria-label="Escuchar la solución"
                 >
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-5 h-5" />
                 </button>
               )}
+              <div className="space-y-2">
+                {current.mode === 'order' && (
+                  <p className="text-xl font-semibold">
+                    <German>{(current.answerTokens || []).join(' ')}</German>
+                  </p>
+                )}
+                {current.mode === 'error_hunt' && (
+                  <p className="text-xl font-semibold">
+                    Se dice <span lang="de">{current.correctedWord}</span>
+                  </p>
+                )}
+                <p>{current.explanation}</p>
+              </div>
             </div>
-            {current.mode === 'order' && !isCorrect && (
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {(current.answerTokens || []).join(' ')}
-              </p>
-            )}
-            {current.mode === 'error_hunt' && (
-              <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                Corrección: <span className="text-emerald-700 dark:text-emerald-300">{current.correctedWord}</span>
-              </p>
-            )}
-            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">{current.explanation}</p>
             <button
               onClick={() => loadNext()}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm"
+              className="w-full sm:w-auto sm:min-w-[240px] h-[60px] px-6 flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg"
             >
-              Siguiente variación <ArrowRight className="w-4 h-4" />
+              Siguiente <ArrowRight className="w-5 h-5" />
             </button>
           </div>
         )}
       </div>
-
-      {/* Generate 15 more with AI */}
-      <button
-        onClick={handleGenerateAI}
-        disabled={aiBusy}
-        className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm shadow-sm hover:opacity-95 disabled:opacity-60 transition"
-      >
-        {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-        {aiBusy ? 'Generando lote de 15 ejercicios con Gemini…' : 'Generar 15 más con IA (Banco Propio)'}
-      </button>
-    </div>
+    </FocusShell>
   );
 }

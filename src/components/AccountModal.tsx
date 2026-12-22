@@ -120,7 +120,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
       <div className="w-full sm:max-w-lg max-h-[90dvh] flex flex-col bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-fade-up">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800">
-          <h2 className="text-lg font-bold tracking-tight">Perfil, Nube y Ajustes</h2>
+          <h2 className="text-lg font-bold">Cuenta y ajustes</h2>
           <button
             onClick={onClose}
             className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition"
@@ -135,7 +135,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
           {(
             [
               ['account', 'Cuenta'],
-              ['settings', 'Ajustes & IA'],
+              ['settings', 'Ajustes'],
               ['bank', `Banco (${state.aiDrills.length + aiCards.length + state.aiExams.length + (state.aiVocabEntries?.length || 0)})`]
             ] as const
           ).map(([id, label]) => (
@@ -248,7 +248,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                         {authMode === 'login' ? '¿No tienes cuenta? Regístrate' : '¿Ya tienes cuenta? Inicia sesión'}
                       </button>
                     </form>
-                    <p className="text-[11px] text-slate-500 text-center">
+                    <p className="text-xs text-slate-500 text-center">
                       Al iniciar sesión, tu progreso local se fusiona automáticamente sin perder nada.
                     </p>
                   </div>
@@ -289,9 +289,9 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                 <div className="flex items-center justify-between">
                   <label className="text-sm font-bold flex items-center gap-2">
                     <KeyRound className="w-4 h-4 text-brand-600" />
-                    API Key Google Gemini (BYOK)
+                    Clave de Google Gemini
                   </label>
-                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-semibold">
+                  <span className="text-xs px-2 py-0.5 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-semibold">
                     Gratis
                   </span>
                 </div>
@@ -325,7 +325,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                   />
                   Sincronizar API Key en mi perfil privado de Firestore
                 </label>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-xs text-slate-500">
                   Desbloquea lotes de 15 ejercicios IA, 20 flashcards IA, simulacros nuevos, evaluación oficial de Schreiben y tutor oral en Sprechen.
                 </p>
               </div>
@@ -354,6 +354,18 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                     </button>
                   ))}
                 </div>
+                <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={state.settings.naturalVoices !== false}
+                    onChange={(e) => updateSettings({ naturalVoices: e.target.checked })}
+                    className="mt-0.5 rounded border-slate-300"
+                  />
+                  <span>
+                    Voces naturales de Gemini en Hören, dictados y diálogos. Necesitan tu API Key y gastan parte de tu
+                    cuota la primera vez; después el audio queda guardado en este dispositivo.
+                  </span>
+                </label>
                 <div>
                   <label className="text-xs text-slate-600 dark:text-slate-400 block mb-1">
                     Voz preferida (de-DE / de-CH):
@@ -472,7 +484,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                       <div key={c.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
                         <span className="truncate font-medium">{c.front}</span>
                         <button onClick={() => deleteCustomCard(c.id)} className="p-1 text-rose-500 shrink-0">
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
@@ -492,7 +504,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                       <div key={v.id} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
                         <span className="truncate font-medium">{v.word} — {v.meaning}</span>
                         <button onClick={() => deleteAIVocabEntry(v.id)} className="p-1 text-rose-500 shrink-0">
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))}
@@ -515,7 +527,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                           {d.prompt}
                         </span>
                         <button onClick={() => deleteAIDrill(d.id)} className="p-1 text-rose-500 shrink-0">
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     ))}

@@ -1,5 +1,8 @@
 import type { ExamModel } from '../types';
 import { EXAM_MODEL_2 } from './examModel2';
+import { EXAM_MODEL_3 } from './examModel3';
+import { EXAM_MODEL_4 } from './examModel4';
+import { EXAM_MODEL_5 } from './examModel5';
 
 export const DEFAULT_EXAM_MODEL: ExamModel = {
   id: 'modelltest-1',
@@ -386,4 +389,10 @@ Zum Glück haben mir meine neuen Kollegen sofort geholfen. Ein Kollege hat mir e
   }
 };
 
-export const STATIC_EXAMS: ExamModel[] = [DEFAULT_EXAM_MODEL, EXAM_MODEL_2];
+export const STATIC_EXAMS: ExamModel[] = [
+  DEFAULT_EXAM_MODEL,
+  EXAM_MODEL_2,
+  EXAM_MODEL_3,
+  EXAM_MODEL_4,
+  EXAM_MODEL_5
+];

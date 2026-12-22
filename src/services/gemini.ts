@@ -9,6 +9,7 @@ import type {
   Flashcard,
   LevelFilter,
   SchreibenEvaluation,
+  SpeakingFeedback,
   SchreibenTask,
   SprechenEvaluation,
   VocabEntry
@@ -678,4 +679,44 @@ Devuelve ÚNICAMENTE un array JSON de 10 objetos:
     throw new Error('Gemini no devolvió casos válidos. Inténtalo de nuevo.');
   }
   return drills;
+}
+
+export async function evaluateSpeakingMinute(params: {
+  apiKey: string;
+  model: string;
+  topic: string;
+  audioBase64: string;
+  audioMimeType: string;
+}): Promise<SpeakingFeedback> {
+  const prompt = `Eres profesor de alemán. Un hispanohablante de nivel A2-B1 ha grabado hasta un minuto respondiendo a: "${params.topic}".
+Escucha el audio y corrígelo. Sé amable pero concreto y no inventes: transcribe solo lo que se oye, con sus errores.
+Devuelve SOLO JSON con esta forma:
+{
+  "transcript": "transcripción literal en alemán, con los errores",
+  "correctedText": "la misma respuesta en alemán correcto y natural, nivel B1, sin añadir ideas nuevas",
+  "score": 0-100 (claridad, fluidez y corrección para el nivel B1),
+  "strengths": "una o dos frases en español: qué hace bien y qué mejorar primero",
+  "pronunciationTips": [{"word": "palabra alemana que se ha oído mal pronunciada", "tip": "en español, cómo colocar la boca o a qué suena"}],
+  "mistakes": [{"original": "fragmento dicho", "fix": "fragmento correcto", "reason": "explicación breve en español", "category": "E|G|V|P"}]
+}
+Máximo 4 pronunciationTips y 5 mistakes; listas vacías si no hay nada que corregir.
+Si no se oye a nadie hablando alemán, deja "transcript" vacío.`;
+  const raw = await callGemini(params.apiKey, params.model, [
+    { text: prompt },
+    { inlineData: { mimeType: params.audioMimeType, data: params.audioBase64 } }
+  ]);
+  const parsed = parseJsonSafe<Partial<SpeakingFeedback>>(raw);
+  if (!parsed.transcript?.trim() || !parsed.correctedText) {
+    throw new Error('No se ha entendido la grabación. Acércate al micrófono y prueba otra vez.');
+  }
+  return {
+    transcript: parsed.transcript,
+    correctedText: parsed.correctedText,
+    score: Math.max(0, Math.min(100, Math.round(Number(parsed.score) || 0))),
+    strengths: parsed.strengths || '',
+    pronunciationTips: (Array.isArray(parsed.pronunciationTips) ? parsed.pronunciationTips : []).filter((t) => t?.word && t.tip),
+    mistakes: (Array.isArray(parsed.mistakes) ? parsed.mistakes : [])
+      .filter((m) => m?.original && m.fix)
+      .map((m) => ({ original: m.original, fix: m.fix, reason: m.reason || '', category: toErrorCategory(m.category, 'G') }))
+  };
 }

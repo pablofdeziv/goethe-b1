@@ -1,4 +1,13 @@
-export type TabId = 'home' | 'course' | 'gym' | 'vocab' | 'flashcards' | 'simulator';
+export type TabId =
+  | 'home'
+  | 'course'
+  | 'gym'
+  | 'vocab'
+  | 'flashcards'
+  | 'simulator'
+  | 'dictation'
+  | 'speaking'
+  | 'swiss';
 
 export type LevelFilter = 'A1-A2' | 'B1' | 'mixed';
 
@@ -61,6 +70,37 @@ export interface ErrorLogEntry {
   createdAt: number;
   resolved?: boolean;
   convertedToCard?: boolean;
+  // Ejercicio original, para repetirlo en el repaso de errores
+  drill?: DrillItem;
+  /** Aciertos seguidos en el repaso; al llegar a 3 el error queda dominado. */
+  reviewStep?: number;
+  nextReviewAt?: number;
+  /** Último cambio en el repaso; decide qué versión vale al sincronizar. */
+  reviewedAt?: number;
+}
+
+export type StartLevel = 'A1' | 'A2' | 'B1';
+
+export interface StudyPlan {
+  examDate: string; // YYYY-MM-DD
+  minutesPerDay: number;
+  startLevel: StartLevel;
+  updatedAt: number;
+}
+
+/** Lugar de la app al que lleva una tarea del plan. */
+export type PlanTarget =
+  | { view: 'errors' }
+  | { view: TabId }
+  | { view: 'unit'; unitId: string };
+
+export interface PlanTask {
+  id: string;
+  title: string;
+  detail: string;
+  minutes: number;
+  target: PlanTarget;
+  done: boolean;
 }
 
 export type DrillMode = 'order' | 'cloze' | 'transform' | 'error_hunt' | 'verb_prep';
@@ -330,6 +370,17 @@ export interface AppSettings {
   syncApiKeyToCloud: boolean;
   dailyGoalCards: number;
   swissNotesVisible: boolean;
+  /** Voces de Gemini en Hören y dictados; sin clave se usa la voz del navegador. */
+  naturalVoices?: boolean;
+}
+
+export interface SpeakingFeedback {
+  transcript: string;
+  correctedText: string;
+  score: number;
+  strengths: string;
+  pronunciationTips: { word: string; tip: string }[];
+  mistakes: { original: string; fix: string; reason: string; category: ErrorCategory }[];
 }
 
 export interface ArticleMasteryEntry {
@@ -418,6 +469,9 @@ export interface UserPersistedState {
   // Marcas para que la sincronización no recupere lo que se borró en otro dispositivo
   deletedAt?: Record<string, number>;
   resetAt?: number;
+  studyPlan?: StudyPlan;
+  /** Tareas del plan hechas cada día (YYYY-MM-DD → ids). */
+  dailyLog?: Record<string, string[]>;
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

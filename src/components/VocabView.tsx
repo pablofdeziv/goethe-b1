@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   ChevronLeft,
@@ -13,6 +13,7 @@ import {
   HelpCircle,
   Trash2
 } from 'lucide-react';
+import { German } from './German';
 import { VOCAB_TOPICS } from '../data/vocabTopics';
 import { useAppStore } from '../store/useAppStore';
 import { generateAIVocabBatch } from '../services/gemini';
@@ -29,6 +30,7 @@ export function VocabView({ onOpenSettings }: Props) {
     speak,
     markVocabReviewed,
     recordVocabQuizScore,
+    recordPractice,
     addAIVocabEntries,
     deleteAIVocabEntry,
     addVocabToFlashcards,
@@ -97,6 +99,10 @@ export function VocabView({ onOpenSettings }: Props) {
     }
   };
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [selectedTopicId]);
+
   const renderEntryCard = (entry: VocabEntry) => {
     const reviewed = Boolean(state.vocabTopicProgress?.[entry.topicId]?.reviewedIds?.includes(entry.id));
     return (
@@ -109,25 +115,25 @@ export function VocabView({ onOpenSettings }: Props) {
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 space-y-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                 {entry.level}
               </span>
-              <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300">
+              <span className="text-xs font-bold uppercase px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300">
                 {entry.kind === 'noun' ? 'Sust.' : entry.kind === 'verb' ? 'Verbo' : entry.kind === 'adj' ? 'Adj.' : entry.kind === 'abbr' ? 'Abrev.' : 'Expr.'}
               </span>
               {entry.isAI && (
-                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300">
+                <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
                   IA
                 </span>
               )}
             </div>
-            <h3 className="text-base font-extrabold leading-snug pt-0.5">{entry.word}</h3>
-            <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">{entry.meaning}</p>
+            <h3 lang="de" className="text-xl font-bold pt-1">{entry.word}</h3>
+            <p className="text-slate-500">{entry.meaning}</p>
             {entry.verbForms && (
-              <p className="text-[11px] font-mono text-brand-700 dark:text-brand-300">{entry.verbForms}</p>
+              <p className="text-xs font-semibold">{entry.verbForms}</p>
             )}
             {entry.collocationOrAntonym && (
-              <p className="text-[11px] text-slate-500">{entry.collocationOrAntonym}</p>
+              <p className="text-xs text-slate-500">{entry.collocationOrAntonym}</p>
             )}
           </div>
           <div className="flex items-center gap-1 shrink-0">
@@ -136,7 +142,7 @@ export function VocabView({ onOpenSettings }: Props) {
                 markVocabReviewed(entry.topicId, entry.id);
                 speak(entry.word);
               }}
-              className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-600"
+              className="w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
               title="Escuchar"
             >
               <Volume2 className="w-4 h-4" />
@@ -146,8 +152,8 @@ export function VocabView({ onOpenSettings }: Props) {
                 addVocabToFlashcards(entry);
                 markVocabReviewed(entry.topicId, entry.id);
               }}
-              className="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300"
-              title="Añadir a Flashcards SRS"
+              className="w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
+              title="Añadir a mis tarjetas"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -164,8 +170,8 @@ export function VocabView({ onOpenSettings }: Props) {
         </div>
 
         {state.settings.swissNotesVisible && entry.regionNote && (
-          <p className="text-[11px] font-semibold text-swiss-600 dark:text-red-300 bg-swiss-50 dark:bg-red-950/30 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-            <Flag className="w-3 h-3 shrink-0" />
+          <p className="text-xs font-semibold text-swiss-600 dark:text-red-300 bg-swiss-50 dark:bg-red-950/30 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
+            <Flag className="w-4 h-4 shrink-0" />
             {entry.regionNote}
           </p>
         )}
@@ -178,25 +184,27 @@ export function VocabView({ onOpenSettings }: Props) {
             return (
               <div key={key} className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 space-y-1">
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">{ex.de}</p>
+                  <p className="text-lg font-semibold">
+                    <German>{ex.de}</German>
+                  </p>
                   <div className="flex items-center gap-1 shrink-0">
                     <button
                       onClick={() => setShowEs((p) => ({ ...p, [key]: !p[key] }))}
-                      className="p-1 text-slate-500 hover:text-brand-600"
+                      className="w-11 h-11 flex items-center justify-center text-slate-500 hover:text-brand-600"
                       title={visible ? 'Ocultar traducción' : 'Ver traducción'}
                     >
-                      {visible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {visible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
                     <button
                       onClick={() => speak(ex.de)}
-                      className="p-1 text-brand-600"
+                      className="w-11 h-11 flex items-center justify-center text-brand-600"
                       title="Escuchar frase"
                     >
-                      <Volume2 className="w-3.5 h-3.5" />
+                      <Volume2 className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
-                {visible && <p className="text-[11px] text-slate-600 dark:text-slate-400 animate-fade-up">{ex.es}</p>}
+                {visible && <p className="text-slate-500 animate-fade-up">{ex.es}</p>}
               </div>
             );
           })}
@@ -231,6 +239,7 @@ export function VocabView({ onOpenSettings }: Props) {
       const pct = Math.round((correct / quiz.length) * 100);
       setQuizDone(true);
       recordVocabQuizScore(selectedTopic.id, pct);
+      recordPractice('vocab');
       showToast(`Mini-quiz completado: ${correct}/${quiz.length} (${pct}%)`);
     };
 
@@ -246,8 +255,10 @@ export function VocabView({ onOpenSettings }: Props) {
             }}
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300"
           >
-            <ChevronLeft className="w-4 h-4" />
-            17 Tópicos
+            <ChevronLeft className="w-5 h-5 shrink-0" />
+            <span>
+              Todos<span className="hidden sm:inline"> los temas</span>
+            </span>
           </button>
           <div className="flex items-center gap-2">
             {quizPool.length >= 2 && (
@@ -258,27 +269,28 @@ export function VocabView({ onOpenSettings }: Props) {
                   setQuizDone(false);
                   setQuizAnswers({});
                 }}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold"
+                className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl bg-brand-600 text-white font-semibold"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
-                {quiz ? 'Ver lista' : 'Mini-quiz'}
+                <HelpCircle className="w-4 h-4" />
+                {quiz ? 'Ver lista' : 'Test'}
               </button>
             )}
             <button
               onClick={() => handleGenerateAI(selectedTopic.id, selectedTopic.title)}
               disabled={aiBusy}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-violet-600 text-white text-xs font-bold disabled:opacity-60"
+              className="inline-flex items-center gap-1 px-4 min-h-[44px] rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-transparent text-slate-900 dark:text-white text-xs font-bold disabled:opacity-60"
             >
-              {aiBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              +15 IA
+              {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+              <span>
+                15 más<span className="hidden sm:inline"> con IA</span>
+              </span>
             </button>
           </div>
         </div>
 
-        <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-          <span className="text-[11px] font-extrabold text-brand-600">Tópico {selectedTopic.number} / 17</span>
-          <h1 className="text-xl font-extrabold">{selectedTopic.title}</h1>
-          <p className="text-xs text-slate-500">{selectedTopic.description}</p>
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold">{selectedTopic.title}</h1>
+          <p className="text-slate-500">{selectedTopic.description}</p>
         </div>
 
         {quiz ? (
@@ -289,7 +301,7 @@ export function VocabView({ onOpenSettings }: Props) {
               return (
                 <div key={q.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
                   <p className="text-xs font-bold text-slate-500">{q.meaning}</p>
-                  <p className="text-sm font-semibold">{sentence}</p>
+                  <p lang="de" className="text-lg font-semibold">{sentence}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {opts.map((opt) => {
                       const chosen = quizAnswers[q.id] === opt;
@@ -299,7 +311,7 @@ export function VocabView({ onOpenSettings }: Props) {
                         <button
                           key={opt}
                           onClick={() => !quizDone && setQuizAnswers((p) => ({ ...p, [q.id]: opt }))}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition ${
+                          className={`min-h-[48px] px-4 rounded-xl font-semibold border-2 transition ${
                             right ? 'bg-emerald-600 text-white border-emerald-600' :
                             wrong ? 'bg-rose-600 text-white border-rose-600' :
                             chosen ? 'bg-brand-600 text-white border-brand-600' :
@@ -311,16 +323,16 @@ export function VocabView({ onOpenSettings }: Props) {
                       );
                     })}
                   </div>
-                  {quizDone && <p className="text-[11px] text-slate-500">{q.examples[0].de}</p>}
+                  {quizDone && <p className="text-xs text-slate-500">{q.examples[0].de}</p>}
                 </div>
               );
             })}
             {!quizDone && (
               <button
                 onClick={handleFinishQuiz}
-                className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm"
+                className="w-full sm:w-auto sm:px-8 h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg"
               >
-                Corregir mini-quiz
+                Corregir el test
               </button>
             )}
           </div>
@@ -330,7 +342,7 @@ export function VocabView({ onOpenSettings }: Props) {
             <button
               onClick={() => handleGenerateAI(selectedTopic.id, selectedTopic.title)}
               disabled={aiBusy}
-              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xs disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl border-2 border-slate-900 dark:border-slate-300 bg-transparent text-slate-900 dark:text-white font-bold text-xs disabled:opacity-60"
             >
               {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {aiBusy ? 'Generando 15 entradas con ejemplos…' : 'Generar 15 palabras nuevas con IA (Banco Propio)'}
@@ -344,33 +356,32 @@ export function VocabView({ onOpenSettings }: Props) {
   return (
     <div className="space-y-4 animate-fade-up">
       <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">Vocabulario por Tópicos</h1>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Los 17 bloques oficiales Goethe B1 con contexto real, audio y envío 1-toque a Flashcards SRS.
+        <h1 className="text-3xl font-bold">Vocabulario por temas</h1>
+        <p className="text-slate-500">
+          Los 17 temas del Goethe B1, con frases reales y audio.
         </p>
       </div>
 
       {/* Global Search */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar en los 17 tópicos (alemán o español)…"
-          className="w-full pl-10 pr-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm"
+          placeholder="Buscar en alemán o español"
+          className="w-full pl-10 pr-4 min-h-[52px] rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700"
         />
       </div>
 
       {/* Level Filter */}
-      <div className="flex gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+      <div role="group" aria-label="Nivel" className="flex flex-wrap gap-2">
         {(['ALL', 'A1', 'A2', 'B1'] as const).map((lv) => (
           <button
             key={lv}
             onClick={() => setLevelFilter(lv)}
-            className={`flex-1 py-1.5 rounded-xl text-xs font-bold transition ${
-              levelFilter === lv
-                ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm'
-                : 'text-slate-500'
+            aria-pressed={levelFilter === lv}
+            className={`min-h-[44px] px-4 rounded-xl border-2 font-semibold ${
+              levelFilter === lv ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-300 dark:border-slate-700'
             }`}
           >
             {lv === 'ALL' ? 'Todos' : lv}
@@ -384,7 +395,7 @@ export function VocabView({ onOpenSettings }: Props) {
           {searchResults.map(renderEntryCard)}
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-x-12 sm:grid-cols-2 border-b border-slate-200 dark:border-slate-800">
           {VOCAB_TOPICS.map((topic) => {
             const entries = allEntriesForTopic(topic.id);
             const prog = state.vocabTopicProgress?.[topic.id];
@@ -393,35 +404,38 @@ export function VocabView({ onOpenSettings }: Props) {
               <div
                 key={topic.id}
                 onClick={() => setSelectedTopicId(topic.id)}
-                className="cursor-pointer p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-400 transition shadow-sm space-y-2.5"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && setSelectedTopicId(topic.id)}
+                className="group cursor-pointer py-5 border-t border-slate-200 dark:border-slate-800 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] font-extrabold px-2 py-0.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+                    <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-900 text-white dark:bg-white dark:text-slate-900">
                       {topic.number}
                     </span>
                     {topic.badge && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
                         {topic.badge}
                       </span>
                     )}
                     {topic.swissFocus && (
-                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-swiss-50 text-swiss-600 dark:bg-red-950/40 dark:text-red-300">
+                      <span className="text-xs font-bold px-1.5 py-0.5 rounded-lg bg-swiss-50 text-swiss-600 dark:bg-red-950/40 dark:text-red-300">
                         CH
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] font-bold text-slate-500">{entries.length} entradas</span>
+                  <span className="text-xs font-bold text-slate-500">{entries.length} entradas</span>
                 </div>
                 <div>
-                  <h2 className="text-sm font-extrabold leading-snug">{topic.title}</h2>
-                  <p className="text-[11px] text-slate-500 mt-0.5 line-clamp-2">{topic.description}</p>
+                  <h2 className="text-lg font-bold group-hover:underline underline-offset-4">{topic.title}</h2>
+                  <p className="text-sm text-slate-500 mt-0.5">{topic.description}</p>
                 </div>
-                <div className="flex items-center justify-between pt-1 text-[11px] font-semibold text-slate-500">
+                <div className="flex items-center justify-between pt-1 text-xs font-semibold text-slate-500">
                   <span>Vistas: {Math.min(revCount, entries.length)}/{entries.length}</span>
                   {prog?.quizBestPct ? (
                     <span className="inline-flex items-center gap-1 text-emerald-600">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Quiz {prog.quizBestPct}%
+                      <CheckCircle2 className="w-4 h-4" /> Quiz {prog.quizBestPct}%
                     </span>
                   ) : null}
                 </div>

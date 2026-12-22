@@ -7,7 +7,7 @@ export const CASE_COLORS: Record<CaseKey, { label: string; badge: string; text: 
   akk: { label: 'Acusativo (obj. directo / Wohin)', badge: 'bg-emerald-600 text-white', text: 'text-emerald-700 dark:text-emerald-300', bg: 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800' },
   dat: { label: 'Dativo (obj. indirecto / Wo)', badge: 'bg-amber-600 text-white', text: 'text-amber-700 dark:text-amber-300', bg: 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800' },
   gen: { label: 'Genitivo (posesión / wegen)', badge: 'bg-violet-600 text-white', text: 'text-violet-700 dark:text-violet-300', bg: 'bg-violet-50 dark:bg-violet-950/40 border-violet-200 dark:border-violet-800' },
-  verb: { label: 'Verbo (núcleo V2 / final)', badge: 'bg-rose-600 text-white', text: 'text-rose-700 dark:text-rose-300', bg: 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800' }
+  verb: { label: 'Verbo (núcleo V2 / final)', badge: 'bg-sign text-ink', text: 'text-ink bg-sign px-1', bg: 'bg-brand-50 dark:bg-brand-950 border-sign' }
 };
 
 export interface WortartCard {

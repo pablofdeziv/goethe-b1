@@ -97,130 +97,149 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
   return (
     <div className="space-y-4 animate-fade-up">
       <SimHeader
+        title="Schreiben"
         onExit={onExit}
         onRestart={restart}
         confirmRestart={Object.keys(texts).length > 0}
         canRestart={!busy && (timeUp || Object.keys(texts).length > 0)}
         secondsLeft={secondsLeft}
-        clockClass="text-violet-600"
       />
 
       {timeUp && (
         <div className="p-4 rounded-2xl border bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 flex items-start gap-2 text-sm">
           <Clock className="w-5 h-5 shrink-0 text-amber-600" />
           <p>
-            <strong>Tiempo terminado.</strong> Como en el examen, ya no puedes cambiar los textos, pero sí evaluarlos con la IA.
+            <strong>Tiempo terminado.</strong> Como en el examen, ya no puedes cambiar los textos, pero sí evaluarlos
+            con la IA.
           </p>
         </div>
       )}
 
       {/* Task switcher */}
-      <div className="grid grid-cols-3 gap-2">
+      <div
+        lang="de"
+        className="flex gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800"
+      >
         {exam.schreiben.map((t, idx) => (
           <button
             key={t.id}
             onClick={() => update({ taskIdx: idx })}
-            className={`py-2.5 px-2 rounded-2xl text-xs font-bold border transition ${
-              taskIdx === idx
-                ? 'bg-violet-600 text-white border-violet-600'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            aria-current={taskIdx === idx ? 'step' : undefined}
+            className={`shrink-0 min-h-[48px] px-1 border-b-4 ${
+              taskIdx === idx ? 'border-sign font-bold' : 'border-transparent font-medium text-slate-500'
             }`}
           >
-            Aufgabe {t.number} ({t.maxPoints}p)
+            Aufgabe {t.number}
+            <span lang="es" className="ml-1.5 text-sm font-medium">
+              {t.maxPoints} puntos
+            </span>
           </button>
         ))}
       </div>
 
-      {/* Prompt card */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-extrabold text-base">{task.title}</h2>
-          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
-            {task.register}
-          </span>
-        </div>
-        <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{task.prompt}</p>
-        <ul className="list-disc pl-5 space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          {task.bullets.map((b, i) => (
-            <li key={i}>{b}</li>
-          ))}
-        </ul>
-
-        {/* Collapsible Redemittel */}
-        <div className="pt-1">
-          <button
-            onClick={() => setShowRedemittel((v) => !v)}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300"
-          >
-            <span>Panel de Redemittel ({task.redemittel.length})</span>
-            {showRedemittel ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-          </button>
-          {showRedemittel && (
-            <div className="mt-2 space-y-1.5 animate-fade-up">
-              {task.redemittel.map((r, i) => (
-                <button
-                  key={i}
-                  disabled={timeUp}
-                  onClick={() => setText((text) => (text ? `${text}\n` : '') + r)}
-                  className="w-full text-left px-3 py-2 rounded-xl bg-violet-50 dark:bg-violet-950/30 text-xs font-medium text-violet-900 dark:text-violet-200 hover:bg-violet-100 transition"
-                >
-                  + {r}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Textarea + Live counter */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between px-1 text-xs">
-          <span className={`font-bold ${underHalf ? 'text-rose-600' : wordCount >= task.targetWords ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-400'}`}>
-            Palabras: {wordCount} / ~{task.targetWords}
-          </span>
-          {underHalf && (
-            <span className="inline-flex items-center gap-1 text-rose-600 font-bold">
-              <AlertTriangle className="w-3.5 h-3.5" /> Menos del 50% (mín. {task.minWordsWarning})
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 lg:items-start">
+        {/* Prompt card */}
+        <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 lang="de" className="font-bold text-xl">
+              {task.title}
+            </h2>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+              {task.register}
             </span>
-          )}
+          </div>
+          <p lang="de" className="leading-relaxed">
+            {task.prompt}
+          </p>
+          <ul lang="de" className="list-disc pl-5 space-y-1.5 font-medium">
+            {task.bullets.map((b, i) => (
+              <li key={i}>{b}</li>
+            ))}
+          </ul>
+
+          {/* Collapsible Redemittel */}
+          <div className="pt-1">
+            <button
+              onClick={() => setShowRedemittel((v) => !v)}
+              className="w-full flex items-center justify-between px-3.5 min-h-[48px] rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300"
+            >
+              <span>Frases útiles ({task.redemittel.length})</span>
+              {showRedemittel ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            {showRedemittel && (
+              <div className="mt-2 space-y-1.5 animate-fade-up">
+                {task.redemittel.map((r, i) => (
+                  <button
+                    key={i}
+                    disabled={timeUp}
+                    onClick={() => setText((text) => (text ? `${text}\n` : '') + r)}
+                    lang="de"
+                    className="w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-300 font-medium"
+                  >
+                    + {r}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
-        <textarea
-          rows={9}
-          value={userText}
-          readOnly={timeUp}
-          onChange={(e) => setText(() => e.target.value)}
-          placeholder="Escribe tu texto en alemán aquí (toca un Redemittel arriba para insertarlo)..."
-          className="w-full p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:border-violet-500 outline-none leading-relaxed text-sm"
-        />
+
+        {/* Textarea + Live counter */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`font-bold ${underHalf ? 'text-rose-600' : wordCount >= task.targetWords ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-400'}`}
+            >
+              {wordCount} de {task.targetWords} palabras
+            </span>
+            {underHalf && (
+              <span className="inline-flex items-center gap-1 text-rose-600 font-bold">
+                <AlertTriangle className="w-4 h-4" /> Demasiado corto: escribe al menos {task.minWordsWarning}
+              </span>
+            )}
+          </div>
+          <textarea
+            rows={14}
+            lang="de"
+            aria-label="Tu texto en alemán"
+            value={userText}
+            readOnly={timeUp}
+            onChange={(e) => setText(() => e.target.value)}
+            placeholder="Escribe aquí tu texto en alemán"
+            className="w-full p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-300 leading-relaxed"
+          />
+        </div>
       </div>
 
       <button
         onClick={handleEvaluate}
         disabled={busy}
-        className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-extrabold text-sm shadow-md disabled:opacity-60"
+        className="w-full sm:w-auto sm:px-8 h-[60px] flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-60"
       >
-        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-        {busy ? 'Evaluando con rúbrica oficial Goethe…' : 'Evaluar con rúbrica oficial Goethe'}
+        {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+        {busy ? 'Corrigiendo…' : 'Corregir como en el examen'}
       </button>
 
       {evaluation && (
         <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 animate-fade-up">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold uppercase text-slate-500">Puntuación estimada</p>
-              <p className="text-2xl font-extrabold">
+              <p className="text-sm font-semibold text-slate-500">Puntuación estimada</p>
+              <p className="text-3xl font-bold">
                 {evaluation.totalScore} / {evaluation.maxScore}
               </p>
             </div>
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${evaluation.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold ${evaluation.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}
+            >
               <CheckCircle2 className="w-4 h-4" />
               {evaluation.passed ? 'Apto' : 'Mejorar'}
             </span>
           </div>
 
-          <p className="text-sm text-slate-700 dark:text-slate-300">{evaluation.summary}</p>
+          <p>{evaluation.summary}</p>
 
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
+          <div className="grid sm:grid-cols-2 gap-2.5">
             {(
               [
                 ['Erfüllung', evaluation.criteria.erfuellung],
@@ -232,16 +251,18 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
               <div key={label} className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
                 <div className="flex justify-between font-bold">
                   <span>{label}</span>
-                  <span>{crit.score}/{crit.max}</span>
+                  <span>
+                    {crit.score}/{crit.max}
+                  </span>
                 </div>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">{crit.comment}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{crit.comment}</p>
               </div>
             ))}
           </div>
 
           {evaluation.keyMistakes?.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-bold uppercase text-slate-500">Errores clave (guardados en Registro)</p>
+              <p className="text-sm font-semibold text-slate-500">Errores clave (guardados en Registro)</p>
               {evaluation.keyMistakes.map((m, i) => (
                 <div key={i} className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 text-xs">
                   <span className="line-through text-rose-600">{m.original}</span> →{' '}
@@ -254,7 +275,9 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
 
           <div className="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 space-y-1">
             <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">Versión B1 corregida</p>
-            <p className="text-sm whitespace-pre-line">{evaluation.correctedText}</p>
+            <p lang="de" className="whitespace-pre-line">
+              {evaluation.correctedText}
+            </p>
           </div>
         </div>
       )}

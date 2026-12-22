@@ -119,7 +119,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
 
       {/* Color Legend */}
       {subTab !== 'gender' && (
-        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+        <div className="flex flex-wrap gap-1.5 text-xs font-bold">
           {(['nom', 'akk', 'dat', 'gen', 'verb'] as const).map((k) => (
             <span key={k} className={`px-2 py-0.5 rounded-md ${CASE_COLORS[k].badge}`}>
               {CASE_COLORS[k].label.split(' ')[0]}
@@ -135,8 +135,8 @@ export function FundamentalsView({ onOpenSettings }: Props) {
             <div key={card.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-extrabold text-sm">{card.name}</h3>
-                  <p className="text-[11px] font-semibold text-slate-500">{card.deName}</p>
+                  <h3 className="font-bold text-sm">{card.name}</h3>
+                  <p className="text-xs font-semibold text-slate-500">{card.deName}</p>
                 </div>
                 <button
                   onClick={() => speak(card.exampleTokens.map((t) => t.text).join(' '))}
@@ -162,7 +162,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                     </span>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500">{card.es}</p>
+                <p className="text-xs text-slate-500">{card.es}</p>
               </div>
             </div>
           ))}
@@ -176,13 +176,13 @@ export function FundamentalsView({ onOpenSettings }: Props) {
             <div key={g.article} className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
               <div className="flex items-center gap-2.5">
                 <span
-                  className={`px-3 py-1 rounded-xl text-sm font-extrabold text-white ${
+                  className={`px-3 py-1 rounded-xl text-sm font-bold text-white ${
                     g.article === 'der' ? 'bg-sky-600' : g.article === 'die' ? 'bg-rose-600' : 'bg-emerald-600'
                   }`}
                 >
                   {g.article}
                 </span>
-                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">{g.endings}</span>
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">{g.endings}</span>
               </div>
               {g.semantic && <p className="text-xs text-slate-600 dark:text-slate-400">{g.semantic}</p>}
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2">
@@ -191,7 +191,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                   <Volume2 className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-[11px] font-semibold text-brand-600 dark:text-brand-400">Plural: {g.pluralTip}</p>
+              <p className="text-xs font-semibold text-brand-600 dark:text-brand-400">Plural: {g.pluralTip}</p>
             </div>
           ))}
         </div>
@@ -218,8 +218,8 @@ export function FundamentalsView({ onOpenSettings }: Props) {
 
           <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-x-auto">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-              <h3 className="font-extrabold text-sm">{activeTable.label}</h3>
-              <p className="text-[11px] text-slate-500">{activeTable.subtitle}</p>
+              <h3 className="font-bold text-sm">{activeTable.label}</h3>
+              <p className="text-xs text-slate-500">{activeTable.subtitle}</p>
             </div>
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500">
@@ -233,7 +233,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                 {activeTable.rows.map((row) => (
                   <tr key={row.caseName}>
                     <td className="px-3 py-2.5">
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${CASE_COLORS[row.caseKey].badge}`}>
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${CASE_COLORS[row.caseKey].badge}`}>
                         {row.caseName}
                       </span>
                     </td>
@@ -252,7 +252,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
-                <h3 className="font-extrabold text-sm">Ejemplo camaleón (misma palabra en 4 casos)</h3>
+                <h3 className="font-bold text-sm">Ejemplo camaleón (misma palabra en 4 casos)</h3>
                 <p className="text-xs text-slate-500">{activeChameleon.meaning}</p>
               </div>
               <div className="flex gap-1">
@@ -260,7 +260,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                   <button
                     key={ch.id}
                     onClick={() => setChameleonIdx(i)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
                       chameleonIdx === i ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-slate-100 dark:bg-slate-800'
                     }`}
                   >
@@ -274,15 +274,15 @@ export function FundamentalsView({ onOpenSettings }: Props) {
               {activeChameleon.sentences.map((s) => (
                 <div key={s.label} className={`p-3 rounded-2xl border flex items-start justify-between gap-2 ${CASE_COLORS[s.caseKey].bg}`}>
                   <div className="space-y-0.5">
-                    <span className={`inline-block text-[10px] font-extrabold px-1.5 py-0.5 rounded ${CASE_COLORS[s.caseKey].badge}`}>
+                    <span className={`inline-block text-xs font-bold px-1.5 py-0.5 rounded ${CASE_COLORS[s.caseKey].badge}`}>
                       {s.label}
                     </span>
                     <p className="text-sm font-semibold">
                       {s.before}
-                      <span className={`underline font-extrabold ${CASE_COLORS[s.caseKey].text}`}>{s.target}</span>
+                      <span className={`underline font-bold ${CASE_COLORS[s.caseKey].text}`}>{s.target}</span>
                       {s.after}
                     </p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{s.es} — <em>{s.why}</em></p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{s.es} — <em>{s.why}</em></p>
                   </div>
                   <button
                     onClick={() => speak(`${s.before}${s.target}${s.after}`)}
@@ -303,14 +303,14 @@ export function FundamentalsView({ onOpenSettings }: Props) {
           {PREPOSITION_MAP.map((group) => (
             <div key={group.title} className={`p-4 rounded-3xl border space-y-2.5 ${CASE_COLORS[group.caseKey].bg}`}>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="font-extrabold text-sm">{group.title}</h3>
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${CASE_COLORS[group.caseKey].badge}`}>
+                <h3 className="font-bold text-sm">{group.title}</h3>
+                <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${CASE_COLORS[group.caseKey].badge}`}>
                   {group.title.includes('Doble') ? 'Wo=Dat / Wohin=Akk' : CASE_COLORS[group.caseKey].label.split(' ')[0]}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {group.preps.map((p) => (
-                  <span key={p} className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-xs font-extrabold">
+                  <span key={p} className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700 text-xs font-bold">
                     {p}
                   </span>
                 ))}
@@ -352,7 +352,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
           <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h3 className="text-lg font-extrabold">{activeSatzbau.label}</h3>
+                <h3 className="text-lg font-bold">{activeSatzbau.label}</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{activeSatzbau.rule}</p>
               </div>
               <button
@@ -373,8 +373,8 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                       : CASE_COLORS[b.role].bg
                   }`}
                 >
-                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">{b.slot}</p>
-                  <p className="text-sm font-extrabold">{b.text}</p>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{b.slot}</p>
+                  <p className="text-sm font-bold">{b.text}</p>
                 </div>
               ))}
             </div>
@@ -407,7 +407,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                 Sustantivo {flashIdx + 1} / {ARTICLE_FLASH_POOL.length} · Dominados: {masteredArticles}
               </p>
               <div className="space-y-1">
-                <p className="text-3xl font-extrabold tracking-tight">
+                <p className="text-3xl font-bold">
                   {flashPicked ? `${currentNoun.article} ` : '___ '}
                   {currentNoun.noun}
                 </p>
@@ -425,7 +425,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                     <button
                       key={art}
                       onClick={() => handleFlashPick(art)}
-                      className={`py-4 rounded-2xl text-lg font-extrabold border-2 transition ${
+                      className={`py-4 rounded-2xl text-lg font-bold border-2 transition ${
                         isRight ? 'bg-emerald-600 text-white border-emerald-600' :
                         isWrong ? 'bg-rose-600 text-white border-rose-600' :
                         `bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 ${base}`
@@ -440,7 +440,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
               {flashPicked && (
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 text-left space-y-2 animate-fade-up">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold flex items-center gap-1.5">
+                    <span className="text-sm font-bold flex items-center gap-1.5">
                       {flashPicked === currentNoun.article
                         ? <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> ¡Correcto!</>
                         : <><XCircle className="w-4 h-4 text-rose-600" /> Es: {currentNoun.article} {currentNoun.noun}</>}
@@ -461,7 +461,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                     }}
                     className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs"
                   >
-                    Siguiente <ArrowRight className="w-3.5 h-3.5" />
+                    Siguiente <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
               )}
@@ -473,7 +473,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                   <span className="font-bold">Caso {ctxIdx + 1} / {allCtxDrills.length}</span>
                   {currentCtx.isAI && <span className="px-2 py-0.5 rounded-md bg-violet-100 text-violet-700 font-bold">IA</span>}
                 </div>
-                <p className="text-lg font-extrabold leading-relaxed">
+                <p className="text-lg font-bold leading-relaxed">
                   {currentCtx.before}
                   <span className="inline-block px-2.5 py-0.5 mx-1 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">
                     {ctxPicked ? currentCtx.answer : '___'}
@@ -488,10 +488,10 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                       <button
                         key={opt}
                         onClick={() => handleCtxPick(opt)}
-                        className={`py-3 rounded-2xl text-sm font-extrabold border transition ${
+                        className={`py-3 rounded-2xl text-sm font-bold border transition ${
                           isRight ? 'bg-emerald-600 text-white border-emerald-600' :
                           isWrong ? 'bg-rose-600 text-white border-rose-600' :
-                          'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                          'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-900 dark:hover:border-brand-400'
                         }`}
                       >
                         {opt}
@@ -502,7 +502,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                 {ctxPicked && (
                   <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80 space-y-2 animate-fade-up">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-extrabold">{currentCtx.caseLabel}: {currentCtx.answer}</span>
+                      <span className="text-xs font-bold">{currentCtx.caseLabel}: {currentCtx.answer}</span>
                       <button onClick={() => speak(currentCtx.audioText)} className="p-1.5 rounded-lg bg-white dark:bg-slate-900 text-brand-600">
                         <Volume2 className="w-4 h-4" />
                       </button>
@@ -515,7 +515,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
                       }}
                       className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-xs"
                     >
-                      Siguiente caso <ArrowRight className="w-3.5 h-3.5" />
+                      Siguiente caso <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 )}
@@ -524,7 +524,7 @@ export function FundamentalsView({ onOpenSettings }: Props) {
               <button
                 onClick={handleGenMoreCases}
                 disabled={aiBusy}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-xs disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl border-2 border-slate-900 dark:border-slate-300 bg-transparent text-slate-900 dark:text-white font-bold text-xs disabled:opacity-60"
               >
                 {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 {aiBusy ? 'Generando 10 casos con Gemini…' : 'Generar 10 casos más con IA'}

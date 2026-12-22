@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, Headphones, PenTool, Mic, Sparkles, Loader2, CheckCircle2, Clock } from 'lucide-react';
+import { Sparkles, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
 import { generateAIExamModel } from '../services/gemini';
@@ -23,10 +23,20 @@ export function SimulatorView({ onOpenSettings }: Props) {
 
   const activeExam = allExams.find((e) => e.id === selectedExamId) || DEFAULT_EXAM_MODEL;
 
-  if (activeMod === 'lesen') return <LesenSim exam={activeExam} onExit={() => setActiveMod(null)} />;
-  if (activeMod === 'hoeren') return <HoerenSim exam={activeExam} onExit={() => setActiveMod(null)} />;
-  if (activeMod === 'schreiben') return <SchreibenSim exam={activeExam} onExit={() => setActiveMod(null)} onOpenSettings={onOpenSettings} />;
-  if (activeMod === 'sprechen') return <SprechenSim exam={activeExam} onExit={() => setActiveMod(null)} onOpenSettings={onOpenSettings} />;
+  if (activeMod) {
+    const exit = () => setActiveMod(null);
+    return (
+      // El examen ocupa toda la pantalla: sin menús, como el día de la prueba.
+      <div className="fixed inset-0 z-40 overflow-y-auto overflow-x-hidden overscroll-contain bg-slate-50 dark:bg-slate-950">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8 pb-16">
+          {activeMod === 'lesen' && <LesenSim exam={activeExam} onExit={exit} />}
+          {activeMod === 'hoeren' && <HoerenSim exam={activeExam} onExit={exit} />}
+          {activeMod === 'schreiben' && <SchreibenSim exam={activeExam} onExit={exit} onOpenSettings={onOpenSettings} />}
+          {activeMod === 'sprechen' && <SprechenSim exam={activeExam} onExit={exit} onOpenSettings={onOpenSettings} />}
+        </div>
+      </div>
+    );
+  }
 
   const handleGenerateExam = async () => {
     if (!state.settings.geminiApiKey) {
@@ -52,138 +62,107 @@ export function SimulatorView({ onOpenSettings }: Props) {
   };
 
   const modules = [
-    {
-      id: 'lesen' as const,
-      title: 'Lesen',
-      meta: '65 min · 30 ítems · Teile 1–5',
-      desc: 'Relato R/F, 2 artículos a/b/c, 7 situaciones + anuncios (0), 7 opiniones Ja/Nein y normas.',
-      icon: FileText,
-      color: 'from-sky-500 to-blue-600'
-    },
-    {
-      id: 'hoeren' as const,
-      title: 'Hören',
-      meta: '40 min · 30 ítems · Multi-voz',
-      desc: 'Escuchas oficiales (2/1/1/2), voces diferenciadas en T3/T4 y modo Entrenamiento vs Examen.',
-      icon: Headphones,
-      color: 'from-indigo-500 to-violet-600'
-    },
-    {
-      id: 'schreiben' as const,
-      title: 'Schreiben',
-      meta: '60 min · 3 tareas (40/40/20 pts)',
-      desc: 'Contador con alerta <50%, panel de Redemittel y corrección oficial Goethe con Gemini.',
-      icon: PenTool,
-      color: 'from-violet-500 to-purple-600'
-    },
-    {
-      id: 'sprechen' as const,
-      title: 'Sprechen',
-      meta: '15 min · 3 partes · Micrófono iOS',
-      desc: 'Diálogo IA (T1), 5 láminas + grabadora local (T2), preguntas y modo inverso (T3) + rescate.',
-      icon: Mic,
-      color: 'from-rose-500 to-red-600'
-    }
+    { id: 'lesen' as const, title: 'Lesen', meta: '65 min, 30 preguntas', desc: 'Un relato, dos artículos, anuncios, opiniones y normas.' },
+    { id: 'hoeren' as const, title: 'Hören', meta: '40 min, 30 preguntas', desc: 'Avisos, una visita guiada, una charla y un debate.' },
+    { id: 'schreiben' as const, title: 'Schreiben', meta: '60 min, 3 textos', desc: 'Un correo a un amigo, tu opinión en un foro y un correo formal.' },
+    { id: 'sprechen' as const, title: 'Sprechen', meta: '15 min, 3 partes', desc: 'Planear algo en pareja, presentar un tema y responder preguntas.' }
   ];
 
   return (
-    <div className="space-y-5 animate-fade-up">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">Simulador Goethe-Zertifikat B1</h1>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Formato oficial · Umbral aprobado: <strong>60/100</strong> (18/30 en Lesen y Hören).
-        </p>
+    <div className="space-y-8 animate-fade-up">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold">Examen</h1>
+        <p className="text-slate-500">Goethe-Zertifikat B1. Cada parte se aprueba por separado con 60 de 100.</p>
       </div>
 
-      {/* Exam selector */}
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      <div role="group" aria-label="Modelo de examen" className="flex gap-2 overflow-x-auto no-scrollbar">
         {allExams.map((ex) => (
           <button
             key={ex.id}
             onClick={() => setSelectedExamId(ex.id)}
-            className={`shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition ${
-              activeExam.id === ex.id
-                ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900'
-                : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+            aria-pressed={activeExam.id === ex.id}
+            className={`shrink-0 min-h-[44px] px-4 rounded-xl border-2 font-semibold ${
+              activeExam.id === ex.id ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-300 dark:border-slate-700'
             }`}
           >
-            {ex.isAI ? '✨ ' : ''}{ex.title}
+            {ex.title}
+            {ex.isAI ? ' (IA)' : ''}
           </button>
         ))}
       </div>
 
-      {/* 4 Modules */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="border-b border-slate-200 dark:border-slate-800">
         {modules.map((m) => {
-          const Icon = m.icon;
           const attempts = state.examHistory.filter((a) => a.module === m.id);
           const best = attempts.length ? Math.max(...attempts.map((a) => a.percentage)) : null;
+          const inProgress = hasExamDraft(activeExam.id, m.id);
           return (
             <button
               key={m.id}
               onClick={() => setActiveMod(m.id)}
-              className="text-left p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-400 transition shadow-sm space-y-3"
+              className="group w-full text-left py-6 border-t border-slate-200 dark:border-slate-800 grid gap-x-10 gap-y-4 md:grid-cols-[1fr_300px] md:items-center"
             >
-              <div className="flex items-start justify-between">
-                <div className={`w-11 h-11 rounded-2xl bg-gradient-to-br ${m.color} text-white flex items-center justify-center shadow-sm`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="flex flex-col items-end gap-1">
-                  {best !== null && (
-                    <span className={`text-xs font-extrabold px-2.5 py-1 rounded-full ${best >= 60 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-800'}`}>
-                      Mejor: {best}%
-                    </span>
+              <span className="space-y-1">
+                <span className="flex flex-wrap items-center gap-3">
+                  <strong lang="de" className="text-xl group-hover:underline underline-offset-4">
+                    {m.title}
+                  </strong>
+                  {inProgress && <span className="px-2 bg-sign text-ink font-semibold">Continuar</span>}
+                </span>
+                <span className="block">{m.desc}</span>
+                <span className="block text-sm text-slate-500">{m.meta}</span>
+              </span>
+              <span className="space-y-1.5">
+                <span className="block text-sm">
+                  {best === null ? (
+                    'Sin hacer todavía'
+                  ) : (
+                    <>
+                      Mejor nota: <strong>{best} de 100</strong>
+                    </>
                   )}
-                  {hasExamDraft(activeExam.id, m.id) && (
-                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300">
-                      A medias · Continuar
-                    </span>
-                  )}
-                </div>
-              </div>
-              <div>
-                <h2 className="text-lg font-extrabold">{m.title}</h2>
-                <p className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 flex items-center gap-1 mt-0.5">
-                  <Clock className="w-3 h-3" /> {m.meta}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">{m.desc}</p>
-              </div>
+                </span>
+                {/* La línea roja marca el 60 que hace falta para aprobar */}
+                <span className="relative block h-3 bg-slate-200 dark:bg-slate-800">
+                  <span
+                    className={`block h-full ${(best ?? 0) >= 60 ? 'bg-emerald-600' : 'bg-sign'}`}
+                    style={{ width: `${best ?? 0}%` }}
+                  />
+                  <span className="absolute -inset-y-1 left-[60%] w-[3px] bg-rose-600" />
+                </span>
+              </span>
             </button>
           );
         })}
       </div>
 
-      {/* Generate new AI Exam */}
       <button
         onClick={handleGenerateExam}
         disabled={aiBusy}
-        className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-bold text-sm shadow-sm disabled:opacity-60"
+        className="min-h-[52px] inline-flex items-center gap-2.5 px-5 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-semibold disabled:opacity-60"
       >
-        {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-        {aiBusy ? 'Generando nuevo Modelltest B1…' : 'Generar nuevo modelo B1 completo con IA'}
+        {aiBusy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+        {aiBusy ? 'Creando un examen nuevo…' : 'Crear otro examen con IA'}
       </button>
 
-      {/* Attempt History */}
       {state.examHistory.length > 0 && (
-        <section className="space-y-2.5">
-          <h3 className="text-sm font-bold">Historial de simulacros</h3>
-          <div className="space-y-2">
+        <section className="max-w-3xl space-y-3">
+          <h2 className="text-xl font-bold">Últimos simulacros</h2>
+          <ul className="border-b border-slate-200 dark:border-slate-800">
             {state.examHistory.slice(0, 6).map((a) => (
-              <div
-                key={a.id}
-                className="flex items-center justify-between p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs"
-              >
-                <div className="min-w-0">
-                  <p className="font-bold capitalize">{a.module} · <span className="font-normal text-slate-500">{a.modelTitle}</span></p>
-                  <p className="text-[11px] text-slate-400">{new Date(a.completedAt).toLocaleDateString('es-ES')}</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-extrabold">{a.percentage}%</span>
-                  <CheckCircle2 className={`w-4 h-4 ${a.passed ? 'text-emerald-500' : 'text-rose-500'}`} />
-                </div>
-              </div>
+              <li key={a.id} className="flex items-center justify-between gap-4 py-3.5 border-t border-slate-200 dark:border-slate-800">
+                <span className="min-w-0">
+                  <strong className="capitalize">{a.module === 'hoeren' ? 'Hören' : a.module}</strong>
+                  <span className="block text-sm text-slate-500">
+                    {a.modelTitle}, {new Date(a.completedAt).toLocaleDateString('es-ES')}
+                  </span>
+                </span>
+                <span className={`shrink-0 font-bold ${a.passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}`}>
+                  {a.percentage}, {a.passed ? 'aprobado' : 'suspenso'}
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </div>

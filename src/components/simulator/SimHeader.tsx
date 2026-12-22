@@ -1,24 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Clock, RotateCcw } from 'lucide-react';
+import { Clock, RotateCcw, X } from 'lucide-react';
 
 interface Props {
+  title: string;
   onExit: () => void;
   onRestart: () => void;
   /** Con respuestas a medias, reiniciar pide un segundo toque. */
   confirmRestart: boolean;
   canRestart: boolean;
   secondsLeft?: number;
-  clockClass?: string;
   children?: React.ReactNode;
 }
 
 export function SimHeader({
+  title,
   onExit,
   onRestart,
   confirmRestart,
   canRestart,
   secondsLeft,
-  clockClass = 'text-brand-600',
   children
 }: Props) {
   const [asking, setAsking] = useState(false);
@@ -39,35 +39,44 @@ export function SimHeader({
   };
 
   return (
-    <div className="flex items-center justify-between gap-2">
-      <button onClick={onExit} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 dark:text-slate-300">
-        <ChevronLeft className="w-4 h-4" /> Simulador
-      </button>
-      <div className="flex items-center gap-2">
-        {canRestart && (
-          <button
-            onClick={handleRestart}
-            className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold ${
-              asking ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            <RotateCcw className="w-3.5 h-3.5" /> {asking ? '¿Borrar lo escrito?' : 'Empezar de nuevo'}
-          </button>
-        )}
-        {secondsLeft !== undefined && (
-          <span
-            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold ${
-              secondsLeft === 0
-                ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
-                : 'bg-slate-100 dark:bg-slate-800'
-            }`}
-          >
-            <Clock className={`w-3.5 h-3.5 ${clockClass}`} />
-            {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
-          </span>
-        )}
-        {children}
+    <header className="sticky top-0 z-10 safe-top -mx-5 sm:-mx-8 px-3 sm:px-8 bg-white dark:bg-slate-900 shadow-[0_0_0_100vmax_#fff] dark:shadow-[0_0_0_100vmax_#1b2024] [clip-path:inset(0_-100vmax)]">
+      <div className="min-h-[64px] py-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <button
+          onClick={onExit}
+          aria-label="Salir del examen"
+          title="Salir del examen"
+          className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"
+        >
+          <X className="w-6 h-6" />
+        </button>
+        <strong lang="de" className="text-lg">
+          {title}
+        </strong>
+        <div className="ml-auto flex items-center gap-4">
+          {children}
+          {canRestart && (
+            <button
+              onClick={handleRestart}
+              className={`min-h-[44px] px-2.5 inline-flex items-center gap-1.5 rounded-xl text-sm font-semibold ${
+                asking ? 'bg-rose-600 text-white' : 'text-slate-500'
+              }`}
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span className={asking ? '' : 'sr-only sm:not-sr-only'}>{asking ? '¿Borrar lo escrito?' : 'Empezar de nuevo'}</span>
+            </button>
+          )}
+          {secondsLeft !== undefined && (
+            <strong
+              role="timer"
+              aria-label="Tiempo restante"
+              className={`inline-flex items-center gap-2 text-lg tabular-nums ${secondsLeft < 300 ? 'text-rose-600 dark:text-rose-300' : ''}`}
+            >
+              <Clock className="w-5 h-5" />
+              {String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:{String(secondsLeft % 60).padStart(2, '0')}
+            </strong>
+          )}
+        </div>
       </div>
-    </div>
+    </header>
   );
 }

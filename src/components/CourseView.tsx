@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Volume2, Dumbbell, CheckCircle2, ChevronLeft, Clock, Flag, AlertTriangle, Compass } from 'lucide-react';
+import { ArrowRight, Check, ChevronLeft, Volume2 } from 'lucide-react';
 import { COURSE_UNITS, GRAMMAR_A1_UNITS, GRAMMAR_A2_UNITS, GRAMMAR_B1_UNITS } from '../data/units';
 import { useAppStore } from '../store/useAppStore';
 import type { CourseUnit, DrillMode, LevelFilter } from '../types';
 import { FundamentalsView } from './FundamentalsView';
+import { German } from './German';
 
 type CourseTab = 'A1' | 'A2' | 'B1' | 'fundamentals';
 
@@ -11,19 +12,25 @@ interface Props {
   onDrillUnit: (unitId: string, level: LevelFilter, mode?: DrillMode) => void;
   onOpenSettings: () => void;
   initialSubTab?: CourseTab;
+  /** Unidad que se abre directamente al llegar desde el plan de estudio. */
+  initialUnitId?: string;
 }
 
-export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab }: Props) {
+export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab, initialUnitId }: Props) {
   const { state, speak, markUnitStudied, showToast } = useAppStore();
-  const [courseTab, setCourseTab] = useState<CourseTab>(initialSubTab || 'B1');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [courseTab, setCourseTab] = useState<CourseTab>(initialSubTab || state.studyPlan?.startLevel || 'B1');
+  const [selectedId, setSelectedId] = useState<string | null>(initialUnitId || null);
 
   useEffect(() => {
     if (initialSubTab) {
       setCourseTab(initialSubTab);
-      setSelectedId(null);
+      setSelectedId(initialUnitId || null);
     }
-  }, [initialSubTab]);
+  }, [initialSubTab, initialUnitId]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [selectedId]);
 
   const selectedUnit: CourseUnit | undefined = COURSE_UNITS.find((u) => u.id === selectedId);
 
@@ -36,179 +43,170 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab }: Props
     const progress = state.unitProgress[selectedUnit.id];
     const isCompleted = Boolean(progress?.completed);
 
+    const practice = () => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode);
+    const sectionId = (idx: number) => `apartado-${idx + 1}`;
+
     return (
-      <div className="space-y-5 animate-fade-up">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={() => setSelectedId(null)}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-brand-600"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Volver a {selectedUnit.cefrLevel || courseTab}
-          </button>
-          <button
-            onClick={() => {
-              markUnitStudied(selectedUnit.id, !isCompleted);
-              showToast(!isCompleted ? 'Unidad marcada como completada' : 'Unidad desmarcada');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition ${
-              isCompleted
-                ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
-            }`}
-          >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            {isCompleted ? 'Completada' : 'Marcar hecha'}
-          </button>
-        </div>
+      <div className="animate-fade-up">
+        <button
+          onClick={() => setSelectedId(null)}
+          className="min-h-[44px] mb-3 inline-flex items-center gap-1.5 font-medium text-slate-500 hover:underline underline-offset-4"
+        >
+          <ChevronLeft className="w-5 h-5" />
+          {selectedUnit.cefrLevel || courseTab}
+        </button>
 
-        {/* Unit header */}
-        <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-brand-600 text-white">
-              {selectedUnit.code}
-            </span>
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-              {selectedUnit.cefrLevel || selectedUnit.level}
-            </span>
-            <span className="text-xs text-slate-500 flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5" /> {selectedUnit.estimatedMin} min
-            </span>
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">{selectedUnit.title}</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{selectedUnit.subtitle}</p>
-          <button
-            onClick={() => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition shadow-sm"
-          >
-            <Dumbbell className="w-4 h-4" />
-            Practicar este tema en el Gimnasio
-          </button>
-        </div>
+        <div className="flex flex-col lg:flex-row gap-10 xl:gap-16">
+          <article className="flex-1 min-w-0 max-w-[720px] space-y-11">
+            <header className="space-y-3">
+              <p className="flex items-center gap-3">
+                <span className="px-3 py-0.5 bg-sign text-ink font-bold">{selectedUnit.code}</span>
+                <span className="text-slate-500">
+                  {selectedUnit.cefrLevel || selectedUnit.level}, {selectedUnit.estimatedMin} min
+                </span>
+              </p>
+              <h1 className="text-3xl font-bold">{selectedUnit.title}</h1>
+              <p className="text-slate-500">{selectedUnit.subtitle}</p>
+            </header>
 
-        {/* Swiss Highlight */}
-        {state.settings.swissNotesVisible && selectedUnit.swissHighlight && (
-          <div className="p-4 rounded-2xl bg-swiss-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-sm text-red-900 dark:text-red-200 space-y-1">
-            <div className="flex items-center gap-2 font-bold text-swiss-600 dark:text-red-400">
-              <Flag className="w-4 h-4" />
-              Nota Suiza (CH)
-            </div>
-            <p className="text-xs leading-relaxed">{selectedUnit.swissHighlight}</p>
-          </div>
-        )}
+            {state.settings.swissNotesVisible && selectedUnit.swissHighlight && (
+              <SwissNote>{selectedUnit.swissHighlight}</SwissNote>
+            )}
 
-        {/* Sections */}
-        <div className="space-y-4">
-          {selectedUnit.sections.map((sec, idx) => (
-            <section
-              key={idx}
-              className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5"
-            >
-              <h2 className="text-lg font-bold tracking-tight">{sec.title}</h2>
-              <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{sec.summary}</p>
+            {selectedUnit.sections.map((sec, idx) => (
+              <section key={idx} id={sectionId(idx)} className="scroll-mt-20 space-y-4">
+                <h2 className="text-xl font-bold">{sec.title}</h2>
+                <p className="leading-relaxed">{sec.summary}</p>
 
-              {sec.bullets && (
-                <ul className="space-y-1.5 text-sm text-slate-700 dark:text-slate-300 list-disc pl-5">
-                  {sec.bullets.map((b, i) => (
-                    <li key={i}>{b}</li>
-                  ))}
-                </ul>
-              )}
+                {sec.bullets && (
+                  <ul className="space-y-2 list-disc pl-6">
+                    {sec.bullets.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                )}
 
-              {sec.table && (
-                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
-                  <div className="px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 text-xs font-bold text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
-                    {sec.table.title}
-                  </div>
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/50 dark:bg-slate-800/40 text-slate-500">
-                      <tr>
-                        {sec.table.headers.map((h) => (
-                          <th key={h} className="px-3 py-2 font-bold whitespace-nowrap">
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                      {sec.table.rows.map((row, rIdx) => (
-                        <tr key={rIdx}>
-                          {row.map((cell, cIdx) => (
-                            <td key={cIdx} className={`px-3 py-2.5 ${cIdx === 0 ? 'font-bold text-brand-700 dark:text-brand-400' : ''}`}>
-                              {cell}
-                            </td>
+                {sec.table && (
+                  <div className="overflow-x-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <table className="w-full text-left text-sm">
+                      <caption className="px-3.5 pt-3 text-left font-semibold">{sec.table.title}</caption>
+                      <thead className="text-xs text-slate-500">
+                        <tr>
+                          {sec.table.headers.map((h) => (
+                            <th key={h} scope="col" className="px-3.5 py-2.5 font-semibold">
+                              {h}
+                            </th>
                           ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
+                      </thead>
+                      <tbody>
+                        {sec.table.rows.map((row, rIdx) => (
+                          <tr key={rIdx}>
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={cIdx}
+                                className={`px-3.5 py-3 align-top border-t border-slate-200 dark:border-slate-800 ${cIdx === 0 ? 'font-bold' : ''}`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-              <div className="space-y-2">
-                {sec.examples.map((ex, eIdx) => (
-                  <div
-                    key={eIdx}
-                    className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-3"
-                  >
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">{ex.de}</p>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">{ex.es}</p>
-                      {ex.highlight && (
-                        <p className="text-[11px] font-semibold text-brand-600 dark:text-brand-400">
-                          {ex.highlight}
+                <ul>
+                  {sec.examples.map((ex, eIdx) => (
+                    <li key={eIdx} className="flex items-start gap-4 py-4 border-t border-slate-200 dark:border-slate-800">
+                      <button
+                        onClick={() => speak(ex.de)}
+                        className="shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-white dark:bg-slate-900"
+                        aria-label="Escuchar el ejemplo"
+                      >
+                        <Volume2 className="w-5 h-5" />
+                      </button>
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="text-lg font-semibold">
+                          <German>{ex.de}</German>
                         </p>
-                      )}
-                      {state.settings.swissNotesVisible && ex.swiss && (
-                        <p className="text-[11px] font-semibold text-swiss-600 dark:text-red-400">
-                          CH: {ex.swiss}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      onClick={() => speak(ex.de)}
-                      className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-brand-600 dark:text-brand-400 shrink-0 active:scale-95 transition"
-                      aria-label="Escuchar ejemplo"
-                    >
-                      <Volume2 className="w-4 h-4" />
-                    </button>
+                        <p className="text-slate-500">{ex.es}</p>
+                        {ex.highlight && <p className="text-sm font-medium">{ex.highlight}</p>}
+                        {state.settings.swissNotesVisible && ex.swiss && (
+                          <p className="text-sm font-semibold text-swiss-600 dark:text-red-300">En Suiza: {ex.swiss}</p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+
+                {state.settings.swissNotesVisible && sec.swissTip && <SwissNote>{sec.swissTip}</SwissNote>}
+              </section>
+            ))}
+
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-6 border-t-2 border-slate-900 dark:border-slate-300">
+              <button
+                onClick={practice}
+                className="h-[60px] px-7 inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg"
+              >
+                Practicar {selectedUnit.code} <ArrowRight className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => {
+                  markUnitStudied(selectedUnit.id, !isCompleted);
+                  showToast(!isCompleted ? 'Unidad marcada como hecha' : 'Unidad desmarcada');
+                }}
+                aria-pressed={isCompleted}
+                className={`h-[60px] px-6 inline-flex items-center justify-center gap-2 rounded-xl border-2 font-bold ${
+                  isCompleted
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                    : 'border-slate-900 dark:border-slate-300'
+                }`}
+              >
+                {isCompleted && <Check className="w-5 h-5" />}
+                {isCompleted ? 'Hecha' : 'Marcar como hecha'}
+              </button>
+            </div>
+          </article>
+
+          <aside className="lg:w-72 shrink-0 space-y-8 lg:sticky lg:top-10 lg:self-start">
+            <button
+              onClick={practice}
+              className="hidden lg:flex w-full h-[56px] items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold"
+            >
+              Practicar {selectedUnit.code} <ArrowRight className="w-5 h-5" />
+            </button>
+            <nav aria-label="En esta unidad" className="hidden lg:block">
+              <p className="mb-1 font-bold">En esta unidad</p>
+              {selectedUnit.sections.map((sec, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => document.getElementById(sectionId(idx))?.scrollIntoView()}
+                  className="block w-full py-2 text-left text-slate-500 hover:underline underline-offset-4"
+                >
+                  {sec.title}
+                </button>
+              ))}
+            </nav>
+            {selectedUnit.commonErrors && selectedUnit.commonErrors.length > 0 && (
+              <section className="p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
+                <h2 className="text-lg font-bold">Fallos típicos en español</h2>
+                {selectedUnit.commonErrors.map((err, i) => (
+                  <div key={i} className="space-y-1">
+                    <p lang="de" className="text-rose-600 dark:text-rose-300 line-through">
+                      {err.wrong}
+                    </p>
+                    <p className="font-semibold">
+                      <German>{err.right}</German>
+                    </p>
+                    <p className="text-sm text-slate-500">{err.tip}</p>
                   </div>
                 ))}
-              </div>
-
-              {state.settings.swissNotesVisible && sec.swissTip && (
-                <div className="p-3 rounded-xl bg-swiss-50 dark:bg-red-950/30 text-xs text-red-800 dark:text-red-200 border border-red-100 dark:border-red-900/40">
-                  <strong>Tip Suiza:</strong> {sec.swissTip}
-                </div>
-              )}
-            </section>
-          ))}
+              </section>
+            )}
+          </aside>
         </div>
-
-        {/* Common Spanish-speaker mistakes */}
-        {selectedUnit.commonErrors && selectedUnit.commonErrors.length > 0 && (
-          <section className="p-5 rounded-3xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2.5">
-            <h3 className="text-sm font-extrabold flex items-center gap-2 text-amber-900 dark:text-amber-200">
-              <AlertTriangle className="w-4 h-4" />
-              Errores típicos de hispanohablantes
-            </h3>
-            {selectedUnit.commonErrors.map((err, i) => (
-              <div key={i} className="p-3 rounded-2xl bg-white/80 dark:bg-slate-900/60 text-xs space-y-0.5">
-                <p className="text-rose-600 dark:text-rose-400 line-through">{err.wrong}</p>
-                <p className="text-emerald-700 dark:text-emerald-400 font-bold">{err.right}</p>
-                <p className="text-slate-600 dark:text-slate-400">{err.tip}</p>
-              </div>
-            ))}
-          </section>
-        )}
-
-        <button
-          onClick={() => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode)}
-          className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-brand-600 text-white font-extrabold text-base shadow-md hover:bg-brand-700 transition"
-        >
-          <Dumbbell className="w-5 h-5" />
-          Practicar {selectedUnit.code} ahora
-        </button>
       </div>
     );
   }
@@ -220,38 +218,32 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab }: Props
   const visibleUnits =
     courseTab === 'A1' ? GRAMMAR_A1_UNITS : courseTab === 'A2' ? GRAMMAR_A2_UNITS : GRAMMAR_B1_UNITS;
 
-  return (
-    <div className="space-y-5 animate-fade-up">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">Curso y Gramática (A1 → B1)</h1>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          Camino completo desde cero (U0–U23) + Fundamentos visuales de artículos, declinación y orden verbal.
-        </p>
-      </div>
+  const activeStats = courseTab === 'A1' ? a1Stats : courseTab === 'A2' ? a2Stats : b1Stats;
+  const nextUnit = visibleUnits.find((u) => !state.unitProgress[u.id]?.completed);
 
-      {/* Level Tabs: A1 | A2 | B1 | Fundamentos */}
-      <div className="grid grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+  return (
+    <div className="space-y-7 animate-fade-up">
+      <h1 className="text-3xl font-bold">Curso</h1>
+
+      <div className="flex gap-5 sm:gap-8 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800">
         {(
           [
-            ['A1', `A1 (${a1Stats.done}/${a1Stats.total})`],
-            ['A2', `A2 (${a2Stats.done}/${a2Stats.total})`],
-            ['B1', `B1 (${b1Stats.done}/${b1Stats.total})`],
-            ['fundamentals', 'Bases']
+            ['A1', 'A1', a1Stats],
+            ['A2', 'A2', a2Stats],
+            ['B1', 'B1', b1Stats],
+            ['fundamentals', 'Fundamentos', null]
           ] as const
-        ).map(([id, label]) => (
+        ).map(([id, label, stats]) => (
           <button
             key={id}
             onClick={() => setCourseTab(id)}
-            className={`py-2.5 px-1 rounded-xl text-[11px] sm:text-xs font-extrabold transition flex items-center justify-center gap-1 ${
-              courseTab === id
-                ? id === 'fundamentals'
-                  ? 'bg-rose-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400'
+            aria-current={courseTab === id ? 'page' : undefined}
+            className={`shrink-0 min-h-[48px] border-b-4 ${
+              courseTab === id ? 'border-sign font-bold' : 'border-transparent font-medium text-slate-500'
             }`}
           >
-            {id === 'fundamentals' && <Compass className="w-3.5 h-3.5 shrink-0" />}
-            <span>{label}</span>
+            {label}
+            {stats && <span className="ml-1.5 text-sm font-medium">{stats.done}/{stats.total}</span>}
           </button>
         ))}
       </div>
@@ -259,88 +251,73 @@ export function CourseView({ onDrillUnit, onOpenSettings, initialSubTab }: Props
       {courseTab === 'fundamentals' ? (
         <FundamentalsView onOpenSettings={onOpenSettings} />
       ) : (
-        <>
-          {/* Progress bar for active level */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold">
-              <span>
-                Progreso Nivel {courseTab} ({courseTab === 'A1' ? 'U0–U7' : courseTab === 'A2' ? 'U8–U15' : 'U16–U23'})
-              </span>
-              <span className="text-brand-600">
-                {courseTab === 'A1' ? a1Stats.pct : courseTab === 'A2' ? a2Stats.pct : b1Stats.pct}%
-              </span>
-            </div>
-            <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  courseTab === 'A1' ? 'bg-emerald-500' : courseTab === 'A2' ? 'bg-sky-500' : 'bg-brand-600'
-                }`}
-                style={{
-                  width: `${Math.max(
-                    courseTab === 'A1' ? a1Stats.pct : courseTab === 'A2' ? a2Stats.pct : b1Stats.pct,
-                    2
-                  )}%`
-                }}
-              />
-            </div>
+        <div className="max-w-3xl space-y-6">
+          <div className="flex items-center gap-4">
+            <span
+              role="img"
+              aria-label={`${activeStats.done} de ${activeStats.total} unidades hechas`}
+              className="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800"
+            >
+              <span className="block h-full bg-emerald-600" style={{ width: `${activeStats.pct}%` }} />
+            </span>
+            <strong>{activeStats.pct}%</strong>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ol>
             {visibleUnits.map((unit) => {
               const done = Boolean(state.unitProgress[unit.id]?.completed);
+              const next = unit.id === nextUnit?.id;
               return (
-                <div
-                  key={unit.id}
-                  onClick={() => setSelectedId(unit.id)}
-                  className="group cursor-pointer p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600 transition shadow-sm flex flex-col justify-between gap-3"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-xs font-extrabold px-2.5 py-1 rounded-lg text-white ${
-                            courseTab === 'A1' ? 'bg-emerald-600' : courseTab === 'A2' ? 'bg-sky-600' : 'bg-brand-600'
-                          }`}
-                        >
-                          {unit.code}
-                        </span>
-                        <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
-                          <Clock className="w-3 h-3" /> {unit.estimatedMin}m
-                        </span>
-                      </div>
-                      {done && <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />}
-                    </div>
-                    <h2 className="text-base font-bold leading-snug group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">
-                      {unit.title}
-                    </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                      {unit.subtitle}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-                    <div className="flex gap-1 flex-wrap">
-                      {unit.tags.slice(0, 3).map((tag) => (
-                        <span key={tag} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDrillUnit(unit.id, unit.level, unit.recommendedDrillMode);
-                      }}
-                      className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline"
+                <li key={unit.id} className="flex items-stretch gap-4 sm:gap-5">
+                  {/* Sendero con una marca por unidad */}
+                  <span className="relative w-10 shrink-0 flex justify-center" aria-hidden="true">
+                    <span className="absolute inset-y-0 w-[3px] bg-slate-200 dark:bg-slate-800" />
+                    <span
+                      className={`relative mt-6 h-10 w-10 flex items-center justify-center ${
+                        next ? 'waymark' : done ? 'rounded-full bg-emerald-600 text-white' : 'rounded-full bg-slate-200 dark:bg-slate-800'
+                      }`}
                     >
-                      <Dumbbell className="w-3.5 h-3.5" /> Practicar
+                      {done && <Check className="w-5 h-5" />}
+                    </span>
+                  </span>
+                  <div className="flex-1 min-w-0 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
+                    <button onClick={() => setSelectedId(unit.id)} className="group flex-1 min-w-0 py-5 text-left space-y-1">
+                      <span className="block text-sm text-slate-500">
+                        {unit.code}, {unit.estimatedMin} min{next ? ', siguiente' : done ? ', hecha' : ''}
+                      </span>
+                      <strong className="block text-lg group-hover:underline underline-offset-4">{unit.title}</strong>
+                      <span className="block text-sm text-slate-500">{unit.subtitle}</span>
+                    </button>
+                    <button
+                      onClick={() => onDrillUnit(unit.id, unit.level, unit.recommendedDrillMode)}
+                      aria-label={`Practicar ${unit.code}`}
+                      className="shrink-0 min-h-[44px] px-2 font-semibold underline underline-offset-4"
+                    >
+                      Practicar
                     </button>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-        </>
+          </ol>
+        </div>
       )}
     </div>
+  );
+}
+
+function SwissNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-start gap-3">
+      <span className="shrink-0 mt-0.5 w-6 h-6 bg-swiss-600 text-white flex items-center justify-center" aria-hidden="true">
+        <svg viewBox="0 0 10 10" className="w-4 h-4" fill="currentColor">
+          <path d="M4 1h2v3h3v2H6v3H4V6H1V4h3z" />
+        </svg>
+      </span>
+      <span>
+        <strong>En Suiza: </strong>
+        {children}
+      </span>
+    </p>
   );
 }

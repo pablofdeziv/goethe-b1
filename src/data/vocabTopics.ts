@@ -1,6 +1,7 @@
 import type { VocabTopic } from '../types';
+import { extraEntries } from './vocabExtra';
 
-export const VOCAB_TOPICS: VocabTopic[] = [
+const BASE_TOPICS: VocabTopic[] = [
   {
     id: 't1-identidad',
     number: 1,
@@ -435,3 +436,8 @@ export const VOCAB_TOPICS: VocabTopic[] = [
     ]
   }
 ];
+
+export const VOCAB_TOPICS: VocabTopic[] = BASE_TOPICS.map((topic) => ({
+  ...topic,
+  entries: [...topic.entries, ...extraEntries(topic.id)]
+}));

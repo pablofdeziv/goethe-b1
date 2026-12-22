@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  ChevronLeft,
   Volume2,
   Plus,
   Sparkles,
@@ -15,6 +14,8 @@ import { isCardDue, isCardMastered, previewNextIntervalLabel } from '../services
 import { generateAIFlashcardsBatch } from '../services/gemini';
 import { shuffle } from '../services/drillUtils';
 import type { DeckId, Flashcard, SRSRating } from '../types';
+import { FocusShell } from './FocusShell';
+import { German } from './German';
 
 interface Props {
   onOpenSettings: () => void;
@@ -27,6 +28,8 @@ export function FlashcardsView({ onOpenSettings }: Props) {
   const [revealed, setRevealed] = useState(false);
   // Ids que quedan en un repaso voluntario (cuando no hay tarjetas pendientes)
   const [practiceIds, setPracticeIds] = useState<string[] | null>(null);
+  /** Tarjetas ya valoradas en esta sesión, para la barra de progreso. */
+  const [doneCount, setDoneCount] = useState(0);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
 
@@ -57,6 +60,7 @@ export function FlashcardsView({ onOpenSettings }: Props) {
   const handleRate = (rating: SRSRating) => {
     if (!activeCard) return;
     reviewCard(activeCard.id, rating);
+    if (rating !== 'again') setDoneCount((n) => n + 1);
     setPracticeIds((ids) => {
       if (!ids) return null;
       const rest = ids.filter((id) => id !== activeCard.id);
@@ -119,167 +123,133 @@ export function FlashcardsView({ onOpenSettings }: Props) {
     const masteredInDeck = deckCards.filter((c) => isCardMastered(state.srsStates[c.id])).length;
     const prevSrs = activeCard ? state.srsStates[activeCard.id] : undefined;
 
+    const progress = Math.round((doneCount / Math.max(doneCount + queue.length, 1)) * 100);
+    const exit = () => {
+      setSelectedDeck(null);
+      setRevealed(false);
+      setPracticeIds(null);
+      setAddModalOpen(false);
+    };
+
     return (
-      <div className="space-y-4 animate-fade-up">
-        <div className="flex items-center justify-between gap-2">
-          <button
-            onClick={() => {
-              setSelectedDeck(null);
-              setRevealed(false);
-              setPracticeIds(null);
-            }}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Mazos
-          </button>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setAddModalOpen(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold"
-            >
-              <Plus className="w-3.5 h-3.5" /> Añadir
-            </button>
-            <button
-              onClick={() => handleGenerate20AI(selectedDeck)}
-              disabled={aiBusy}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-violet-600 text-white text-xs font-bold disabled:opacity-60"
-            >
-              {aiBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
-              +20 IA
-            </button>
-          </div>
-        </div>
+      <>
+        <FocusShell
+          exitLabel="Volver a los mazos"
+          onExit={exit}
+          header={
+            <>
+              <div role="img" aria-label={`Progreso: ${progress}%`} className="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800">
+                <div className="h-full bg-emerald-600" style={{ width: `${progress}%` }} />
+              </div>
+              <span className="shrink-0 font-bold">Quedan {queue.length}</span>
+            </>
+          }
+        >
+          {activeCard ? (
+            <div className="flex-1 sm:flex-none flex flex-col gap-4">
+              <section className="flex-1 sm:min-h-[380px] p-6 sm:p-11 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6">
+                <div className="space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold">{activeCard.front}</h1>
+                  <p className="text-slate-500">
+                    {[activeCard.frontHint, activeCard.level, activeCard.isAI ? 'creada con IA' : null].filter(Boolean).join(', ')}
+                  </p>
+                </div>
 
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-extrabold">{activeDeckMeta.title}</h1>
-            <p className="text-xs text-slate-500">
-              Pendientes: <strong>{queue.length}</strong> · Dominadas: <strong>{masteredInDeck}/{deckCards.length}</strong>
-            </p>
-          </div>
-        </div>
-
-        {/* Flashcard body */}
-        {activeCard ? (
-          <div className="space-y-4">
-            <div
-              onClick={() => !revealed && setRevealed(true)}
-              className={`min-h-[290px] p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between transition ${
-                !revealed ? 'cursor-pointer active:scale-[0.99]' : ''
-              }`}
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      {activeCard.level}
-                    </span>
-                    {activeCard.frontHint && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">
-                        {activeCard.frontHint}
-                      </span>
-                    )}
-                    {activeCard.isAI && (
-                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">
-                        IA
-                      </span>
+                {revealed && (
+                  <div aria-live="polite" className="pt-6 border-t-2 border-slate-900 dark:border-slate-300 space-y-4 animate-fade-up">
+                    <div className="flex items-start gap-4">
+                      <button
+                        onClick={() => speak(activeCard.audioText || activeCard.back)}
+                        className="shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
+                        aria-label="Escuchar"
+                      >
+                        <Volume2 className="w-5 h-5" />
+                      </button>
+                      <CardBack text={activeCard.back} />
+                    </div>
+                    {activeCard.grammarNote && <p className="text-slate-600 dark:text-slate-300">{activeCard.grammarNote}</p>}
+                    {state.settings.swissNotesVisible && activeCard.swissNote && (
+                      <p className="flex items-start gap-2 text-swiss-600 dark:text-red-300">
+                        <Flag className="w-5 h-5 shrink-0 mt-1" />
+                        <span>{activeCard.swissNote}</span>
+                      </p>
                     )}
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speak(activeCard.audioText || activeCard.back);
-                    }}
-                    className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-brand-600 dark:text-brand-400"
-                    aria-label="Escuchar"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
-                </div>
-                <p className="text-xl sm:text-2xl font-extrabold leading-snug pt-2">
-                  {activeCard.front}
-                </p>
-              </div>
+                )}
+              </section>
 
-              {revealed ? (
-                <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-2.5 animate-fade-up">
-                  <p className="text-lg font-bold text-brand-700 dark:text-brand-300 whitespace-pre-line leading-relaxed">
-                    {activeCard.back}
-                  </p>
-                  {activeCard.grammarNote && (
-                    <p className="text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl">
-                      {activeCard.grammarNote}
-                    </p>
-                  )}
-                  {state.settings.swissNotesVisible && activeCard.swissNote && (
-                    <p className="text-xs text-swiss-600 dark:text-red-300 bg-swiss-50 dark:bg-red-950/30 p-2.5 rounded-xl flex items-start gap-1.5">
-                      <Flag className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                      <span>{activeCard.swissNote}</span>
-                    </p>
-                  )}
-                </div>
+              {!revealed ? (
+                <button
+                  onClick={() => setRevealed(true)}
+                  className="w-full h-[72px] rounded-xl bg-brand-600 text-white font-bold text-lg"
+                >
+                  Ver la respuesta
+                </button>
               ) : (
-                <p className="text-xs text-slate-400 text-center pt-8">
-                  Toca la tarjeta para ver la respuesta
-                </p>
+                <div className="grid grid-cols-4 gap-2">
+                  {(
+                    [
+                      ['again', 'Otra vez'],
+                      ['hard', 'Difícil'],
+                      ['good', 'Bien'],
+                      ['easy', 'Fácil']
+                    ] as const
+                  ).map(([rating, label]) => (
+                    <button
+                      key={rating}
+                      onClick={() => handleRate(rating)}
+                      className="h-[72px] px-1 rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-white dark:bg-slate-900 hover:bg-sign hover:text-ink flex flex-col items-center justify-center"
+                    >
+                      <strong className="text-sm sm:text-base">{label}</strong>
+                      <span className="text-xs">{previewNextIntervalLabel(prevSrs, rating)}</span>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-
-            {!revealed ? (
-              <button
-                onClick={() => setRevealed(true)}
-                className="w-full py-4 rounded-2xl bg-brand-600 text-white font-extrabold text-base shadow-sm active:scale-[0.99] transition"
-              >
-                Mostrar respuesta
-              </button>
-            ) : (
-              <div className="grid grid-cols-4 gap-2">
-                {(
-                  [
-                    ['again', 'Otra vez', 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'],
-                    ['hard', 'Difícil', 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'],
-                    ['good', 'Bien', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'],
-                    ['easy', 'Fácil', 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300']
-                  ] as const
-                ).map(([rating, label, cls]) => (
-                  <button
-                    key={rating}
-                    onClick={() => handleRate(rating)}
-                    className={`py-3.5 px-1 rounded-2xl font-bold text-xs flex flex-col items-center gap-0.5 active:scale-95 transition ${cls}`}
-                  >
-                    <span>{label}</span>
-                    <span className="opacity-75 font-semibold">
-                      {previewNextIntervalLabel(prevSrs, rating)}
-                    </span>
-                  </button>
-                ))}
+          ) : (
+            <div className="py-10 space-y-5">
+              <h1 className="text-3xl font-bold">Mazo al día</h1>
+              <p>No te quedan tarjetas pendientes en «{activeDeckMeta.title}» por hoy.</p>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                <button
+                  onClick={() => {
+                    setDoneCount(0);
+                    setPracticeIds(shuffle(deckCards.map((c) => c.id)));
+                  }}
+                  className="h-[56px] px-6 rounded-xl bg-brand-600 text-white font-bold"
+                >
+                  Repasar igualmente
+                </button>
+                <button onClick={exit} className="h-[56px] px-6 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-bold">
+                  Volver a los mazos
+                </button>
               </div>
-            )}
-          </div>
-        ) : (
-          <div className="p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
-            <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
-            <h2 className="text-xl font-extrabold">¡Mazo al día!</h2>
-            <p className="text-xs text-slate-500">
-              No te quedan tarjetas pendientes en este mazo para hoy.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-slate-500">
+            <span>
+              {activeDeckMeta.title}, {masteredInDeck} de {deckCards.length} dominadas
+            </span>
+            <span className="flex gap-5">
               <button
-                onClick={() => setPracticeIds(shuffle(deckCards.map((c) => c.id)))}
-                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold"
+                onClick={() => setAddModalOpen(true)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline"
               >
-                Repasar igualmente
+                <Plus className="w-4 h-4" /> Añadir
               </button>
               <button
                 onClick={() => handleGenerate20AI(selectedDeck)}
-                className="px-4 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-bold"
+                disabled={aiBusy}
+                className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold underline-offset-4 hover:underline disabled:opacity-60"
               >
-                Generar 20 tarjetas con IA
+                {aiBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+                20 más con IA
               </button>
-            </div>
+            </span>
           </div>
-        )}
+        </FocusShell>
 
         {/* Add Custom Card Modal */}
         {addModalOpen && (
@@ -337,35 +307,31 @@ export function FlashcardsView({ onOpenSettings }: Props) {
             </form>
           </div>
         )}
-      </div>
+      </>
     );
   }
 
   return (
-    <div className="space-y-4 animate-fade-up">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight">Flashcards SRS</h1>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
-          {allCards.length} tarjetas precargadas (incl. los 60 verbos fuertes) con algoritmo tipo Anki.
-        </p>
+    <div className="space-y-7 animate-fade-up">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold">Tarjetas</h1>
+        <p className="text-slate-500">Las que fallas vuelven pronto; las que sabes, cada vez más tarde.</p>
       </div>
 
-      {/* Level filter */}
-      <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800/80">
+      <div role="group" aria-label="Nivel" className="flex flex-wrap gap-2">
         {(
           [
-            ['ALL', 'Todos'],
-            ['A1-A2', 'Bases A1–A2'],
+            ['ALL', 'Todas'],
+            ['A1-A2', 'A1 y A2'],
             ['B1', 'B1']
           ] as const
         ).map(([id, label]) => (
           <button
             key={id}
             onClick={() => setLevelFilter(id)}
-            className={`flex-1 py-2 rounded-xl text-xs font-bold transition ${
-              levelFilter === id
-                ? 'bg-white dark:bg-slate-900 text-brand-600 dark:text-brand-400 shadow-sm'
-                : 'text-slate-600 dark:text-slate-400'
+            aria-pressed={levelFilter === id}
+            className={`min-h-[44px] px-4 rounded-xl border-2 font-semibold ${
+              levelFilter === id ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-300 dark:border-slate-700'
             }`}
           >
             {label}
@@ -373,8 +339,7 @@ export function FlashcardsView({ onOpenSettings }: Props) {
         ))}
       </div>
 
-      {/* 7 Deck cards */}
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid lg:grid-cols-2 gap-x-12 border-b border-slate-200 dark:border-slate-800">
         {DECKS.map((deck) => {
           const cards = allCards.filter(
             (c) => c.deckId === deck.id && (levelFilter === 'ALL' || c.level === levelFilter)
@@ -384,42 +349,51 @@ export function FlashcardsView({ onOpenSettings }: Props) {
           const pct = cards.length ? Math.round((mastered / cards.length) * 100) : 0;
 
           return (
-            <div
+            <button
               key={deck.id}
               onClick={() => {
                 setSelectedDeck(deck.id);
+                setDoneCount(0);
                 setRevealed(false);
                 setPracticeIds(null);
               }}
-              className="cursor-pointer p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-brand-400 transition shadow-sm space-y-3"
+              className="group text-left py-5 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2.5"
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className={`text-[11px] font-bold px-2.5 py-1 rounded-lg bg-gradient-to-r ${deck.accent} text-white`}>
-                  {deck.badge}
+              <span className="flex items-baseline justify-between gap-4">
+                <strong className="text-lg group-hover:underline underline-offset-4">{deck.title}</strong>
+                <span className={`shrink-0 px-2 font-semibold ${due > 0 ? 'bg-sign text-ink' : 'text-slate-500'}`}>
+                  {due > 0 ? `${due} hoy` : 'Al día'}
                 </span>
-                <span className="text-xs font-extrabold text-brand-600 dark:text-brand-400">
-                  {due} pendientes
+              </span>
+              <span className="text-sm text-slate-500">{deck.description}</span>
+              <span className="mt-auto flex items-center gap-3 text-sm">
+                <span className="flex-1 h-2.5 bg-slate-200 dark:bg-slate-800">
+                  <span className="block h-full bg-emerald-600" style={{ width: `${pct}%` }} />
                 </span>
-              </div>
-              <div>
-                <h2 className="text-base font-bold leading-snug">{deck.title}</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
-                  {deck.description}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <div className="flex justify-between text-[11px] text-slate-500 font-semibold">
-                  <span>Dominadas: {mastered}/{cards.length}</span>
-                  <span>{pct}%</span>
-                </div>
-                <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                  <div className={`h-full bg-gradient-to-r ${deck.accent}`} style={{ width: `${Math.max(pct, 2)}%` }} />
-                </div>
-              </div>
-            </div>
+                {mastered} de {cards.length} dominadas
+              </span>
+            </button>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+/** «obwohl → Obwohl es regnet…» se muestra como palabra grande y ejemplo debajo. */
+function CardBack({ text }: { text: string }) {
+  const arrow = text.indexOf(' → ');
+  const word = arrow > 0 && !text.slice(0, arrow).includes('\n') ? text.slice(0, arrow) : null;
+  return (
+    <div className="space-y-2.5">
+      {word && (
+        <p lang="de" className="text-3xl font-bold">
+          {word}
+        </p>
+      )}
+      <p className="text-lg sm:text-xl font-medium whitespace-pre-line">
+        <German>{word ? text.slice(arrow + 3) : text}</German>
+      </p>
     </div>
   );
 }

@@ -1,20 +1,42 @@
 import React, { useMemo, useState } from 'react';
 import { X, Volume2, CheckCircle2, XCircle, Sparkles, ArrowRight, RotateCcw } from 'lucide-react';
+import { German } from './German';
 import { useAppStore } from '../store/useAppStore';
 import { generateProceduralDrill } from '../services/proceduralDrills';
-import type { DrillItem, Flashcard, SRSRating } from '../types';
+import { isPlayableDrill, shuffleDrill } from '../services/drillUtils';
+import { pickErrorsToReview } from '../services/errorReview';
+import {
+  ERROR_CATEGORY_LABELS,
+  type DrillItem,
+  type ErrorLogEntry,
+  type Flashcard,
+  type SRSRating
+} from '../types';
 
 interface Props {
   open: boolean;
   onClose: () => void;
+  /** Solo los errores pendientes, sin tarjetas ni ejercicios nuevos. */
+  errorsOnly?: boolean;
 }
 
 type SessionStep =
   | { kind: 'card'; card: Flashcard }
-  | { kind: 'drill'; drill: DrillItem };
+  | { kind: 'drill'; drill: DrillItem; error?: ErrorLogEntry }
+  | { kind: 'recall'; error: ErrorLogEntry };
 
-export function ExpressSessionModal({ open, onClose }: Props) {
-  const { dueCards, state, speak, reviewCard, logError, showToast } = useAppStore();
+const MAX_ERRORS_EXPRESS = 3;
+const MAX_ERRORS_ONLY = 10;
+
+/** Si se guardó el ejercicio se repite tal cual; si no, se recuerda la respuesta y se comprueba. */
+function toErrorStep(error: ErrorLogEntry): SessionStep {
+  return error.drill && isPlayableDrill(error.drill)
+    ? { kind: 'drill', drill: shuffleDrill(error.drill), error }
+    : { kind: 'recall', error };
+}
+
+export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props) {
+  const { dueCards, dueErrors, speak, reviewCard, reviewError, logError, showToast } = useAppStore();
   const [stepIndex, setStepIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
@@ -26,6 +48,8 @@ export function ExpressSessionModal({ open, onClose }: Props) {
 
   const steps: SessionStep[] = useMemo(() => {
     if (!open) return [];
+    const errors = pickErrorsToReview(dueErrors, errorsOnly ? MAX_ERRORS_ONLY : MAX_ERRORS_EXPRESS).map(toErrorStep);
+    if (errorsOnly) return errors;
     const cards = dueCards.slice(0, 4).map((card): SessionStep => ({ kind: 'card', card }));
     const drills: SessionStep[] = [
       generateProceduralDrill('order', 'mixed'),
@@ -34,9 +58,9 @@ export function ExpressSessionModal({ open, onClose }: Props) {
       generateProceduralDrill('error_hunt', 'mixed'),
       generateProceduralDrill('verb_prep', 'mixed')
     ].map((drill): SessionStep => ({ kind: 'drill', drill }));
-    return [...cards, ...drills];
+    return [...errors, ...cards, ...drills];
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, sessionSeed]);
+  }, [open, sessionSeed, errorsOnly]);
 
   if (!open) return null;
 
@@ -54,7 +78,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
   const goNext = () => {
     if (stepIndex + 1 >= total) {
       setFinished(true);
-      showToast('Sesión exprés completada');
+      showToast(errorsOnly ? 'Repaso de errores completado' : 'Sesión exprés completada');
     } else {
       setStepIndex((i) => i + 1);
       resetInteraction();
@@ -75,89 +99,82 @@ export function ExpressSessionModal({ open, onClose }: Props) {
     goNext();
   };
 
-  const handleCheckOrder = (drill: DrillItem) => {
-    const ok = orderedTokens.join(' ') === (drill.answerTokens || []).join(' ');
+  /** Un error repasado avanza o vuelve a empezar; un fallo en un ejercicio nuevo se registra. */
+  const saveResult = (ok: boolean, drill: DrillItem, source: string, prompt: string, userAnswer: string, correctAnswer: string) => {
     setRevealed(true);
     if (ok) setCorrectCount((c) => c + 1);
-    else {
+    if (current.kind === 'drill' && current.error) {
+      reviewError(current.error.id, ok);
+    } else if (!ok) {
       logError({
         category: drill.errorCategory,
-        source: 'Sesión Exprés (V2)',
-        prompt: drill.prompt,
-        userAnswer: orderedTokens.join(' '),
-        correctAnswer: (drill.answerTokens || []).join(' '),
-        explanation: drill.explanation
+        source,
+        prompt,
+        userAnswer,
+        correctAnswer,
+        explanation: drill.explanation,
+        drill
       });
     }
+  };
+
+  const handleRateRecall = (error: ErrorLogEntry, ok: boolean) => {
+    reviewError(error.id, ok);
+    if (ok) setCorrectCount((c) => c + 1);
+    goNext();
+  };
+
+  const handleCheckOrder = (drill: DrillItem) => {
+    const answer = (drill.answerTokens || []).join(' ');
+    const given = orderedTokens.join(' ');
+    saveResult(given === answer, drill, 'Sesión Exprés (V2)', drill.prompt, given, answer);
   };
 
   const handleOption = (drill: DrillItem, opt: string) => {
     if (revealed) return;
     setSelectedOpt(opt);
-    setRevealed(true);
+    const answer = drill.correctAnswer || drill.clozeAnswers?.[0] || '';
     const ok = opt === drill.correctAnswer || opt === drill.clozeAnswers?.[0];
-    if (ok) setCorrectCount((c) => c + 1);
-    else {
-      logError({
-        category: drill.errorCategory,
-        source: `Sesión Exprés (${drill.mode})`,
-        prompt: drill.prompt,
-        userAnswer: opt,
-        correctAnswer: drill.correctAnswer || drill.clozeAnswers?.[0] || '',
-        explanation: drill.explanation
-      });
-    }
+    const prompt = drill.prompt + (drill.sourceSentence ? ` — ${drill.sourceSentence}` : '');
+    saveResult(ok, drill, `Sesión Exprés (${drill.mode})`, prompt, opt, answer);
   };
 
   const handleWordClick = (drill: DrillItem, idx: number) => {
     if (revealed) return;
     setSelectedWordIdx(idx);
-    setRevealed(true);
-    const ok = idx === drill.wrongIndex;
-    if (ok) setCorrectCount((c) => c + 1);
-    else {
-      logError({
-        category: drill.errorCategory,
-        source: 'Sesión Exprés (Error Hunt)',
-        prompt: (drill.sentenceWords || []).join(' '),
-        userAnswer: (drill.sentenceWords || [])[idx] || '',
-        correctAnswer: drill.correctedWord || '',
-        explanation: drill.explanation
-      });
-    }
+    const words = drill.sentenceWords || [];
+    saveResult(idx === drill.wrongIndex, drill, 'Sesión Exprés (Error Hunt)', words.join(' '), words[idx] || '', drill.correctedWord || '');
   };
 
-  const recentUnresolvedErrors = state.errorLog.filter((e) => !e.resolved).slice(0, 2);
-
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
-      <div className="w-full max-w-lg max-h-[92dvh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-fade-up">
-        <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 space-y-2.5">
+    <div className="fixed inset-0 z-50 safe-top bg-slate-50 dark:bg-slate-950">
+      <div className="w-full max-w-3xl h-full mx-auto flex flex-col">
+        <div className="px-5 py-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-bold">
               <Sparkles className="w-4 h-4 text-brand-600" />
-              Sesión Exprés (5 min)
+              {errorsOnly ? 'Repaso de errores' : 'Sesión exprés'}
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button onClick={onClose} aria-label="Salir de la sesión" className="w-11 h-11 flex items-center justify-center rounded-xl hover:bg-slate-200 dark:hover:bg-slate-800">
               <X className="w-5 h-5" />
             </button>
           </div>
           {!finished && (
-            <div className="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div className="h-full bg-brand-600 transition-all duration-300" style={{ width: `${pct}%` }} />
+            <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-800">
+              <div className="h-full bg-emerald-600 transition-all duration-300" style={{ width: `${pct}%` }} />
             </div>
           )}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {finished ? (
             <div className="text-center py-6 space-y-4">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
                 <CheckCircle2 className="w-9 h-9" />
               </div>
-              <h3 className="text-2xl font-extrabold">¡Sesión completada!</h3>
+              <h3 className="text-2xl font-bold">¡Sesión completada!</h3>
               <p className="text-slate-600 dark:text-slate-400 text-sm">
-                Has acertado o dominado <strong>{correctCount} / {total}</strong> bloques hoy. Tus fallos quedaron guardados en el Registro de Errores.
+                Has acertado o dominado <strong>{correctCount} / {total}</strong> bloques. Los fallos volverán a salir en tus próximos repasos hasta que los domines.
               </p>
               <div className="flex gap-2.5 pt-2">
                 <button
@@ -177,38 +194,35 @@ export function ExpressSessionModal({ open, onClose }: Props) {
             </div>
           ) : current ? (
             <>
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span className="font-semibold uppercase tracking-wider">
-                  {current.kind === 'card' ? 'Flashcard pendiente' : `Estructura · ${current.drill.mode}`}
+              <div className="flex items-center justify-between text-slate-500">
+                <span className="font-semibold">
+                  {current.kind === 'card'
+                    ? 'Tarjeta'
+                    : current.kind === 'recall' || current.error
+                      ? `Tu error · ${ERROR_CATEGORY_LABELS[current.kind === 'recall' ? current.error.category : current.drill.errorCategory].label}`
+                      : 'Frase'}
                 </span>
                 <span>
                   {stepIndex + 1} / {total}
                 </span>
               </div>
 
-              {stepIndex === 0 && recentUnresolvedErrors.length > 0 && (
-                <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-800 dark:text-rose-200">
-                  <span className="font-bold">Ojo con tu último fallo [{recentUnresolvedErrors[0].category}]: </span>
-                  {recentUnresolvedErrors[0].correctAnswer}
-                </div>
-              )}
-
               {current.kind === 'card' ? (
                 <div className="space-y-4">
-                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 min-h-[160px] flex flex-col justify-between">
+                  <div className="p-6 sm:p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 min-h-[240px]">
                     <div>
                       {current.card.frontHint && (
-                        <span className="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 mb-2">
+                        <span className="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 mb-3">
                           {current.card.frontHint}
                         </span>
                       )}
-                      <p className="text-lg font-bold leading-snug">{current.card.front}</p>
+                      <p className="text-2xl sm:text-3xl font-bold">{current.card.front}</p>
                     </div>
                     {revealed && (
                       <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2 animate-fade-up">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-base font-semibold text-brand-700 dark:text-brand-300 whitespace-pre-line">
-                            {current.card.back}
+                          <p className="text-xl font-semibold whitespace-pre-line">
+                            <German>{current.card.back}</German>
                           </p>
                           <button
                             onClick={() => speak(current.card.audioText || current.card.back)}
@@ -218,7 +232,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                           </button>
                         </div>
                         {current.card.grammarNote && (
-                          <p className="text-xs text-slate-600 dark:text-slate-400">{current.card.grammarNote}</p>
+                          <p className="text-slate-600 dark:text-slate-300">{current.card.grammarNote}</p>
                         )}
                       </div>
                     )}
@@ -227,7 +241,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                   {!revealed ? (
                     <button
                       onClick={() => setRevealed(true)}
-                      className="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm"
+                      className="w-full h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg"
                     >
                       Mostrar respuesta
                     </button>
@@ -235,27 +249,68 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                     <div className="grid grid-cols-4 gap-2">
                       {(
                         [
-                          ['again', 'Otra', '1m', 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'],
-                          ['hard', 'Difícil', '1d', 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'],
-                          ['good', 'Bien', '3d', 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300'],
-                          ['easy', 'Fácil', '7d', 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300']
+                          ['again', 'Otra vez', '1m'],
+                          ['hard', 'Difícil', '1d'],
+                          ['good', 'Bien', '3d'],
+                          ['easy', 'Fácil', '7d']
                         ] as const
-                      ).map(([rating, label, iv, cls]) => (
+                      ).map(([rating, label, iv]) => (
                         <button
                           key={rating}
                           onClick={() => handleRateCard(current.card, rating)}
-                          className={`py-2.5 rounded-xl text-xs font-bold flex flex-col items-center ${cls}`}
+                          className="h-[72px] rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-white dark:bg-slate-900 hover:bg-sign hover:text-ink font-bold flex flex-col items-center justify-center"
                         >
                           <span>{label}</span>
-                          <span className="opacity-75 font-medium">{iv}</span>
+                          <span className="text-xs font-medium">{iv}</span>
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
+              ) : current.kind === 'recall' ? (
+                <div className="space-y-4">
+                  <div className="p-6 sm:p-10 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <p className="text-slate-500">Piensa la respuesta correcta. Fallo de: {current.error.source}</p>
+                    <p className="text-2xl sm:text-3xl font-bold">{current.error.prompt}</p>
+                    <p className="text-rose-600 dark:text-rose-300">
+                      Tu respuesta fue: <span className="line-through">{current.error.userAnswer}</span>
+                    </p>
+                    {revealed && (
+                      <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2 animate-fade-up">
+                        <p className="text-xl font-semibold">
+                          <German>{current.error.correctAnswer}</German>
+                        </p>
+                        <p>{current.error.explanation}</p>
+                      </div>
+                    )}
+                  </div>
+                  {!revealed ? (
+                    <button
+                      onClick={() => setRevealed(true)}
+                      className="w-full h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg"
+                    >
+                      Mostrar respuesta
+                    </button>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => handleRateRecall(current.error, false)}
+                        className="h-[60px] rounded-xl border-2 border-slate-900 dark:border-slate-300 font-bold"
+                      >
+                        No la sabía
+                      </button>
+                      <button
+                        onClick={() => handleRateRecall(current.error, true)}
+                        className="h-[60px] rounded-xl bg-emerald-600 text-white font-bold"
+                      >
+                        La sabía
+                      </button>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-4">
-                  <p className="text-base font-bold">{current.drill.prompt}</p>
+                  <h3 className="text-2xl sm:text-3xl font-bold">{current.drill.prompt}</h3>
                   {current.drill.sourceSentence && (
                     <p className="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">
                       {current.drill.sourceSentence}
@@ -273,13 +328,13 @@ export function ExpressSessionModal({ open, onClose }: Props) {
 
                   {current.drill.mode === 'order' && (
                     <div className="space-y-3">
-                      <div className="min-h-[54px] p-3 rounded-2xl border-2 border-dashed border-brand-300 dark:border-brand-700 flex flex-wrap gap-2">
+                      <div className="min-h-[80px] py-3 border-y-2 border-slate-900 dark:border-slate-300 flex flex-wrap gap-2">
                         {orderedTokens.map((tok, i) => (
                           <button
                             key={`${tok}-${i}`}
                             disabled={revealed}
                             onClick={() => setOrderedTokens((prev) => prev.filter((_, idx) => idx !== i))}
-                            className="px-3 py-1.5 rounded-xl bg-brand-600 text-white text-sm font-semibold"
+                            className="min-h-[52px] px-4 rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-white dark:bg-slate-900 text-lg font-semibold"
                           >
                             {tok}
                           </button>
@@ -297,7 +352,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                               key={`${tok}-${i}`}
                               disabled={revealed}
                               onClick={() => setOrderedTokens((prev) => [...prev, tok])}
-                              className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700"
+                              className="min-h-[52px] px-4 rounded-xl bg-slate-200 dark:bg-slate-800 text-lg font-semibold"
                             >
                               {tok}
                             </button>
@@ -307,7 +362,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                         <button
                           disabled={orderedTokens.length === 0}
                           onClick={() => handleCheckOrder(current.drill)}
-                          className="w-full py-3 rounded-2xl bg-brand-600 text-white font-bold text-sm disabled:opacity-40"
+                          className="w-full h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-40"
                         >
                           Comprobar
                         </button>
@@ -321,7 +376,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                         const isWrong = idx === current.drill.wrongIndex;
                         const isPicked = idx === selectedWordIdx;
                         const cls = !revealed
-                          ? 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200'
+                          ? 'bg-slate-200 dark:bg-slate-800'
                           : isWrong
                             ? 'bg-emerald-600 text-white'
                             : isPicked
@@ -331,7 +386,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                           <button
                             key={idx}
                             onClick={() => handleWordClick(current.drill, idx)}
-                            className={`px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${cls}`}
+                            className={`min-h-[52px] px-4 rounded-xl text-lg font-semibold transition ${cls}`}
                           >
                             {w}
                           </button>
@@ -346,7 +401,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                         const isCorrect = opt === current.drill.correctAnswer || opt === current.drill.clozeAnswers?.[0];
                         const isSelected = selectedOpt === opt;
                         const cls = !revealed
-                          ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-brand-400'
+                          ? 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-brand-400'
                           : isCorrect
                             ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-800 dark:text-emerald-200'
                             : isSelected
@@ -356,7 +411,7 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                           <button
                             key={opt}
                             onClick={() => handleOption(current.drill, opt)}
-                            className={`w-full text-left px-4 py-3 rounded-xl border text-sm font-semibold transition ${cls}`}
+                            className={`w-full text-left min-h-[52px] px-4 py-2 rounded-xl border-2 text-lg font-semibold transition ${cls}`}
                           >
                             {opt}
                           </button>
@@ -397,14 +452,14 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                         )}
                       </div>
                       {current.drill.mode === 'order' && (
-                        <p className="text-sm font-semibold text-brand-700 dark:text-brand-300">
-                          {(current.drill.answerTokens || []).join(' ')}
+                        <p className="text-xl font-semibold">
+                          <German>{(current.drill.answerTokens || []).join(' ')}</German>
                         </p>
                       )}
-                      <p className="text-xs text-slate-600 dark:text-slate-400">{current.drill.explanation}</p>
+                      <p>{current.drill.explanation}</p>
                       <button
                         onClick={goNext}
-                        className="w-full mt-2 flex items-center justify-center gap-2 py-3 rounded-xl bg-brand-600 text-white font-bold text-sm"
+                        className="w-full mt-2 flex items-center justify-center gap-2 h-[60px] rounded-xl bg-brand-600 text-white font-bold text-lg"
                       >
                         Siguiente <ArrowRight className="w-4 h-4" />
                       </button>
@@ -413,7 +468,11 @@ export function ExpressSessionModal({ open, onClose }: Props) {
                 </div>
               )}
             </>
-          ) : null}
+          ) : (
+            <p className="py-8 text-center text-sm text-slate-600 dark:text-slate-400">
+              No tienes errores pendientes hoy. Los que fallaste volverán aquí en los próximos días.
+            </p>
+          )}
         </div>
       </div>
     </div>

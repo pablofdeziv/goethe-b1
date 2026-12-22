@@ -1,3 +1,35 @@
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/barlow-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/barlow-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/barlow-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/barlow-700.woff2') format('woff2');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -10,7 +42,7 @@
   }
 
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    @apply font-sans text-base;
     min-height: 100dvh;
     overflow-x: hidden;
   }
@@ -21,6 +53,107 @@
   select {
     font-size: 16px;
   }
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #1457c8;
+    outline-offset: 2px;
+  }
+
+  .dark button:focus-visible,
+  .dark a:focus-visible {
+    outline-color: #8ab4ff;
+  }
+}
+
+/* Verbo conjugado */
+.verb {
+  background: #ffce00;
+  color: #15181c;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+
+/* Señal de sendero: flecha que apunta a lo siguiente */
+.signpost {
+  --tip: 26px;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 2px 3px 2px 2px;
+  background: #15181c;
+  color: #15181c;
+  clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+}
+.signpost > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px calc(var(--tip) + 16px) 12px 18px;
+  background: #fff;
+  clip-path: polygon(0 0, calc(100% - var(--tip) + 1px) 0, 100% 50%, calc(100% - var(--tip) + 1px) 100%, 0 100%);
+}
+.signpost.is-next > span,
+.signpost:hover > span {
+  background: #ffce00;
+}
+.signpost:focus-visible {
+  outline: none;
+  background: #1457c8;
+}
+.dark .signpost {
+  background: #b4bdb9;
+}
+.dark .signpost > span {
+  background: #1b2024;
+  color: #fff;
+}
+.dark .signpost.is-next > span,
+.dark .signpost:hover > span {
+  background: #ffce00;
+  color: #15181c;
+}
+
+/* Rombo amarillo que marca el camino */
+.waymark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  background: #ffce00;
+  color: #15181c;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* En oscuro, la tinta de botones y enlaces pasa a amarillo */
+.dark .bg-brand-600 {
+  background-color: #ffce00;
+  color: #15181c;
+}
+.dark .border-brand-600 {
+  border-color: #ffce00;
+}
+.dark .text-brand-600,
+.dark .text-brand-700 {
+  color: #ffce00;
+}
+.dark .text-slate-400,
+.dark .text-slate-500,
+.dark .dark\:text-slate-400,
+.dark .dark\:text-slate-500 {
+  color: #a3acb1;
 }
 
 .safe-top {
@@ -43,7 +176,7 @@
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -58,4 +191,13 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-up {
+    animation: none;
+  }
 }

@@ -10,7 +10,9 @@ import type {
   ExamAttempt,
   ExamModel,
   Flashcard,
+  PlanTask,
   SRSRating,
+  StudyPlan,
   SyncStatus,
   UserPersistedState,
   VocabEntry
@@ -32,10 +34,26 @@ import { clearExamDrafts } from '../services/examDrafts';
 import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
 import { computeNextSRS, isCardDue } from '../services/srs';
 import { speakGerman as audioSpeak } from '../services/audio';
+import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
+import { buildDailyPlan } from '../services/studyPlan';
 
 /** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
 function markDeleted(prev: UserPersistedState, id: string): Pick<UserPersistedState, 'deletedAt'> {
   return { deletedAt: { ...(prev.deletedAt || {}), [id]: Date.now() } };
+}
+
+function addToDailyLog(prev: UserPersistedState, taskId: string): Record<string, string[]> {
+  const today = todayISODate();
+  const done = prev.dailyLog?.[today] || [];
+  return { ...prev.dailyLog, [today]: done.includes(taskId) ? done : [...done, taskId] };
+}
+
+/** Las repeticiones vencen a medianoche, no 24 horas después, para que entren en la sesión del día. */
+function nextReviewDate(days: number): number {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  return date.getTime();
 }
 
 interface AppContextValue {
@@ -59,6 +77,12 @@ interface AppContextValue {
   deleteAIExam: (examId: string) => void;
   logError: (entry: Omit<ErrorLogEntry, 'id' | 'createdAt'>) => void;
   resolveError: (errorId: string) => void;
+  reviewError: (errorId: string, ok: boolean) => void;
+  dueErrors: ErrorLogEntry[];
+  setStudyPlan: (plan: Omit<StudyPlan, 'updatedAt'>) => void;
+  recordPractice: (taskId: string) => void;
+  togglePlanTask: (taskId: string) => void;
+  todayPlan: PlanTask[];
   deleteError: (errorId: string) => void;
   convertErrorToCard: (errorId: string, deckId?: DeckId) => void;
   markUnitStudied: (unitId: string, completed?: boolean, drillScore?: number) => void;
@@ -366,6 +390,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const logError = useCallback(
     (entry: Omit<ErrorLogEntry, 'id' | 'createdAt'>) => {
       mutateState((prev) => {
+        // Repetir un fallo que sigue activo lo devuelve al principio del repaso, sin duplicarlo.
+        const repeated = prev.errorLog.find(
+          (e) => !e.resolved && e.prompt === entry.prompt && e.correctAnswer === entry.correctAnswer
+        );
         const newEntry: ErrorLogEntry = {
           ...entry,
           id: `err-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
@@ -375,7 +403,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return {
           ...prev,
           ...stats,
-          errorLog: [newEntry, ...prev.errorLog].slice(0, 250)
+          errorLog: repeated
+            ? [
+                { ...repeated, ...entry, reviewStep: 0, nextReviewAt: 0, reviewedAt: Date.now() },
+                ...prev.errorLog.filter((e) => e.id !== repeated.id)
+              ]
+            : [newEntry, ...prev.errorLog].slice(0, 250)
         };
       });
     },
@@ -387,9 +420,61 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       mutateState((prev) => ({
         ...prev,
         errorLog: prev.errorLog.map((e) =>
-          e.id === errorId ? { ...e, resolved: !e.resolved } : e
+          e.id === errorId ? { ...e, resolved: !e.resolved, reviewStep: 0, nextReviewAt: 0, reviewedAt: Date.now() } : e
         )
       }));
+    },
+    [mutateState]
+  );
+
+  const reviewError = useCallback(
+    (errorId: string, ok: boolean) => {
+      mutateState((prev) => ({
+        ...prev,
+        ...bumpStudyStats(prev, 1),
+        dailyLog: addToDailyLog(prev, 'errors'),
+        errorLog: prev.errorLog.map((e) => {
+          if (e.id !== errorId) return e;
+          const step = ok ? (e.reviewStep || 0) + 1 : 0;
+          const reviewed = { ...e, reviewStep: step, reviewedAt: Date.now() };
+          if (step >= ERROR_REVIEW_DAYS.length) return { ...reviewed, resolved: true };
+          return { ...reviewed, nextReviewAt: ok ? nextReviewDate(ERROR_REVIEW_DAYS[step]) : 0 };
+        })
+      }));
+    },
+    [mutateState]
+  );
+
+  const setStudyPlan = useCallback(
+    (plan: Omit<StudyPlan, 'updatedAt'>) => {
+      mutateState((prev) => ({ ...prev, studyPlan: { ...plan, updatedAt: Date.now() } }));
+    },
+    [mutateState]
+  );
+
+  const recordPractice = useCallback(
+    (taskId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        ...bumpStudyStats(prev, 1),
+        dailyLog: addToDailyLog(prev, taskId)
+      }));
+    },
+    [mutateState]
+  );
+
+  const togglePlanTask = useCallback(
+    (taskId: string) => {
+      mutateState((prev) => {
+        const today = todayISODate();
+        const done = prev.dailyLog?.[today] || [];
+        return {
+          ...prev,
+          dailyLog: done.includes(taskId)
+            ? { ...prev.dailyLog, [today]: done.filter((id) => id !== taskId) }
+            : addToDailyLog(prev, taskId)
+        };
+      });
     },
     [mutateState]
   );
@@ -609,6 +694,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ...createDefaultState(),
       updatedAt: now,
       resetAt: now,
+      studyPlan: stateRef.current.studyPlan,
       settings: { ...stateRef.current.settings }
     };
     clearExamDrafts();
@@ -640,6 +726,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return allCards.filter((c) => isCardDue(state.srsStates[c.id], now));
   }, [allCards, state.srsStates]);
 
+  // Si la app se queda abierta de un día para otro, el plan y los repasos se renuevan al volver a ella.
+  const [today, setToday] = useState(todayISODate());
+  useEffect(() => {
+    const refresh = () => setToday(todayISODate());
+    document.addEventListener('visibilitychange', refresh);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, []);
+
+  const dueErrors = useMemo(() => {
+    const now = Date.now();
+    return state.errorLog.filter((e) => isErrorDue(e, now));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.errorLog, today]);
+
+  const todayPlan = useMemo(() => buildDailyPlan(state, dueErrors.length, today), [state, dueErrors.length, today]);
+
   const value: AppContextValue = {
     state,
     user,
@@ -661,6 +763,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteAIExam,
     logError,
     resolveError,
+    reviewError,
+    dueErrors,
+    setStudyPlan,
+    recordPractice,
+    togglePlanTask,
+    todayPlan,
     deleteError,
     convertErrorToCard,
     markUnitStudied,

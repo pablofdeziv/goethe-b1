@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   BookOpen,
   Dumbbell,
   Layers,
   Award,
-  BookMarked,
   Cloud,
   CloudOff,
   Loader2,
@@ -19,26 +18,55 @@ import { VocabView } from './components/VocabView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
 import { AccountModal } from './components/AccountModal';
+import { DictationView } from './components/practice/DictationView';
+import { SpeakingMinuteView } from './components/practice/SpeakingMinuteView';
+import { SwissView } from './components/practice/SwissView';
+import { COURSE_UNITS } from './data/units';
 import type { DrillMode, LevelFilter, TabId } from './types';
 
-const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+type NavId = 'home' | 'course' | 'gym' | 'words' | 'simulator';
+
+const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'home', label: 'Inicio', icon: Home },
   { id: 'course', label: 'Curso', icon: BookOpen },
-  { id: 'gym', label: 'Gym', icon: Dumbbell },
-  { id: 'vocab', label: 'Vocab', icon: BookMarked },
-  { id: 'flashcards', label: 'Cards', icon: Layers },
+  { id: 'gym', label: 'Practicar', icon: Dumbbell },
+  { id: 'words', label: 'Palabras', icon: Layers },
   { id: 'simulator', label: 'Examen', icon: Award }
 ];
+
+/** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también dictado, hablar y Suiza. */
+const navIdOf = (tab: TabId): NavId => {
+  if (tab === 'vocab' || tab === 'flashcards') return 'words';
+  if (tab === 'dictation' || tab === 'speaking' || tab === 'swiss') return 'gym';
+  return tab;
+};
+const tabOf = (id: NavId): TabId => (id === 'words' ? 'flashcards' : id);
+
+function Logo({ size }: { size: number }) {
+  return (
+    <span className="waymark font-bold" style={{ width: size, height: size, fontSize: size * 0.34 }} aria-hidden="true">
+      B1
+    </span>
+  );
+}
 
 function AppShell() {
   const { user, syncStatus, dueCards, toast } = useAppStore();
   const [tab, setTab] = useState<TabId>('home');
   const [courseSubTab, setCourseSubTab] = useState<'A1' | 'A2' | 'B1' | 'fundamentals' | undefined>(undefined);
+  const [courseUnitId, setCourseUnitId] = useState<string | undefined>(undefined);
+  // Dictado, hablar y Suiza vuelven a donde se abrieron: Inicio o Practicar.
+  const [cameFromHome, setCameFromHome] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<'account' | 'settings' | 'bank'>('account');
   const [gymUnitFilter, setGymUnitFilter] = useState<string | null>(null);
   const [gymLevel, setGymLevel] = useState<LevelFilter>('mixed');
   const [gymMode, setGymMode] = useState<DrillMode | undefined>(undefined);
+
+  // Cada pantalla se abre desde arriba, no a la altura de la anterior.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
 
   const openModal = (initial: 'account' | 'settings' | 'bank') => {
     setModalTab(initial);
@@ -52,7 +80,23 @@ function AppShell() {
     setTab('gym');
   };
 
+  // El menú abre siempre el curso completo; solo el plan entra directo en una unidad.
+  const openTab = (next: TabId) => {
+    setCourseUnitId(undefined);
+    setCameFromHome(tab === 'home');
+    setTab(next);
+  };
+
+  const leavePractice = () => openTab(cameFromHome ? 'home' : 'gym');
+
+  const handleOpenUnit = (unitId: string) => {
+    setCourseSubTab(COURSE_UNITS.find((u) => u.id === unitId)?.cefrLevel || 'B1');
+    setCourseUnitId(unitId);
+    setTab('course');
+  };
+
   const handleOpenFundamentals = () => {
+    setCourseUnitId(undefined);
     setCourseSubTab('fundamentals');
     setTab('course');
   };
@@ -67,46 +111,45 @@ function AppShell() {
           ? 'Offline'
           : 'Reintentar';
 
+  const navId = navIdOf(tab);
+  const syncIcon =
+    syncStatus === 'syncing' ? (
+      <Loader2 className="w-5 h-5 animate-spin" />
+    ) : user && syncStatus === 'synced' ? (
+      <Cloud className="w-5 h-5 text-emerald-600" />
+    ) : (
+      <CloudOff className="w-5 h-5 text-slate-500" />
+    );
+
   return (
     <div className="min-h-[100dvh] flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-6 justify-between">
-        <div className="space-y-8">
-          <div className="flex items-center gap-3 px-2">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-700 to-slate-900 text-white font-extrabold flex items-center justify-center shadow-sm relative">
-              B1
-              <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-sm bg-swiss-500 border-2 border-white dark:border-slate-900" />
-            </div>
-            <div>
-              <p className="font-extrabold tracking-tight leading-none">Goethe B1 Pro</p>
-              <p className="text-[11px] text-slate-500 mt-0.5">ES · DE · Schweiz</p>
-            </div>
+      {/* Menú lateral (ordenador) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-56 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 px-4 py-7 justify-between">
+        <div className="space-y-7">
+          <div className="flex items-center gap-2.5 font-bold whitespace-nowrap">
+            <Logo size={40} />
+            Goethe B1 Pro
           </div>
 
-          <nav className="space-y-1.5">
+          <nav aria-label="Principal" className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
-              const active = tab === item.id;
+              const active = navId === item.id;
               return (
                 <button
                   key={item.id}
-                  onClick={() => setTab(item.id)}
-                  className={`w-full flex items-center justify-between px-3.5 py-3 rounded-2xl text-sm font-bold transition ${
+                  onClick={() => openTab(tabOf(item.id))}
+                  aria-current={active ? 'page' : undefined}
+                  className={`w-full min-h-[48px] flex items-center gap-3 px-3 rounded-xl ${
                     active
-                      ? 'bg-brand-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-white dark:bg-slate-900 font-bold'
+                      : 'font-medium text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  <span className="flex items-center gap-3">
-                    <Icon className="w-5 h-5" />
-                    {item.label === 'Cards' ? 'Flashcards' : item.label === 'Examen' ? 'Simulador' : item.label === 'Vocab' ? 'Vocabulario' : item.label === 'Gym' ? 'Gimnasio' : item.label}
-                  </span>
-                  {item.id === 'flashcards' && dueCards.length > 0 && (
-                    <span
-                      className={`text-[11px] px-2 py-0.5 rounded-full font-extrabold ${
-                        active ? 'bg-white/20 text-white' : 'bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300'
-                      }`}
-                    >
+                  {active ? <span className="waymark w-3.5 h-3.5 mx-[3px]" /> : <Icon className="w-5 h-5" />}
+                  {item.label}
+                  {item.id === 'words' && dueCards.length > 0 && (
+                    <span className="ml-auto text-xs font-semibold" title="Tarjetas pendientes">
                       {dueCards.length}
                     </span>
                   )}
@@ -116,81 +159,87 @@ function AppShell() {
           </nav>
         </div>
 
-        <div className="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="space-y-1 pt-4 border-t border-slate-200 dark:border-slate-800">
           <button
             onClick={() => openModal('account')}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+            className="w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            {syncStatus === 'syncing' ? (
-              <Loader2 className="w-4 h-4 animate-spin text-brand-600" />
-            ) : user && syncStatus === 'synced' ? (
-              <Cloud className="w-4 h-4 text-emerald-600" />
-            ) : (
-              <CloudOff className="w-4 h-4 text-slate-500" />
-            )}
-            <span className="truncate">{syncLabel}</span>
+            {syncIcon}
+            <span className="truncate">{user ? syncLabel : 'Iniciar sesión'}</span>
           </button>
           <button
             onClick={() => openModal('settings')}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="w-full min-h-[44px] flex items-center gap-3 px-3 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            <Settings className="w-4 h-4" />
-            Ajustes & Gemini IA
+            <Settings className="w-5 h-5 text-slate-500" />
+            Ajustes
           </button>
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        {/* Header (compact, safe-area aware for iPhone notch) */}
-        <header className="sticky top-0 z-30 safe-top bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80">
-          <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 lg:hidden">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-700 to-slate-900 text-white font-extrabold text-xs flex items-center justify-center relative">
-                B1
-                <span className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-[3px] bg-swiss-500 border border-white" />
-              </div>
-              <span className="font-extrabold text-sm tracking-tight">Goethe B1 Pro</span>
-            </div>
-            <div className="hidden lg:block text-xs font-semibold text-slate-500">
-              Preparación intensiva · Goethe-Zertifikat B1
-            </div>
-            <div className="flex items-center gap-1.5">
+      <div className="flex-1 lg:pl-56 flex flex-col min-w-0">
+        {/* Cabecera (móvil) */}
+        <header className="lg:hidden sticky top-0 z-30 safe-top bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+          <div className="px-4 h-14 flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 font-bold">
+              <Logo size={34} />
+              Goethe B1 Pro
+            </span>
+            <div className="flex items-center">
               <button
                 onClick={() => openModal('account')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition"
+                className="w-11 h-11 flex items-center justify-center rounded-xl"
+                aria-label={user ? `Cuenta: ${syncLabel}` : 'Iniciar sesión'}
               >
-                {syncStatus === 'syncing' ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-600" />
-                ) : user && syncStatus === 'synced' ? (
-                  <Cloud className="w-3.5 h-3.5 text-emerald-600" />
-                ) : (
-                  <CloudOff className="w-3.5 h-3.5 text-slate-500" />
-                )}
-                <span>{user ? syncLabel : 'Iniciar sesión'}</span>
+                {syncIcon}
               </button>
               <button
                 onClick={() => openModal('settings')}
-                className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="w-11 h-11 flex items-center justify-center rounded-xl"
                 aria-label="Ajustes"
               >
-                <Settings className="w-4 h-4" />
+                <Settings className="w-5 h-5" />
               </button>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 max-w-3xl w-full mx-auto px-4 pt-5 pb-nav-safe lg:pb-12">
-          {tab === 'home' && <DashboardView onNavigate={setTab} onOpenFundamentals={handleOpenFundamentals} />}
+        <main className="flex-1 max-w-6xl w-full px-5 lg:px-12 pt-7 lg:pt-10 pb-nav-safe lg:pb-14">
+          {navId === 'words' && (
+            <div className="flex gap-6 mb-7 border-b border-slate-200 dark:border-slate-800">
+              {(
+                [
+                  ['flashcards', 'Tarjetas'],
+                  ['vocab', 'Vocabulario por temas']
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => openTab(id)}
+                  aria-current={tab === id ? 'page' : undefined}
+                  className={`min-h-[48px] border-b-4 ${
+                    tab === id ? 'border-sign font-bold' : 'border-transparent font-medium text-slate-500'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+          {tab === 'home' && (
+            <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} />
+          )}
           {tab === 'course' && (
             <CourseView
               onDrillUnit={handleDrillUnit}
               onOpenSettings={() => openModal('settings')}
               initialSubTab={courseSubTab}
+              initialUnitId={courseUnitId}
             />
           )}
           {tab === 'gym' && (
             <GymView
+              onNavigate={openTab}
               initialUnitFilter={gymUnitFilter}
               initialLevel={gymLevel}
               initialMode={gymMode}
@@ -203,35 +252,40 @@ function AppShell() {
           )}
           {tab === 'vocab' && <VocabView onOpenSettings={() => openModal('settings')} />}
           {tab === 'flashcards' && <FlashcardsView onOpenSettings={() => openModal('settings')} />}
+          {tab === 'dictation' && <DictationView onBack={leavePractice} />}
+          {tab === 'speaking' && (
+            <SpeakingMinuteView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />
+          )}
+          {tab === 'swiss' && <SwissView onBack={leavePractice} />}
           {tab === 'simulator' && <SimulatorView onOpenSettings={() => openModal('settings')} />}
         </main>
       </div>
 
-      {/* Mobile Bottom Tab Bar (iPhone thumb-friendly + safe-area-inset-bottom) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 safe-bottom">
-        <div className="grid grid-cols-6 h-16 max-w-lg mx-auto">
+      {/* Menú inferior (móvil) */}
+      <nav
+        aria-label="Principal"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 safe-bottom"
+      >
+        <div className="grid grid-cols-5 h-[70px] max-w-lg mx-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = tab === item.id;
+            const active = navId === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setTab(item.id)}
-                className={`relative flex flex-col items-center justify-center gap-0.5 transition ${
-                  active ? 'text-brand-600 dark:text-brand-400' : 'text-slate-500 dark:text-slate-400'
+                onClick={() => openTab(tabOf(item.id))}
+                aria-current={active ? 'page' : undefined}
+                className={`flex flex-col items-center justify-center gap-1 text-[14px] leading-none ${
+                  active ? 'font-bold' : 'font-medium text-slate-500'
                 }`}
               >
-                <div className="relative">
-                  <Icon className="w-5 h-5" />
-                  {item.id === 'flashcards' && dueCards.length > 0 && (
-                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">
-                      {dueCards.length > 99 ? '99' : dueCards.length}
-                    </span>
+                <span className="relative">
+                  {active ? <span className="waymark w-[22px] h-[22px]" /> : <Icon className="w-[22px] h-[22px]" />}
+                  {item.id === 'words' && dueCards.length > 0 && !active && (
+                    <span className="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 rounded-full bg-sign" aria-hidden="true" />
                   )}
-                </div>
-                <span className={`text-[10px] ${active ? 'font-extrabold' : 'font-semibold'}`}>
-                  {item.label}
                 </span>
+                {item.label}
               </button>
             );
           })}
@@ -242,7 +296,7 @@ function AppShell() {
 
       {/* Toast */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-xs font-bold shadow-lg animate-fade-up">
+        <div className="fixed top-20 inset-x-4 mx-auto w-fit z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white dark:bg-white dark:text-slate-900 text-sm font-semibold shadow-lg animate-fade-up">
           {toast}
         </div>
       )}

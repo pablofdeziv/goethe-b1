@@ -1,5 +1,5 @@
-const CACHE_NAME = 'goethe-b1-pro-v2';
-const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
+const CACHE_NAME = 'goethe-b1-pro-v4';
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg', ...[400, 500, 600, 700].map((weight) => `/fonts/barlow-${weight}.woff2`)];
 
 // Guarda también los JS/CSS que enlaza index.html (su nombre cambia en cada build),
 // para que la app abra sin conexión desde la primera visita.
@@ -17,10 +17,11 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// Solo borra versiones anteriores de la app: las voces de Hören se guardan en otra caché.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
+      Promise.all(keys.filter((key) => key.startsWith('goethe-b1-pro-') && key !== CACHE_NAME).map((key) => caches.delete(key)))
     ).then(() => self.clients.claim())
   );
 });
