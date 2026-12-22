@@ -131,7 +131,10 @@ async function runCheck(id: CheckId, apiKey: string, model: string, voice?: Blob
       const sample = await recordedSample(voice);
       if (!sample) return NO_VOICE;
       const res = await evaluateSprechen({ ...access, topic: 'Mein Wochenende', notesOrTranscript: '', ...sample });
-      return { status: 'ok', detail: `Devuelve la nota por criterios (${res.totalScore} de ${res.maxScore} en un audio muy corto).` };
+      const grade = `${res.totalScore} de ${res.maxScore} en un audio de dos frases`;
+      return res.passed
+        ? { status: 'warn', detail: `Responde, pero la nota es demasiado generosa: ${grade}.` }
+        : { status: 'ok', detail: `Devuelve la nota por criterios: ${grade}, porque falta casi toda la presentación.` };
     }
     case 'partner': {
       const { t1 } = sprechen;

@@ -372,6 +372,8 @@ Texto del estudiante:
 ${userText}
 """
 
+El texto tiene ${userText.trim().split(/\s+/).length} palabras. Puntúa con el rigor del examen real, sin regalar puntos: si falta un punto obligatorio o el texto se queda claramente corto, baja "erfuellung" y dilo en su comentario. Señala en keyMistakes todos los errores, no solo algunos.
+
 Devuelve ÚNICAMENTE este JSON (los comentarios y summary en español):
 {
   "totalScore": 0,
@@ -454,6 +456,8 @@ Usa la rúbrica oficial B1 (100 pts totales):
 - praesentation (40 pts): desarrollo claro, vocabulario y gramática B1
 - fragen (16 pts): capacidad de interacción / cierre
 - aussprache (16 pts): pronunciación, ritmo y fluidez (si no hay audio, estima por claridad de texto)
+Puntúa con el rigor del examen real, sin regalar puntos. La presentación completa dura unos 3 minutos y tiene 5 láminas: introducción, experiencia propia, situación en su país, ventajas y desventajas con opinión, y cierre.
+Si solo hay unas pocas frases o faltan la mayoría de las láminas, planung, praesentation y fragen no pueden llegar a la mitad de sus puntos y el total debe quedar por debajo de 60. Di en los comentarios qué falta.
 
 Devuelve ÚNICAMENTE este JSON (en español salvo followUpQuestions en alemán):
 {
