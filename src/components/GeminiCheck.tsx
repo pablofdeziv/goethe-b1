@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Copy, Loader2, Minus, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
-import { GEMINI_CHECKS, checkGemini, type CheckId, type CheckResult } from '../services/geminiCheck';
+import { GEMINI_CHECKS, HEAVY_CHECK, checkGemini, type CheckId, type CheckResult } from '../services/geminiCheck';
 import { resolveGeminiModel } from '../services/geminiModels';
+
+const BASIC_CHECKS = GEMINI_CHECKS.map((c) => c.id).filter((id) => id !== HEAVY_CHECK);
 
 type Results = Partial<Record<CheckId, CheckResult>>;
 
@@ -65,6 +67,7 @@ export function GeminiCheck() {
 
   const done = GEMINI_CHECKS.filter((c) => results[c.id]);
   const good = done.filter((c) => results[c.id]!.status === 'ok').length;
+  const failed = done.map((c) => c.id).filter((id) => results[id]!.status === 'fail' || results[id]!.status === 'skipped');
 
   const copyReport = async () => {
     const lines = done.map((c) => `${ICONS[results[c.id]!.status].label}: ${c.label}. ${results[c.id]!.detail}`);
@@ -79,15 +82,15 @@ export function GeminiCheck() {
   return (
     <div className="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-700">
       <button
-        onClick={() => run(GEMINI_CHECKS.map((c) => c.id), {})}
+        onClick={() => run(BASIC_CHECKS, {})}
         disabled={!geminiApiKey || running !== null}
         className="w-full min-h-[48px] px-4 rounded-xl bg-brand-600 text-white font-semibold disabled:opacity-50"
       >
-        {running ? 'Probando…' : 'Probar todas las funciones de IA'}
+        {running ? 'Probando…' : 'Probar las funciones de IA'}
       </button>
       <p className="text-sm text-slate-600 dark:text-slate-400">
         {geminiApiKey
-          ? 'Hace unas 15 peticiones reales con tu clave y puede tardar varios minutos. Deja esta ventana abierta. No cambia tu progreso ni guarda lo que genera.'
+          ? 'Hace 11 peticiones reales con tu clave y puede tardar varios minutos. Deja esta ventana abierta. El examen completo se prueba aparte porque gasta más. No cambia tu progreso ni guarda lo que genera.'
           : 'Pega tu clave para poder probarla.'}
       </p>
 
@@ -110,12 +113,12 @@ export function GeminiCheck() {
                     <p className="text-sm font-semibold">{label}</p>
                     {result && <p className="text-sm text-slate-600 dark:text-slate-400 break-words">{result.detail}</p>}
                     {result && 'audio' in result && result.audio && <AudioSample audio={result.audio} />}
-                    {result && result.status !== 'ok' && !running && (
+                    {!running && (result ? result.status !== 'ok' : id === HEAVY_CHECK) && (
                       <button
                         onClick={() => run([id], results)}
                         className="min-h-[44px] text-sm font-semibold underline underline-offset-4"
                       >
-                        Repetir esta prueba
+                        {result ? 'Repetir esta prueba' : 'Probar también el examen'}
                       </button>
                     )}
                   </div>
@@ -124,10 +127,18 @@ export function GeminiCheck() {
             })}
           </ul>
           {!running && (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm font-semibold">
-                Funcionan {good} de {GEMINI_CHECKS.length}
+                Funcionan {good} de {done.length}
               </p>
+              {failed.length > 1 && (
+                <button
+                  onClick={() => run(failed, results)}
+                  className="min-h-[44px] px-4 rounded-xl bg-brand-600 text-white text-sm font-semibold"
+                >
+                  Repetir las {failed.length} que faltan
+                </button>
+              )}
               <button
                 onClick={copyReport}
                 className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-xl border-2 border-slate-900 dark:border-slate-300 text-sm font-semibold"

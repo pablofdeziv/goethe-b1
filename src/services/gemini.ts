@@ -22,20 +22,34 @@ import {
   isValidSprechen
 } from './examValidation';
 import { isPlayableDrill, shuffle } from './drillUtils';
-import { readGeminiError } from './geminiErrors';
-import { GEMINI_MODELS, resolveGeminiModel } from './geminiModels';
+import { GeminiError, readGeminiError } from './geminiErrors';
+import { GEMINI_MODELS, LIGHT_GEMINI_MODEL, resolveGeminiModel } from './geminiModels';
 
 const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 
-const REQUEST_TIMEOUT_MS = 180_000;
+const REQUEST_TIMEOUT_MS = 90_000;
+/** Si todos los modelos están en pausa, se espera como mucho esto antes del segundo intento. */
+const MAX_WAIT_MS = 65_000;
+
+/** Modelos sin cuota, saturados o retirados, y hasta cuándo no volver a probarlos. */
+const paused = new Map<string, { until: number; error: GeminiError }>();
+let pausedKey = '';
+let lastModel = '';
+
+/** Último modelo que ha contestado: puede no ser el elegido en Ajustes. */
+export function lastGeminiModel(): string {
+  return lastModel;
+}
 
 type GeminiPart = { text?: string; inlineData?: { mimeType: string; data: string } };
 
-async function requestModel(apiKey: string, model: string, parts: GeminiPart[]): Promise<Response> {
+async function requestModel(apiKey: string, model: string, parts: GeminiPart[]): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let res: Response;
+  let data;
   try {
-    return await fetch(`${GEMINI_BASE}/${model}:generateContent`, {
+    res = await fetch(`${GEMINI_BASE}/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
@@ -44,37 +58,17 @@ async function requestModel(apiKey: string, model: string, parts: GeminiPart[]):
       }),
       signal: controller.signal
     });
+    if (res.ok) data = await res.json();
   } catch {
-    throw new Error(
-      controller.signal.aborted
-        ? 'Gemini ha tardado demasiado en responder. Inténtalo de nuevo.'
-        : 'No se pudo conectar con Gemini. Revisa tu conexión a internet.'
-    );
+    if (controller.signal.aborted) {
+      throw new GeminiError('Gemini ha tardado demasiado en responder. Inténtalo de nuevo.', 'other', 2 * REQUEST_TIMEOUT_MS);
+    }
+    throw new GeminiError('No se pudo conectar con Gemini. Revisa tu conexión a internet.');
   } finally {
     clearTimeout(timer);
   }
-}
+  if (!res.ok) throw await readGeminiError(res);
 
-async function callGemini(apiKey: string, model: string, parts: GeminiPart[]): Promise<string> {
-  const cleanKey = apiKey.trim();
-  if (!cleanKey) {
-    throw new Error('Pega primero tu API Key gratuita de Google Gemini en Ajustes.');
-  }
-
-  // Si Google retira el modelo elegido (404), se prueba con los demás.
-  const preferred = resolveGeminiModel(model);
-  const candidates = [preferred, ...GEMINI_MODELS.map((m) => m.id).filter((id) => id !== preferred)];
-  let res = await requestModel(cleanKey, candidates[0], parts);
-  for (const candidate of candidates.slice(1)) {
-    if (res.status !== 404) break;
-    res = await requestModel(cleanKey, candidate, parts);
-  }
-
-  if (!res.ok) {
-    throw await readGeminiError(res);
-  }
-
-  const data = await res.json();
   const answerParts: Array<{ text?: string; thought?: boolean }> = data?.candidates?.[0]?.content?.parts || [];
   const text = answerParts
     .filter((p) => !p.thought)
@@ -84,6 +78,46 @@ async function callGemini(apiKey: string, model: string, parts: GeminiPart[]): P
     throw new Error('Gemini no devolvió contenido. Inténtalo de nuevo.');
   }
   return text;
+}
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Pide la respuesta al modelo elegido. Si está saturado o sin cuota, prueba con los demás,
+ * empezando por el ligero; si fallan todos, espera un poco y hace una segunda ronda.
+ */
+async function callGemini(apiKey: string, model: string, parts: GeminiPart[]): Promise<string> {
+  const cleanKey = apiKey.trim();
+  if (!cleanKey) {
+    throw new Error('Pega primero tu API Key gratuita de Google Gemini en Ajustes.');
+  }
+  if (cleanKey !== pausedKey) {
+    paused.clear(); // la cuota va con la clave
+    pausedKey = cleanKey;
+  }
+
+  const candidates = Array.from(
+    new Set([resolveGeminiModel(model), LIGHT_GEMINI_MODEL, ...GEMINI_MODELS.map((m) => m.id).reverse()])
+  );
+  for (let round = 1; ; round += 1) {
+    for (const candidate of candidates) {
+      if ((paused.get(candidate)?.until ?? 0) > Date.now()) continue;
+      try {
+        const text = await requestModel(cleanKey, candidate, parts);
+        paused.delete(candidate);
+        lastModel = candidate;
+        return text;
+      } catch (err) {
+        if (!(err instanceof GeminiError) || err.pauseMs === undefined) throw err;
+        paused.set(candidate, { until: Date.now() + err.pauseMs, error: err });
+      }
+    }
+    // Todos en pausa: se espera al que vuelva antes.
+    const next = candidates.map((c) => paused.get(c)!).reduce((a, b) => (b.until < a.until ? b : a));
+    const waitMs = Math.max(0, next.until - Date.now());
+    if (round === 2 || waitMs > MAX_WAIT_MS) throw next.error;
+    await wait(waitMs);
+  }
 }
 
 function parseJsonSafe<T>(raw: string): T {

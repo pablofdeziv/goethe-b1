@@ -327,7 +327,7 @@ export function AccountModal({ open, onClose, initialTab = 'account' }: AccountM
                   Sincronizar API Key en mi perfil privado de Firestore
                 </label>
                 <p className="text-xs text-slate-500">
-                  Desbloquea lotes de 15 ejercicios IA, 20 flashcards IA, simulacros nuevos, evaluación oficial de Schreiben y tutor oral en Sprechen.
+                  Desbloquea lotes de 15 ejercicios IA, 20 flashcards IA, simulacros nuevos, evaluación oficial de Schreiben y tutor oral en Sprechen. Si el modelo elegido está saturado o sin cuota, la web usa otro.
                 </p>
                 <GeminiCheck />
               </div>

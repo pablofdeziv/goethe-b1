@@ -11,9 +11,11 @@ import {
   generateAIFlashcardsBatch,
   generateAIVocabBatch,
   generateReversePresentationFeedback,
+  lastGeminiModel,
   nextSprechenPartnerTurn
 } from './gemini';
 import { GeminiError } from './geminiErrors';
+import { GEMINI_MODELS, LIGHT_GEMINI_MODEL, resolveGeminiModel } from './geminiModels';
 import { checkVoice } from './naturalVoice';
 
 export type CheckId =
@@ -34,6 +36,12 @@ export type CheckResult =
   | { status: 'ok' | 'warn'; detail: string; audio?: Blob }
   | { status: 'fail'; detail: string; /** Con la clave o la cuota mal, el resto fallaría igual. */ stop: boolean }
   | { status: 'skipped'; detail: string };
+
+/** El examen se prueba aparte: son al menos cuatro peticiones largas. */
+export const HEAVY_CHECK: CheckId = 'exam';
+
+/** Contenido nuevo: aquí se prueba con el modelo ligero para no gastar la cuota diaria del elegido. */
+const GENERATED: CheckId[] = ['drills', 'cards', 'vocab', 'articles'];
 
 export const GEMINI_CHECKS: { id: CheckId; label: string }[] = [
   { id: 'voice', label: 'Voz de una frase' },
@@ -170,8 +178,15 @@ async function runCheck(id: CheckId, apiKey: string, model: string, voice?: Blob
 
 /** Ejecuta la función real de la web con datos de ejemplo. No guarda nada en tu progreso. */
 export async function checkGemini(id: CheckId, apiKey: string, model: string, voice?: Blob): Promise<CheckResult> {
+  const requested = GENERATED.includes(id) ? LIGHT_GEMINI_MODEL : resolveGeminiModel(model);
   try {
-    return await runCheck(id, apiKey, model, voice);
+    const result = await runCheck(id, apiKey, requested, voice);
+    const answered = GEMINI_MODELS.find((m) => m.id === lastGeminiModel());
+    if (id === 'voice' || id === 'dialogue' || result.status === 'skipped' || !answered || answered.id === requested) {
+      return result;
+    }
+    const name = answered.label.replace(/ \(.*/, '');
+    return { ...result, detail: `${result.detail} Ha contestado ${name}, porque el modelo elegido no estaba disponible.` };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Error desconocido.';
     return {
