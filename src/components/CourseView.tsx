@@ -100,7 +100,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
               <SwissNote>{selectedUnit.swissHighlight}</SwissNote>
             )}
 
-            {selectedUnit.dialogue && <DialogueBlock key={selectedUnit.id} dialogue={selectedUnit.dialogue} />}
+            {selectedUnit.dialogue && <DialogueBlock dialogue={selectedUnit.dialogue} />}
 
             {selectedUnit.sections.map((sec, idx) => (
               <section key={idx} id={sectionId(idx)} className="scroll-mt-20 space-y-4">
@@ -121,8 +121,8 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
                       <caption className="px-3.5 pt-3 text-left font-semibold">{sec.table.title}</caption>
                       <thead className="text-xs text-slate-500">
                         <tr>
-                          {sec.table.headers.map((h) => (
-                            <th key={h} scope="col" className="px-3.5 py-2.5 font-semibold">
+                          {sec.table.headers.map((h, hIdx) => (
+                            <th key={hIdx} scope="col" className="px-3.5 py-2.5 font-semibold">
                               {h}
                             </th>
                           ))}
@@ -175,7 +175,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
               </section>
             ))}
 
-            {selectedUnit.writingTask && <WritingTaskBlock key={selectedUnit.id} task={selectedUnit.writingTask} />}
+            {selectedUnit.writingTask && <WritingTaskBlock task={selectedUnit.writingTask} />}
 
             {!isCompleted && (
               <p className="font-semibold">
