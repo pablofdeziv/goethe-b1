@@ -11,10 +11,12 @@ const TASK_LABELS: Record<string, string> = {
   cards: 'Tarjetas',
   writing: 'Texto corto',
   dictation: 'Dictado',
+  talk: 'Conversación',
   speaking: 'Un minuto hablando',
   vocab: 'Vocabulario por temas',
   gym: 'Práctica de frases',
   swiss: 'Vida en Suiza',
+  mixed: 'Repaso mezclado',
   ...Object.fromEntries(Object.entries(MODULE_LABELS).map(([id, label]) => [id, `Simulacro de ${label}`]))
 };
 

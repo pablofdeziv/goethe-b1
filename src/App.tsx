@@ -15,7 +15,7 @@ import { StudyTimerProvider } from './store/useStudyTimer';
 import { StudyBar } from './components/StudyBar';
 import { DashboardView } from './components/DashboardView';
 import { CourseView } from './components/CourseView';
-import { GymView } from './components/GymView';
+import { GymView, type ReviewRequest } from './components/GymView';
 import { VocabView } from './components/VocabView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
@@ -23,10 +23,12 @@ import { ProgressView } from './components/ProgressView';
 import { AccountModal } from './components/AccountModal';
 import { PlacementView } from './components/practice/PlacementView';
 import { DictationView } from './components/practice/DictationView';
+import { TalkView } from './components/practice/TalkView';
 import { SpeakingMinuteView } from './components/practice/SpeakingMinuteView';
 import { SwissView } from './components/practice/SwissView';
 import { WritingView } from './components/practice/WritingView';
 import { COURSE_UNITS } from './data/units';
+import { isReviewPending } from './services/unitReview';
 import type { DrillMode, LevelFilter, TabId } from './types';
 
 type NavId = 'home' | 'course' | 'gym' | 'words' | 'simulator';
@@ -42,7 +44,7 @@ const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ classNa
 /** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también dictado, hablar, escribir y Suiza. */
 const navIdOf = (tab: TabId): NavId => {
   if (tab === 'vocab' || tab === 'flashcards') return 'words';
-  if (tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss') return 'gym';
+  if (tab === 'talk' || tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss') return 'gym';
   if (tab === 'progress' || tab === 'placement') return 'home';
   return tab;
 };
@@ -57,7 +59,7 @@ function Logo({ size }: { size: number }) {
 }
 
 function AppShell() {
-  const { user, syncStatus, dueCards, toast } = useAppStore();
+  const { state, user, syncStatus, dueCards, toast } = useAppStore();
   const [tab, setTab] = useState<TabId>('home');
   const [courseSubTab, setCourseSubTab] = useState<'A1' | 'A2' | 'B1' | 'fundamentals' | undefined>(undefined);
   const [courseUnitId, setCourseUnitId] = useState<string | undefined>(undefined);
@@ -68,6 +70,7 @@ function AppShell() {
   const [gymUnitFilter, setGymUnitFilter] = useState<string | null>(null);
   const [gymLevel, setGymLevel] = useState<LevelFilter>('mixed');
   const [gymMode, setGymMode] = useState<DrillMode | undefined>(undefined);
+  const [review, setReview] = useState<ReviewRequest | null>(null);
 
   // Cada pantalla se abre desde arriba, no a la altura de la anterior.
   useEffect(() => {
@@ -79,7 +82,17 @@ function AppShell() {
     setModalOpen(true);
   };
 
+  const handleReview = (unitId?: string) => {
+    setReview({ unitId });
+    setTab('gym');
+  };
+
   const handleDrillUnit = (unitId: string, level: LevelFilter, mode?: DrillMode) => {
+    if (isReviewPending(state, unitId)) {
+      handleReview(unitId);
+      return;
+    }
+    setReview(null);
     setGymUnitFilter(unitId);
     setGymLevel(level);
     setGymMode(mode);
@@ -89,6 +102,7 @@ function AppShell() {
   // El menú abre siempre el curso completo; solo el plan entra directo en una unidad.
   const openTab = (next: TabId) => {
     setCourseUnitId(undefined);
+    setReview(null);
     setCameFromHome(tab === 'home');
     setTab(next);
   };
@@ -234,7 +248,7 @@ function AppShell() {
             </div>
           )}
           {tab === 'home' && (
-            <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} />
+            <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} onReview={handleReview} />
           )}
           {tab === 'progress' && <ProgressView onBack={() => openTab('home')} />}
           {tab === 'placement' && <PlacementView onBack={() => openTab('home')} />}
@@ -249,8 +263,11 @@ function AppShell() {
           )}
           {tab === 'gym' && (
             <GymView
+              key={review ? 'review' : 'practice'}
+              review={review}
+              onOpenUnit={handleOpenUnit}
               onNavigate={openTab}
-              initialUnitFilter={gymUnitFilter}
+              initialUnitFilter={review ? null : gymUnitFilter}
               initialLevel={gymLevel}
               initialMode={gymMode}
               onClearUnitFilter={() => {
@@ -263,6 +280,7 @@ function AppShell() {
           {tab === 'vocab' && <VocabView onOpenSettings={() => openModal('settings')} />}
           {tab === 'flashcards' && <FlashcardsView onOpenSettings={() => openModal('settings')} />}
           {tab === 'dictation' && <DictationView onBack={leavePractice} />}
+          {tab === 'talk' && <TalkView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />}
           {tab === 'speaking' && (
             <SpeakingMinuteView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />
           )}

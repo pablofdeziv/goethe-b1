@@ -751,6 +751,42 @@ Si no se oye a nadie hablando alemán, deja "transcript" vacío.`;
     { text: prompt },
     { inlineData: { mimeType: params.audioMimeType, data: params.audioBase64 } }
   ]);
+  return toSpeakingFeedback(raw);
+}
+
+/** Corrige de una vez todas las respuestas de una práctica de conversación. */
+export async function evaluateTalk(params: {
+  apiKey: string;
+  model: string;
+  level: string;
+  scene: string;
+  answers: { question: string; audioBase64: string; audioMimeType: string }[];
+}): Promise<SpeakingFeedback> {
+  const prompt = `Eres profesor de alemán. Un hispanohablante de nivel ${params.level} practica conversación. Situación: "${params.scene}".
+Después de cada pregunta va el audio de su respuesta. Escúchalos todos y corrígelos. Sé amable pero concreto y no inventes: transcribe solo lo que se oye, con sus errores.
+Valora si contesta a lo que se le pregunta. Una respuesta corta y correcta está bien: no exijas más de lo propio del nivel ${params.level}, ni corrijas lo que ya es correcto.
+Devuelve SOLO JSON con esta forma:
+{
+  "transcript": "transcripción literal de sus respuestas en alemán, con los errores, una por línea",
+  "correctedText": "las mismas respuestas en alemán correcto y natural de nivel ${params.level}, una por línea, sin añadir ideas nuevas",
+  "score": 0-100 (si se le entiende, si contesta a lo que se pregunta y si es correcto para su nivel),
+  "strengths": "una o dos frases en español: qué hace bien y qué mejorar primero",
+  "pronunciationTips": [{"word": "palabra alemana que se ha oído mal pronunciada", "tip": "en español, cómo colocar la boca o a qué suena"}],
+  "mistakes": [{"original": "fragmento dicho", "fix": "fragmento correcto", "reason": "explicación breve en español", "category": "E|G|V|P"}]
+}
+Máximo 3 pronunciationTips y 4 mistakes, los más importantes; listas vacías si no hay nada que corregir.
+Si no se oye a nadie hablando alemán, deja "transcript" vacío.`;
+  const raw = await callGemini(params.apiKey, params.model, [
+    { text: prompt },
+    ...params.answers.flatMap((a, i) => [
+      { text: `Pregunta ${i + 1}: ${a.question}` },
+      { inlineData: { mimeType: a.audioMimeType, data: a.audioBase64 } }
+    ])
+  ]);
+  return toSpeakingFeedback(raw);
+}
+
+function toSpeakingFeedback(raw: string): SpeakingFeedback {
   const parsed = parseJsonSafe<Partial<SpeakingFeedback>>(raw);
   if (!parsed.transcript?.trim() || !parsed.correctedText) {
     throw new Error('No se ha entendido la grabación. Acércate al micrófono y prueba otra vez.');

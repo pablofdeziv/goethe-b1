@@ -1,7 +1,14 @@
-import type { SRSState, SRSRating } from '../types';
+import type { Flashcard, SRSState, SRSRating } from '../types';
 
 const MINUTE = 60 * 1000;
-const DAY = 24 * 60 * MINUTE;
+
+/** Medianoche local del día de `ts`, `days` días después. */
+export function startOfDay(ts: number, days = 0): number {
+  const date = new Date(ts);
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() + days);
+  return date.getTime();
+}
 
 /**
  * Simple, rock-solid Anki-inspired SRS algorithm tailored for B1 fast retention.
@@ -15,6 +22,12 @@ export function computeNextSRS(
   rating: SRSRating,
   now = Date.now()
 ): SRSState {
+  // Acertar antes de tiempo no demuestra que se recuerde a la larga: el repaso sigue en su fecha.
+  if (prev && rating !== 'again' && isEarlyReview(prev, now)) return prev;
+
+  const firstReviewedAt = prev ? prev.firstReviewedAt : now;
+  // Firestore no admite valores undefined.
+  const first = firstReviewedAt ? { firstReviewedAt } : {};
   const ease = prev?.ease ?? 2.5;
   const reps = prev?.reps ?? 0;
   const lapses = prev?.lapses ?? 0;
@@ -28,7 +41,8 @@ export function computeNextSRS(
       reps: 0,
       lapses: lapses + 1,
       dueAt: now + 1 * MINUTE,
-      lastReviewedAt: now
+      lastReviewedAt: now,
+      ...first
     };
   }
 
@@ -60,22 +74,65 @@ export function computeNextSRS(
     ease: nextEase,
     reps: reps + 1,
     lapses,
-    dueAt: now + nextIntervalDays * DAY,
-    lastReviewedAt: now
+    dueAt: startOfDay(now, nextIntervalDays),
+    lastReviewedAt: now,
+    ...first
   };
 }
 
-export function previewNextIntervalLabel(prev: SRSState | undefined, rating: SRSRating): string {
-  const next = computeNextSRS('preview', prev, rating, 0);
+export function previewNextIntervalLabel(prev: SRSState | undefined, rating: SRSRating, now = Date.now()): string {
+  const next = computeNextSRS('preview', prev, rating, now);
+  if (next === prev) return 'sin cambios';
   if (next.intervalDays === 0) return '1m';
   return `${next.intervalDays}d`;
 }
 
 export function isCardDue(state: SRSState | undefined, now = Date.now()): boolean {
   if (!state) return true; // new card is due immediately
-  return state.dueAt <= now;
+  // Las falladas vuelven al minuto; las demás, en cualquier momento de su día.
+  return (state.intervalDays > 0 ? startOfDay(state.dueAt) : state.dueAt) <= now;
 }
 
+/** Repaso voluntario de una tarjeta que aún no toca. */
+function isEarlyReview(state: SRSState, now: number): boolean {
+  return state.intervalDays > 0 && !isCardDue(state, now);
+}
+
+/** Una palabra que ya se sabía: se comprueba una vez a los dos meses, en días repartidos. */
+export function knownCardState(cardId: string, now = Date.now()): SRSState {
+  const intervalDays = 45 + Math.floor(Math.random() * 31);
+  return {
+    cardId,
+    intervalDays,
+    ease: 2.5,
+    reps: 2,
+    lapses: 0,
+    dueAt: startOfDay(now, intervalDays),
+    lastReviewedAt: now,
+    known: true
+  };
+}
+
+/**
+ * Tarjetas de hoy: los repasos, primero los más atrasados; después las nuevas que caben,
+ * y al final las recién falladas, para no terminar sin haberlas acertado.
+ * `newCards` son las que están sin ver, en el orden en que deben salir.
+ */
+export function buildCardQueue(
+  cards: Flashcard[],
+  newCards: Flashcard[],
+  srsStates: Record<string, SRSState>,
+  newLeft: number,
+  now = Date.now()
+): Flashcard[] {
+  const seen = cards.filter((c) => srsStates[c.id]).sort((a, b) => srsStates[a.id].dueAt - srsStates[b.id].dueAt);
+  const due = seen.filter((c) => isCardDue(srsStates[c.id], now));
+  const fresh = newCards.slice(0, newLeft);
+  const failed = seen.filter((c) => srsStates[c.id].intervalDays === 0 && !isCardDue(srsStates[c.id], now));
+  return [...due, ...fresh, ...failed];
+}
+
+/** Dominada: acertada al menos dos veces, en días distintos. Un «Fácil» el primer día no basta. */
 export function isCardMastered(state: SRSState | undefined): boolean {
-  return Boolean(state && state.intervalDays >= 7 && state.reps >= 1);
+  return Boolean(state && state.intervalDays >= 7 && state.reps >= 2);
 }

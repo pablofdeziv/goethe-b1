@@ -1,112 +1,13 @@
-import type { DrillItem, ErrorCategory } from '../types';
+import type { DrillItem } from '../types';
+import { hunt, order, pick, rewrite, write, type Row } from './drillBuilders';
+import { MORE_A1 } from './unitDrillsA1';
+import { MORE_A2 } from './unitDrillsA2';
+import { MORE_B1 } from './unitDrillsB1';
 
 /**
  * Ejercicios propios de cada unidad. El id sale de la posición y guarda el
  * progreso del alumno: añade siempre al final y no cambies el orden.
  */
-
-type Row = Omit<DrillItem, 'id' | 'level' | 'unitId'>;
-
-const split = (sentence: string) => {
-  const [before, after] = sentence.split('___');
-  return [before, after];
-};
-/** Frase completa para escucharla, sin las pistas entre paréntesis. */
-const fill = (sentence: string, word: string) => sentence.replace('___', word).replace(/\s*\([^)]*\)/g, '');
-
-/** Elegir la palabra del hueco. */
-const pick = (
-  errorCategory: ErrorCategory,
-  prompt: string,
-  sentence: string,
-  answer: string,
-  wrong: string[],
-  explanation: string
-): Row => ({
-  mode: 'cloze',
-  errorCategory,
-  prompt,
-  clozeParts: split(sentence),
-  clozeAnswers: [answer],
-  options: [answer, ...wrong],
-  correctAnswer: answer,
-  audioText: fill(sentence, answer),
-  explanation
-});
-
-/** Escribir la palabra del hueco, sin opciones. */
-const write = (
-  errorCategory: ErrorCategory,
-  prompt: string,
-  sentence: string,
-  answer: string,
-  explanation: string,
-  acceptedAnswers: string[] = []
-): Row => ({
-  mode: 'type',
-  errorCategory,
-  prompt,
-  clozeParts: split(sentence),
-  correctAnswer: answer,
-  acceptedAnswers,
-  audioText: fill(sentence, answer),
-  explanation
-});
-
-/** Escribir la frase entera a partir de otra. */
-const rewrite = (
-  errorCategory: ErrorCategory,
-  prompt: string,
-  sourceSentence: string,
-  answer: string,
-  explanation: string,
-  acceptedAnswers: string[] = []
-): Row => ({
-  mode: 'type',
-  errorCategory,
-  prompt,
-  sourceSentence,
-  correctAnswer: answer,
-  acceptedAnswers,
-  audioText: answer,
-  explanation
-});
-
-/** Ordenar los bloques, separados por «|». */
-const order = (prompt: string, sentence: string, explanation: string, ...alternatives: string[]): Row => {
-  const tokens = sentence.split('|');
-  return {
-    mode: 'order',
-    errorCategory: 'E',
-    prompt,
-    tokens,
-    answerTokens: tokens,
-    ...(alternatives.length ? { altAnswers: alternatives.map((a) => a.split('|')) } : {}),
-    audioText: tokens.join(' '),
-    explanation
-  };
-};
-
-/** Tocar la palabra equivocada, marcada con «*». */
-const hunt = (
-  errorCategory: ErrorCategory,
-  sentence: string,
-  correctedWord: string,
-  right: string,
-  explanation: string
-): Row => {
-  const words = sentence.split(' ');
-  return {
-    mode: 'error_hunt',
-    errorCategory,
-    prompt: 'Toca la palabra que está mal',
-    sentenceWords: words.map((w) => w.replace('*', '')),
-    wrongIndex: words.findIndex((w) => w.startsWith('*')),
-    correctedWord,
-    audioText: right,
-    explanation
-  };
-};
 
 const BY_UNIT: Record<string, Row[]> = {
   'a1-u0': [
@@ -291,6 +192,13 @@ const BY_UNIT: Record<string, Row[]> = {
 
 const levelOf = (unitId: string): DrillItem['level'] => (/^a[12]-/.test(unitId) ? 'A1-A2' : 'B1');
 
-export const UNIT_DRILLS: DrillItem[] = Object.entries(BY_UNIT).flatMap(([unitId, rows]) =>
-  rows.map((row, i) => ({ ...row, id: `${unitId}-x${i + 1}`, unitId, level: levelOf(unitId) }))
-);
+const build = (byUnit: Record<string, Row[]>, mark: string): DrillItem[] =>
+  Object.entries(byUnit).flatMap(([unitId, rows]) =>
+    rows.map((row, i) => ({ ...row, id: `${unitId}-${mark}${i + 1}`, unitId, level: levelOf(unitId) }))
+  );
+
+/** Las ampliaciones van detrás: al estudiar la unidad salen antes los primeros, y los repasos traen frases nuevas. */
+export const UNIT_DRILLS: DrillItem[] = [
+  ...build(BY_UNIT, 'x'),
+  ...build({ ...MORE_A1, ...MORE_A2, ...MORE_B1 }, 'r')
+];

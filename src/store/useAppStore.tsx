@@ -15,7 +15,9 @@ import type {
   SRSRating,
   StudyPlan,
   SyncStatus,
+  TalkRecord,
   UnitLevelResult,
+  UnitReview,
   UserPersistedState,
   VocabEntry
 } from '../types';
@@ -34,14 +36,27 @@ import {
 import { clearExamDrafts } from '../services/examDrafts';
 import { placementLevel, savePlacementDraft } from '../services/placement';
 import { isFirebaseConfigured, signOutFirebase, subscribeAuth } from '../services/firebase';
-import { computeNextSRS, isCardDue } from '../services/srs';
+import { VOCAB_TOPICS } from '../data/vocabTopics';
+import { buildCardQueue, computeNextSRS, knownCardState } from '../services/srs';
+import {
+  buildNewCards,
+  hasVocabCard,
+  introducedVocabCards,
+  newCardPace,
+  vocabCard,
+  vocabCardId,
+  type NewCardPace
+} from '../services/newCards';
+import { buildVocabHints, withVocabHint } from '../services/vocabHints';
 import { speakGerman as audioSpeak } from '../services/audio';
 import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
 import { buildDailyPlan } from '../services/studyPlan';
 import { deviceId } from '../services/deviceId';
 import { isStudying } from '../services/studySession';
 import { MIN_DAY_SECONDS, keepsStreak, recordedDays, secondsOn, studiedDays } from '../services/studySchedule';
+import { TALK_TASK_ID } from '../services/talk';
 import { unitTarget } from '../services/unitGate';
+import { MIXED_TASK_ID, isReviewPassed, isUnitReviewDue, reviewTaskId } from '../services/unitReview';
 
 /** Apunta el borrado para que la sincronización no recupere el elemento desde otro dispositivo. */
 function markDeleted(prev: UserPersistedState, id: string): Pick<UserPersistedState, 'deletedAt'> {
@@ -58,28 +73,6 @@ function withToday(prev: UserPersistedState, today: string): string[] {
   return prev.studyDays?.includes(today) ? prev.studyDays : Array.from(new Set([...recordedDays(prev), today])).sort();
 }
 
-const vocabCardId = (entryId: string) => `from-vocab-${entryId}`;
-
-export const hasVocabCard = (state: UserPersistedState, entryId: string) =>
-  state.customCards.some((c) => c.id === vocabCardId(entryId));
-
-function vocabCard(entry: VocabEntry): Flashcard {
-  const ex = entry.examples[0];
-  const back = [entry.word, entry.verbForms, entry.collocationOrAntonym, ex?.de && `Ejemplo: ${ex.de}`];
-  return {
-    id: vocabCardId(entry.id),
-    deckId: entry.kind === 'verb' ? 'verb_prep' : 'vocab_b1',
-    level: entry.level === 'B1' ? 'B1' : 'A1-A2',
-    front: entry.meaning,
-    frontHint: `${entry.level} · ${entry.kind === 'noun' ? 'Artículo + Plural' : entry.kind}`,
-    back: back.filter(Boolean).join('\n'),
-    audioText: ex?.de ? `${entry.word}. ${ex.de}` : entry.word,
-    swissNote: entry.regionNote,
-    isCustom: true,
-    createdAt: Date.now()
-  };
-}
-
 /** Las repeticiones vencen a medianoche, no 24 horas después, para que entren en la sesión del día. */
 function nextReviewDate(days: number): number {
   const date = new Date();
@@ -88,6 +81,8 @@ function nextReviewDate(days: number): number {
   return date.getTime();
 }
 
+export type UnitReviewResult = Pick<UnitReview, 'unitId' | 'ok' | 'total'>;
+
 interface AppContextValue {
   state: UserPersistedState;
   user: AuthUserInfo | null;
@@ -95,12 +90,17 @@ interface AppContextValue {
   firebaseReady: boolean;
   allCards: Flashcard[];
   allExams: ExamModel[];
+  /** Tarjetas de hoy, en orden: repasos y las nuevas que caben. */
   dueCards: Flashcard[];
+  /** Tarjetas sin ver, en el orden en que saldrán. */
+  newCards: Flashcard[];
+  newPace: NewCardPace;
   toast: string | null;
   showToast: (msg: string) => void;
   speak: (text: string, onEnd?: () => void) => void;
   updateSettings: (patch: Partial<AppSettings>) => void;
   reviewCard: (cardId: string, rating: SRSRating) => void;
+  markCardKnown: (cardId: string) => void;
   addCustomCards: (cards: Flashcard[]) => void;
   deleteCustomCard: (cardId: string) => void;
   addAIDrills: (drills: DrillItem[]) => void;
@@ -127,6 +127,11 @@ interface AppContextValue {
   markUnitStudied: (unitId: string, completed?: boolean, drillScore?: number) => void;
   /** Guarda un ejercicio propio acertado; al llegar al mínimo, la unidad queda hecha. */
   recordUnitSolved: (unitId: string, drillId: string) => void;
+  /** Guarda el resultado de un repaso, de una unidad o mezclado. */
+  recordReview: (results: UnitReviewResult[], mixed: boolean) => void;
+  recordDrillSeen: (drillId: string) => void;
+  /** Guarda una práctica de conversación terminada. */
+  recordTalk: (result: Pick<TalkRecord, 'unitId' | 'ok' | 'total'>) => void;
   recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => void;
   recordArticleAttempt: (nounKey: string, correct: boolean) => void;
   markVocabReviewed: (topicId: string, entryId: string) => void;
@@ -357,6 +362,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           }
         };
       });
+    },
+    [mutateState]
+  );
+
+  const markCardKnown = useCallback(
+    (cardId: string) => {
+      mutateState((prev) => ({
+        ...prev,
+        ...bumpStudyStats(prev, 1),
+        srsStates: { ...prev.srsStates, [cardId]: knownCardState(cardId) }
+      }));
     },
     [mutateState]
   );
@@ -720,6 +736,47 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateState, showToast]
   );
 
+  const recordReview = useCallback(
+    (results: UnitReviewResult[], mixed: boolean) => {
+      mutateState((prev) => {
+        const day = todayISODate();
+        // En el mezclado, una unidad que aún no tocaba solo cuenta si ha salido mal: así vuelve antes.
+        const counted = results.filter((r) => !isReviewPassed(r) || isUnitReviewDue(prev, r.unitId, day));
+        const reviews: UnitReview[] = counted.map((r) => ({ ...r, id: `${r.unitId}:${day}`, day }));
+        const ids = [...counted.map((r) => reviewTaskId(r.unitId)), ...(mixed ? [MIXED_TASK_ID] : [])];
+        return {
+          ...prev,
+          unitReviews: [...(prev.unitReviews || []).filter((r) => !reviews.some((n) => n.id === r.id)), ...reviews],
+          dailyLog: { ...prev.dailyLog, [day]: Array.from(new Set([...(prev.dailyLog?.[day] || []), ...ids])) }
+        };
+      });
+    },
+    [mutateState]
+  );
+
+  const recordDrillSeen = useCallback(
+    (drillId: string) => {
+      mutateState((prev) => ({ ...prev, drillSeen: { ...prev.drillSeen, [drillId]: Date.now() } }));
+    },
+    [mutateState]
+  );
+
+  const recordTalk = useCallback(
+    (result: Pick<TalkRecord, 'unitId' | 'ok' | 'total'>) => {
+      mutateState((prev) => {
+        const day = todayISODate();
+        const record: TalkRecord = { ...result, id: `${result.unitId}:${day}`, day };
+        return {
+          ...prev,
+          ...bumpStudyStats(prev, result.total),
+          talkLog: [...(prev.talkLog || []).filter((r) => r.id !== record.id), record],
+          dailyLog: addToDailyLog(prev, TALK_TASK_ID)
+        };
+      });
+    },
+    [mutateState]
+  );
+
   const recordExamAttempt = useCallback(
     (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => {
       mutateState((prev) => {
@@ -867,20 +924,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast('Sesión cerrada (modo local activo)');
   }, [showToast]);
 
+  const vocabHints = useMemo(() => {
+    const entries = [...VOCAB_TOPICS.flatMap((topic) => topic.entries), ...(state.aiVocabEntries || [])];
+    return new Map(Array.from(buildVocabHints(entries), ([id, hint]) => [vocabCardId(id), hint]));
+  }, [state.aiVocabEntries]);
+
+  const { srsStates, customCards, deletedAt, studyPlan } = state;
   const allCards = useMemo(
-    () => [...state.customCards, ...PRELOADED_FLASHCARDS],
-    [state.customCards]
+    () => [
+      ...[...customCards, ...introducedVocabCards({ srsStates, customCards, deletedAt })].map((card) =>
+        withVocabHint(card, vocabHints.get(card.id))
+      ),
+      ...PRELOADED_FLASHCARDS
+    ],
+    [srsStates, customCards, deletedAt, vocabHints]
+  );
+
+  const newCards = useMemo(
+    () =>
+      buildNewCards({ srsStates, customCards, deletedAt, studyPlan }, PRELOADED_FLASHCARDS).map((card) =>
+        withVocabHint(card, vocabHints.get(card.id))
+      ),
+    [srsStates, customCards, deletedAt, studyPlan, vocabHints]
   );
 
   const allExams = useMemo(
     () => [...STATIC_EXAMS, ...state.aiExams],
     [state.aiExams]
   );
-
-  const dueCards = useMemo(() => {
-    const now = Date.now();
-    return allCards.filter((c) => isCardDue(state.srsStates[c.id], now));
-  }, [allCards, state.srsStates]);
 
   // Si la app se queda abierta de un día para otro, el plan y los repasos se renuevan al volver a ella.
   const [today, setToday] = useState(todayISODate());
@@ -890,13 +961,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener('visibilitychange', refresh);
   }, []);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const newPace = useMemo(() => newCardPace(state, newCards.length), [state, newCards.length, today]);
+
+  const dueCards = useMemo(
+    () => buildCardQueue(allCards, newCards, srsStates, newPace.leftToday),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allCards, newCards, srsStates, newPace.leftToday, today]
+  );
+
   const dueErrors = useMemo(() => {
     const now = Date.now();
     return state.errorLog.filter((e) => isErrorDue(e, now));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.errorLog, today]);
 
-  const todayPlan = useMemo(() => buildDailyPlan(state, dueErrors.length, today), [state, dueErrors.length, today]);
+  const todayPlan = useMemo(
+    () => buildDailyPlan(state, dueErrors.length, dueCards.length, today),
+    [state, dueErrors.length, dueCards.length, today]
+  );
 
   const value: AppContextValue = {
     state,
@@ -906,11 +989,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     allCards,
     allExams,
     dueCards,
+    newCards,
+    newPace,
     toast,
     showToast,
     speak,
     updateSettings,
     reviewCard,
+    markCardKnown,
     addCustomCards,
     deleteCustomCard,
     addAIDrills,
@@ -934,6 +1020,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     convertErrorToCard,
     markUnitStudied,
     recordUnitSolved,
+    recordReview,
+    recordDrillSeen,
+    recordTalk,
     recordExamAttempt,
     recordArticleAttempt,
     markVocabReviewed,

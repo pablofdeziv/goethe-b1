@@ -201,3 +201,14 @@
     animation: none;
   }
 }
+
+/* Tiempo para empezar a contestar en la práctica de conversación */
+.talk-countdown {
+  transform-origin: left;
+  animation: talk-countdown linear forwards;
+}
+@keyframes talk-countdown {
+  to {
+    transform: scaleX(0);
+  }
+}

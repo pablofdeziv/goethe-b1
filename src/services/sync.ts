@@ -161,6 +161,14 @@ function mergeStudyTime(
   return merged;
 }
 
+function mergeSeen(a: Record<string, number> = {}, b: Record<string, number> = {}): Record<string, number> {
+  const merged = { ...a };
+  Object.entries(b).forEach(([id, time]) => {
+    merged[id] = Math.max(merged[id] || 0, time);
+  });
+  return merged;
+}
+
 function newest<T extends { updatedAt: number }>(a?: T, b?: T): T | undefined {
   if (!a || !b) return a || b;
   return a.updatedAt >= b.updatedAt ? a : b;
@@ -322,6 +330,9 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     studyTime: mergeStudyTime(local.studyTime, remote.studyTime),
     manualTime: mergeItems<ManualTime>(older.manualTime, newer.manualTime),
     placement: newest(local.placement, remote.placement),
+    unitReviews: dedupeById(older.unitReviews || [], newer.unitReviews || []),
+    talkLog: dedupeById(older.talkLog || [], newer.talkLog || []),
+    drillSeen: mergeSeen(local.drillSeen, remote.drillSeen),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   };
 }

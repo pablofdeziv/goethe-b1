@@ -8,6 +8,7 @@ import { German } from './German';
 import { DialogueBlock, QuickCheck, WritingTaskBlock } from './UnitParts';
 import { activePlacement, isUnitSkipped, unitPlacement } from '../services/placement';
 import { canCompleteUnit, solvedCount, unitTarget } from '../services/unitGate';
+import { isReviewPending } from '../services/unitReview';
 
 type CourseTab = 'A1' | 'A2' | 'B1' | 'fundamentals';
 
@@ -50,6 +51,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
     const placement = isCompleted ? undefined : unitPlacement(state, selectedUnit.id);
 
     const practice = () => onDrillUnit(selectedUnit.id, selectedUnit.level, selectedUnit.recommendedDrillMode);
+    const practiceLabel = `${isReviewPending(state, selectedUnit.id) ? 'Repasar' : 'Practicar'} ${selectedUnit.code}`;
     const sectionId = (idx: number) => `apartado-${idx + 1}`;
 
     return (
@@ -190,7 +192,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
                 onClick={practice}
                 className="h-[60px] px-7 inline-flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg"
               >
-                Practicar {selectedUnit.code} <ArrowRight className="w-5 h-5" />
+                {practiceLabel} <ArrowRight className="w-5 h-5" />
               </button>
               {(isCompleted || canComplete) && (
                 <button
@@ -217,7 +219,7 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
               onClick={practice}
               className="hidden lg:flex w-full h-[56px] items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold"
             >
-              Practicar {selectedUnit.code} <ArrowRight className="w-5 h-5" />
+              {practiceLabel} <ArrowRight className="w-5 h-5" />
             </button>
             <nav aria-label="En esta unidad" className="hidden lg:block">
               <p className="mb-1 font-bold">En esta unidad</p>
@@ -316,9 +318,11 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
               const done = Boolean(state.unitProgress[unit.id]?.completed);
               const skipped = isUnitSkipped(state, unit.id);
               const next = unit.id === nextUnit?.id;
+              const reviewNow = isReviewPending(state, unit.id);
               const status = [
                 next && 'siguiente',
                 done && 'hecha',
+                reviewNow && 'toca repasarla',
                 skipped && 'ya la dominas',
                 !done && unitPlacement(state, unit.id) === 'review' && 'para repasar'
               ].filter(Boolean);
@@ -350,10 +354,10 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
                     </button>
                     <button
                       onClick={() => onDrillUnit(unit.id, unit.level, unit.recommendedDrillMode)}
-                      aria-label={`Practicar ${unit.code}`}
+                      aria-label={`${reviewNow ? 'Repasar' : 'Practicar'} ${unit.code}`}
                       className="shrink-0 min-h-[44px] px-2 font-semibold underline underline-offset-4"
                     >
-                      Practicar
+                      {reviewNow ? 'Repasar' : 'Practicar'}
                     </button>
                   </div>
                 </li>

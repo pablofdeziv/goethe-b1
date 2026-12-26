@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { German } from './German';
 import { VOCAB_TOPICS } from '../data/vocabTopics';
-import { hasVocabCard, useAppStore } from '../store/useAppStore';
+import { useAppStore } from '../store/useAppStore';
+import { hasVocabCard } from '../services/newCards';
 import { generateAIVocabBatch } from '../services/gemini';
 import { shuffle } from '../services/drillUtils';
 import type { VocabEntry } from '../types';
@@ -360,7 +361,8 @@ export function VocabView({ onOpenSettings }: Props) {
                   {nextBatch.length === 1 ? 'Añadir 1 palabra a mis tarjetas' : `Añadir ${nextBatch.length} palabras a mis tarjetas`}
                 </button>
                 <p className="text-sm text-slate-500">
-                  Ya tienes {entries.length - withoutCard.length} de {entries.length} en tus tarjetas.
+                  Ya tienes {entries.length - withoutCard.length} de {entries.length} en tus tarjetas. Las demás irán saliendo
+                  solas; las que añadas saldrán antes.
                 </p>
               </div>
             )}

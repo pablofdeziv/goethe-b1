@@ -17,9 +17,11 @@ interface Props {
   onNavigate: (tab: TabId) => void;
   onOpenFundamentals?: () => void;
   onOpenUnit: (unitId: string) => void;
+  /** Sin unidad, el repaso que mezcla varias. */
+  onReview: (unitId?: string) => void;
 }
 
-export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Props) {
+export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onReview }: Props) {
   const { state, dueCards, dueErrors, todayPlan, togglePlanTask, setStudyPlan, showToast, resolveError, deleteError, convertErrorToCard } =
     useAppStore();
 
@@ -59,6 +61,13 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
     pendingUnits(state, state.studyPlan?.startLevel || 'A1')[0] ||
     COURSE_UNITS.find((u) => !state.unitProgress[u.id]?.completed && !isUnitSkipped(state, u.id));
   const skippedUnits = COURSE_UNITS.filter((u) => isUnitSkipped(state, u.id)).length;
+  // De dónde sale el total: solo hace falta explicarlo si hay unidades que ya sabía.
+  const unitsBreakdown =
+    skippedUnits === 0
+      ? ''
+      : completedUnits === 0
+        ? `: ya ${skippedUnits === 1 ? 'la' : 'las'} sabías`
+        : `: ${completedUnits} ${completedUnits === 1 ? 'hecha' : 'hechas'} y ${skippedUnits} que ya sabías`;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [editingPlan]);
@@ -66,6 +75,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
   const openTarget = (target: PlanTarget) => {
     if (target.view === 'errors') setSession('errors');
     else if (target.view === 'unit') onOpenUnit((target as { unitId: string }).unitId);
+    else if (target.view === 'review') onReview((target as { unitId?: string }).unitId);
     else onNavigate(target.view);
   };
 
@@ -277,8 +287,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit }: Pr
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
             <h2 className="text-xl font-bold">El camino al B1</h2>
             <span className="text-slate-500">
-              {completedUnits} de {COURSE_UNITS.length} unidades
-              {skippedUnits > 0 && ` y ${skippedUnits} que ya dominas`}
+              Has superado {completedUnits + skippedUnits} de {COURSE_UNITS.length} unidades{unitsBreakdown}
             </span>
           </div>
           <ElevationProfile

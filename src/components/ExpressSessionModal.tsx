@@ -5,8 +5,9 @@ import { TypeAnswer } from './TypeAnswer';
 import { useAppStore } from '../store/useAppStore';
 import { StudyBar } from './StudyBar';
 import { generateProceduralDrill } from '../services/proceduralDrills';
-import { checkTyped, isOrderCorrect, isPlayableDrill, shuffleDrill } from '../services/drillUtils';
+import { checkTyped, isOrderCorrect, isPlayableDrill, shuffleDrill, type TypedResult } from '../services/drillUtils';
 import { pickErrorsToReview } from '../services/errorReview';
+import { previewNextIntervalLabel } from '../services/srs';
 import {
   ERROR_CATEGORY_LABELS,
   type DrillItem,
@@ -38,10 +39,11 @@ function toErrorStep(error: ErrorLogEntry): SessionStep {
 }
 
 export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props) {
-  const { dueCards, dueErrors, speak, reviewCard, reviewError, logError, showToast } = useAppStore();
+  const { state, dueCards, dueErrors, speak, reviewCard, reviewError, logError, showToast } = useAppStore();
   const [stepIndex, setStepIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [selectedOpt, setSelectedOpt] = useState<string | null>(null);
+  const [typedResult, setTypedResult] = useState<TypedResult | null>(null);
   const [selectedWordIdx, setSelectedWordIdx] = useState<number | null>(null);
   const [orderedTokens, setOrderedTokens] = useState<string[]>([]);
   const [correctCount, setCorrectCount] = useState(0);
@@ -72,6 +74,7 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
 
   const resetInteraction = () => {
     setRevealed(false);
+    setTypedResult(null);
     setSelectedOpt(null);
     setSelectedWordIdx(null);
     setOrderedTokens([]);
@@ -143,7 +146,9 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
 
   const handleType = (drill: DrillItem, text: string) => {
     if (revealed) return;
-    saveResult(checkTyped(drill, text) !== 'wrong', drill, 'Sesión Exprés (Escribir)', drill.prompt, text, drill.correctAnswer || '');
+    const result = checkTyped(drill, text);
+    setTypedResult(result);
+    saveResult(result !== 'wrong', drill, 'Sesión Exprés (Escribir)', drill.prompt, text, drill.correctAnswer || '');
   };
 
   const handleWordClick = (drill: DrillItem, idx: number) => {
@@ -225,6 +230,7 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                         </span>
                       )}
                       <p className="text-2xl sm:text-3xl font-bold">{current.card.front}</p>
+                      {current.card.contextHint && <p className="mt-2 text-slate-600 dark:text-slate-300">{current.card.contextHint}</p>}
                     </div>
                     {revealed && (
                       <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-2 animate-fade-up">
@@ -257,19 +263,19 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                     <div className="grid grid-cols-4 gap-2">
                       {(
                         [
-                          ['again', 'Otra vez', '1m'],
-                          ['hard', 'Difícil', '1d'],
-                          ['good', 'Bien', '3d'],
-                          ['easy', 'Fácil', '7d']
+                          ['again', 'Otra vez'],
+                          ['hard', 'Difícil'],
+                          ['good', 'Bien'],
+                          ['easy', 'Fácil']
                         ] as const
-                      ).map(([rating, label, iv]) => (
+                      ).map(([rating, label]) => (
                         <button
                           key={rating}
                           onClick={() => handleRateCard(current.card, rating)}
                           className="h-[72px] rounded-xl border-2 border-slate-900 dark:border-slate-300 bg-white dark:bg-slate-900 hover:bg-sign hover:text-ink font-bold flex flex-col items-center justify-center"
                         >
                           <span>{label}</span>
-                          <span className="text-xs font-medium">{iv}</span>
+                          <span className="text-xs font-medium">{previewNextIntervalLabel(state.srsStates[current.card.id], rating)}</span>
                         </button>
                       ))}
                     </div>
@@ -459,6 +465,12 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                             ) : (
                               <><XCircle className="w-4 h-4 text-rose-600" /> Corrección: {current.drill.correctedWord}</>
                             )
+                          ) : current.drill.mode === 'type' ? (
+                            typedResult && typedResult !== 'wrong' ? (
+                              <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> ¡Correcto!</>
+                            ) : (
+                              <><XCircle className="w-4 h-4 text-rose-600" /> Solución: {current.drill.correctAnswer}</>
+                            )
                           ) : selectedOpt === current.drill.correctAnswer || selectedOpt === current.drill.clozeAnswers?.[0] ? (
                             <><CheckCircle2 className="w-4 h-4 text-emerald-600" /> ¡Correcto!</>
                           ) : (
@@ -478,6 +490,9 @@ export function ExpressSessionModal({ open, onClose, errorsOnly = false }: Props
                         <p className="text-xl font-semibold">
                           <German>{(current.drill.answerTokens || []).join(' ')}</German>
                         </p>
+                      )}
+                      {current.drill.mode === 'type' && typedResult === 'case' && (
+                        <p className="font-semibold">Cuidado con las mayúsculas: en el examen cuentan.</p>
                       )}
                       <p>{current.drill.explanation}</p>
                       <button

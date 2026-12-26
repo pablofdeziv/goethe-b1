@@ -6,6 +6,7 @@ export type TabId =
   | 'flashcards'
   | 'simulator'
   | 'dictation'
+  | 'talk'
   | 'speaking'
   | 'writing'
   | 'swiss'
@@ -41,6 +42,8 @@ export interface Flashcard {
   level: 'A1-A2' | 'B1';
   front: string;
   frontHint?: string;
+  /** Pista calculada al mostrarla, cuando la traducción vale para varias palabras. No se guarda. */
+  contextHint?: string;
   back: string;
   audioText?: string;
   grammarNote?: string;
@@ -58,6 +61,10 @@ export interface SRSState {
   lapses: number;
   dueAt: number; // timestamp ms
   lastReviewedAt?: number;
+  /** Primera vez que se vio, para el tope diario de nuevas. Falta en las anteriores a ese tope. */
+  firstReviewedAt?: number;
+  /** Marcada como ya sabida al salir nueva: no gasta tope y vuelve una vez para comprobarlo. */
+  known?: boolean;
 }
 
 export type SRSRating = 'again' | 'hard' | 'good' | 'easy';
@@ -119,7 +126,11 @@ export interface StudyPlan {
 export type PlanTarget =
   | { view: 'errors' }
   | { view: TabId }
-  | { view: 'unit'; unitId: string };
+  | { view: 'unit'; unitId: string }
+  /** Práctica de conversación de una unidad; la corta es para sesiones con poco tiempo. */
+  | { view: 'talk'; unitId: string; short: boolean }
+  /** Repaso de una unidad o, sin `unitId`, el que mezcla varias. */
+  | { view: 'review'; unitId?: string };
 
 export interface PlanTask {
   id: string;
@@ -243,6 +254,70 @@ export interface UnitProgress {
   solvedDrills?: string[];
   drillScore: number;
   lastStudiedAt: number;
+}
+
+/** Resultado de un repaso. Solo vale si ese día sigue marcado en el registro. */
+export interface UnitReview {
+  /** Unidad y día: si se repite el mismo día, manda el último. */
+  id: string;
+  unitId: string;
+  day: string; // YYYY-MM-DD
+  ok: number;
+  total: number;
+}
+
+// --- Práctica de conversación ---
+
+/** Dibujo, palabra o idea en alemán que se muestra, su traducción y cómo queda en la frase si cambia. */
+export type TalkSwap = [icon: string, cue: string, es: string, replacement?: string];
+
+/** Frase hecha: lo que va entre asteriscos es la parte que se cambia. */
+export interface TalkPiece {
+  de: string;
+  es: string;
+  swaps: TalkSwap[];
+}
+
+/** Lo que dice la otra persona y una respuesta posible. */
+export interface TalkLine {
+  de: string;
+  es: string;
+  model: string;
+  modelEs: string;
+}
+
+export interface TalkTurn extends TalkLine {
+  /** Lo que dice la otra persona cuando la conversación se repite otro día. */
+  alt?: TalkLine;
+}
+
+/** Respuesta larga, desde A2. */
+export interface TalkSpeech extends TalkLine {
+  /** Parte del Sprechen que entrena. */
+  exam?: string;
+  seconds: number;
+  points: string[];
+  starters: string[];
+}
+
+export interface TalkLesson {
+  unitId: string;
+  goal: string;
+  pieces: TalkPiece[];
+  questions: TalkLine[];
+  scene: string;
+  turns: TalkTurn[];
+  speech?: TalkSpeech;
+}
+
+/** Práctica de conversación terminada: cuántas respuestas salieron, según quien estudia. */
+export interface TalkRecord {
+  /** Unidad y día: si se repite el mismo día, manda la última. */
+  id: string;
+  unitId: string;
+  day: string; // YYYY-MM-DD
+  ok: number;
+  total: number;
 }
 
 // --- Goethe B1 Exam Models ---
@@ -428,6 +503,8 @@ export interface AppSettings {
   geminiModel: string;
   syncApiKeyToCloud: boolean;
   dailyGoalCards: number;
+  /** Tope de tarjetas nuevas al día elegido a mano; sin valor o con 0 se calcula según el examen. */
+  newCardsPerDay?: number;
   swissNotesVisible: boolean;
   /** Voces de Gemini en Hören y dictados; sin clave se usa la voz del navegador. */
   naturalVoices?: boolean;
@@ -548,6 +625,10 @@ export interface UserPersistedState {
   studyTime?: Record<string, Record<string, number>>;
   manualTime?: ManualTime[];
   placement?: PlacementResult;
+  unitReviews?: UnitReview[];
+  talkLog?: TalkRecord[];
+  /** Última vez que salió cada ejercicio de una unidad, para que los repasos traigan otros. */
+  drillSeen?: Record<string, number>;
 }
 
 export type SyncStatus = 'local' | 'syncing' | 'synced' | 'offline' | 'error';

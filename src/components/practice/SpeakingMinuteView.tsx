@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Loader2, Mic, Shuffle, Sparkles, Square, Volume2 } from 'lucide-react';
+import { Loader2, Mic, Shuffle, Sparkles, Square } from 'lucide-react';
 import { useAppStore } from '../../store/useAppStore';
 import { SPEAKING_PROMPTS } from '../../data/speakingPrompts';
 import { blobToBase64, toWav } from '../../services/audio';
 import { evaluateSpeakingMinute } from '../../services/gemini';
 import type { SpeakingFeedback } from '../../types';
 import { PracticeHeader } from './PracticeHeader';
+import { ListenButton, SpeakingFeedbackCard } from './SpeakingFeedbackCard';
 import { useLinePlayer } from './useLinePlayer';
 import { useRecorder } from './useRecorder';
 
@@ -30,30 +31,9 @@ export function SpeakingMinuteView({ onBack, onOpenSettings }: Props) {
   const [feedback, setFeedback] = useState<SpeakingFeedback | null>(null);
   const [busy, setBusy] = useState(false);
   const recorder = useRecorder(MAX_SEC);
-  const { play, stop, playingId, loading } = useLinePlayer();
+  const player = useLinePlayer();
   const prompt = SPEAKING_PROMPTS[promptIdx];
   const { geminiApiKey, geminiModel } = state.settings;
-
-  const listen = (id: string, text: string) => {
-    if (playingId === id) stop();
-    else play(id, [{ speaker: 'Narrator', speakerName: 'Sprecherin', text }]);
-  };
-
-  const listenButton = (id: string, text: string) => (
-    <button
-      onClick={() => listen(id, text)}
-      aria-label={playingId === id ? 'Parar' : `Escuchar «${text}»`}
-      className="shrink-0 w-12 h-12 flex items-center justify-center rounded-xl border-2 border-slate-900 dark:border-slate-300"
-    >
-      {playingId === id && loading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
-      ) : playingId === id ? (
-        <Square className="w-4 h-4" />
-      ) : (
-        <Volume2 className="w-4 h-4" />
-      )}
-    </button>
-  );
 
   const changePrompt = () => {
     recorder.reset();
@@ -66,7 +46,7 @@ export function SpeakingMinuteView({ onBack, onOpenSettings }: Props) {
       recorder.stop();
       return;
     }
-    stop();
+    player.stop();
     setFeedback(null);
     try {
       await recorder.start();
@@ -123,7 +103,7 @@ export function SpeakingMinuteView({ onBack, onOpenSettings }: Props) {
             <p className="text-xl font-bold">{prompt.question}</p>
             <p className="text-slate-600 dark:text-slate-300">{prompt.es}</p>
           </div>
-          {listenButton('question', prompt.question)}
+          <ListenButton player={player} text={prompt.question} />
         </div>
         <ul className="space-y-1.5">
           {prompt.starters.map((s) => (
@@ -183,51 +163,7 @@ export function SpeakingMinuteView({ onBack, onOpenSettings }: Props) {
         )}
       </section>
 
-      {feedback && (
-        <section className={card}>
-          <p className="text-lg font-bold">{feedback.score} de 100</p>
-          <p>{feedback.strengths}</p>
-
-          {feedback.pronunciationTips.length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-xl font-bold">Pronunciación</h2>
-              {feedback.pronunciationTips.map((t) => (
-                <div key={t.word} className="flex items-center gap-3">
-                  {listenButton(`tip-${t.word}`, t.word)}
-                  <p>
-                    <span className="font-bold">{t.word}</span>: {t.tip}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {feedback.mistakes.length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-xl font-bold">Correcciones</h2>
-              {feedback.mistakes.map((m, i) => (
-                <div key={i} className="text-sm">
-                  <p className="text-rose-600 dark:text-rose-400 line-through">{m.original}</p>
-                  <p className="text-emerald-700 dark:text-emerald-300 font-semibold">{m.fix}</p>
-                  <p className="text-slate-600 dark:text-slate-400">{m.reason}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-xl font-bold">Así sonaría mejor. Escúchalo y repítelo</h2>
-              {listenButton('corrected', feedback.correctedText)}
-            </div>
-            <p className="leading-relaxed">{feedback.correctedText}</p>
-          </div>
-          <details className="text-slate-600 dark:text-slate-300">
-            <summary className="cursor-pointer font-semibold">Lo que se te ha entendido</summary>
-            <p className="pt-2">{feedback.transcript}</p>
-          </details>
-        </section>
-      )}
+      {feedback && <SpeakingFeedbackCard feedback={feedback} player={player} />}
     </div>
   );
 }
