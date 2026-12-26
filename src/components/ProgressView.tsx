@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { ManualTimeEditor } from './ManualTimeEditor';
 import { dayActivities } from '../services/dayActivities';
+import { dayMarks, type DayMark } from '../services/dayMarks';
 import { WEEKDAYS, addDays, isScheduled, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate } from '../services/studySchedule';
 import { formatDuration, mondayOf, studyStats, type StudyWeek } from '../services/studyStats';
 import { todayISODate } from '../services/sync';
@@ -16,6 +17,7 @@ const shiftMonth = (month: string, by: number) => {
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const longDate = (iso: string) =>
   toDate(iso).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+const weekdayOf = (iso: string) => toDate(iso).toLocaleDateString('es-ES', { weekday: 'long' });
 const shortDate = (iso: string) => toDate(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
 
 function Stat({ label, value, detail }: { label: string; value: string; detail: string }) {
@@ -25,6 +27,31 @@ function Stat({ label, value, detail }: { label: string; value: string; detail: 
       <dd className="text-2xl font-bold">{value}</dd>
       <dd className="text-sm text-slate-500">{detail}</dd>
     </div>
+  );
+}
+
+function describeMark(day: string, mark: DayMark): string {
+  if (mark.kind === 'extra') return 'Día extra: no te tocaba estudiar.';
+  if (mark.kind === 'swap') {
+    return `${mark.of < day ? 'Recuperaste' : 'Adelantaste'} la sesión del ${weekdayOf(mark.of)}.`;
+  }
+  if (!mark.by) return 'Tenías sesión prevista.';
+  return `${mark.by > day ? 'Lo recuperaste' : 'Lo adelantaste'} el ${weekdayOf(mark.by)}.`;
+}
+
+/** Rombo relleno: previsto o recuperado. Apagado: se hizo otro día. Hueco: no se hizo. */
+function MarkIcon({ mark, className }: { mark: DayMark; className: string }) {
+  if (mark.kind === 'extra') return <Plus className={className} strokeWidth={4} aria-hidden="true" />;
+  if (mark.kind === 'swap') return <span className={`waymark ${className}`} aria-hidden="true" />;
+  return (
+    <svg viewBox="0 0 12 12" className={`text-slate-400 dark:text-slate-500 ${className}`} aria-hidden="true">
+      <path
+        d="M6 1 11 6 6 11 1 6Z"
+        fill={mark.by ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
   );
 }
 
@@ -55,6 +82,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
   const { state } = useAppStore();
   const today = todayISODate();
   const stats = useMemo(() => studyStats(state, today), [state, today]);
+  const marks = useMemo(() => dayMarks(state, stats.days, today), [state, stats, today]);
   const [month, setMonth] = useState(monthOf(today));
   const [selected, setSelected] = useState(today);
 
@@ -72,6 +100,13 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
     weeks.push(monday);
   }
   const monthDays = [...stats.days].filter((day) => monthOf(day) === month);
+  const monthMarks = [...marks].filter(([day]) => monthOf(day) === month).map(([, mark]) => mark);
+  const legend = [
+    { label: 'Recuperado o adelantado', mark: monthMarks.find((m) => m.kind === 'swap') },
+    { label: 'Hecho otro día', mark: monthMarks.find((m) => m.kind === 'missed' && m.by) },
+    { label: 'No hecho', mark: monthMarks.find((m) => m.kind === 'missed' && !m.by) },
+    { label: 'Extra', mark: monthMarks.find((m) => m.kind === 'extra') }
+  ];
   const monthSeconds = timedDays(state, today)
     .filter((day) => monthOf(day) === month)
     .reduce((sum, day) => sum + secondsOn(state, day), 0);
@@ -81,6 +116,8 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
     (w) => w.seconds > 0 || (stats.timedSince && addDays(w.monday, 6) >= stats.timedSince)
   );
 
+  const selectedMark = marks.get(selected);
+  const partner = selectedMark?.kind === 'swap' ? selectedMark.of : selectedMark?.kind === 'missed' ? selectedMark.by : undefined;
   const selectedSeconds = secondsOn(state, selected);
   // Lo hecho sin sesión, por ejemplo al enseñar la app, no se presenta como estudio.
   const activities = stats.days.has(selected) || selectedSeconds >= 60 ? dayActivities(state, selected) : [];
@@ -186,6 +223,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
                   const done = stats.days.has(day);
                   const exam = plan?.examDate === day;
                   const planned = !done && isPlanned(day);
+                  const mark = marks.get(day);
                   const status = exam ? ', examen' : done ? ', estudiado' : planned ? ', sesión prevista' : '';
                   return (
                     <button
@@ -193,7 +231,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
                       onClick={() => setSelected(day)}
                       aria-pressed={selected === day}
                       aria-current={day === today ? 'date' : undefined}
-                      aria-label={`${longDate(day)}${status}`}
+                      aria-label={`${longDate(day)}${status}${mark ? `. ${describeMark(day, mark)}` : ''}`}
                       className={`relative h-12 sm:h-14 flex items-center justify-center rounded-lg border-2 ${
                         exam
                           ? 'bg-rose-600 border-rose-600 text-white font-bold'
@@ -202,10 +240,11 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
                             : day === today
                               ? 'border-slate-900 dark:border-slate-300 font-bold'
                               : 'border-slate-200 dark:border-slate-800 text-slate-500'
-                      } ${selected === day ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-slate-100 ring-offset-slate-50 dark:ring-offset-slate-950' : ''}`}
+                      } ${selected === day ? 'ring-2 ring-offset-2 ring-slate-900 dark:ring-slate-100 ring-offset-slate-50 dark:ring-offset-slate-950' : ''} ${partner === day ? 'outline-dashed outline-2 outline-offset-2 outline-slate-500' : ''}`}
                     >
                       {Number(day.slice(8))}
                       {planned && <span className="waymark absolute bottom-1 w-2.5 h-2.5" aria-hidden="true" />}
+                      {mark && <MarkIcon mark={mark} className="absolute bottom-1 w-2.5 h-2.5" />}
                     </button>
                   );
                 })}
@@ -222,6 +261,21 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
                 <span className="waymark w-3 h-3" aria-hidden="true" /> Previsto
               </li>
             )}
+            {legend.map(
+              ({ label, mark }) =>
+                mark && (
+                  <li key={label} className="inline-flex items-center gap-2">
+                    {mark.kind === 'missed' ? (
+                      <MarkIcon mark={mark} className="w-3 h-3" />
+                    ) : (
+                      <span className="w-4 h-4 rounded bg-emerald-600 text-white flex items-center justify-center" aria-hidden="true">
+                        <MarkIcon mark={mark} className="w-2.5 h-2.5" />
+                      </span>
+                    )}{' '}
+                    {label}
+                  </li>
+                )
+            )}
             {plan && (
               <li className="inline-flex items-center gap-2">
                 <span className="w-4 h-4 rounded bg-rose-600" aria-hidden="true" /> Examen
@@ -233,6 +287,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
         <section className="space-y-3" aria-live="polite">
           <h2 className="text-xl font-bold">{capitalize(longDate(selected))}</h2>
           {plan?.examDate === selected && <p className="font-bold">Día del examen</p>}
+          {selectedMark && <p>{describeMark(selected, selectedMark)}</p>}
           {selectedSeconds >= 60 && <p>{formatDuration(selectedSeconds)} de estudio</p>}
           {activities.length > 0 && (
             <ul className="space-y-2">
@@ -244,7 +299,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
               ))}
             </ul>
           )}
-          {activities.length === 0 && selectedSeconds < 60 && plan?.examDate !== selected && (
+          {activities.length === 0 && selectedSeconds < 60 && plan?.examDate !== selected && selectedMark?.kind !== 'missed' && (
             <p className="text-slate-500">
               {stats.days.has(selected)
                 ? 'Estudiaste este día.'

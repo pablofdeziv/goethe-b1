@@ -53,7 +53,7 @@ import { ERROR_REVIEW_DAYS, isErrorDue } from '../services/errorReview';
 import { buildDailyPlan } from '../services/studyPlan';
 import { deviceId } from '../services/deviceId';
 import { isStudying } from '../services/studySession';
-import { MIN_DAY_SECONDS, keepsStreak, recordedDays, secondsOn, studiedDays } from '../services/studySchedule';
+import { MIN_DAY_SECONDS, keepsStreak, nextSchedule, recordedDays, scheduleOf, scheduleSince, secondsOn, studiedDays } from '../services/studySchedule';
 import { TALK_TASK_ID } from '../services/talk';
 import { unitTarget } from '../services/unitGate';
 import { MIXED_TASK_ID, isReviewPassed, isUnitReviewDue, reviewTaskId } from '../services/unitReview';
@@ -509,13 +509,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setStudyPlan = useCallback(
-    (plan: Omit<StudyPlan, 'updatedAt' | 'levelSince'>) => {
+    (plan: Omit<StudyPlan, 'updatedAt' | 'levelSince' | 'scheduleSince'>) => {
       mutateState((prev) => {
         const sameLevel = !prev.studyPlan || prev.studyPlan.startLevel === plan.startLevel;
         const levelSince = sameLevel ? prev.studyPlan?.levelSince : todayISODate();
         return {
           ...prev,
-          studyPlan: { ...plan, ...(levelSince ? { levelSince } : {}), updatedAt: Date.now() }
+          studyPlan: {
+            ...plan,
+            ...nextSchedule(prev.studyPlan, scheduleOf(plan as StudyPlan)),
+            ...(levelSince ? { levelSince } : {}),
+            updatedAt: Date.now()
+          }
         };
       });
     },
@@ -531,7 +536,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return {
           ...prev,
           placement,
-          studyPlan: { ...prev.studyPlan, startLevel, levelSince: todayISODate(), updatedAt: Date.now() }
+          studyPlan: {
+            ...prev.studyPlan,
+            startLevel,
+            levelSince: todayISODate(),
+            scheduleSince: scheduleSince(prev.studyPlan),
+            updatedAt: Date.now()
+          }
         };
       });
     },

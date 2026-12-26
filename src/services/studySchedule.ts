@@ -39,6 +39,33 @@ export function scheduleOf(plan?: StudyPlan): StudySchedule {
   return plan?.schedule || { kind: 'daily' };
 }
 
+/** Desde qué día vale el horario. En los planes antiguos, lo más tarde que pudo elegirse. */
+export function scheduleSince(plan: StudyPlan): string {
+  if (plan.scheduleSince) return plan.scheduleSince;
+  return plan.schedule?.kind === 'alternate' ? plan.schedule.startDate : toISODate(new Date(plan.updatedAt));
+}
+
+function sameSchedule(a: StudySchedule, b: StudySchedule): boolean {
+  if (a.kind === 'alternate' && b.kind === 'alternate') return daysUntil(a.startDate, b.startDate) % 2 === 0;
+  if (a.kind === 'weekdays' && b.kind === 'weekdays') {
+    return a.days.length === b.days.length && a.days.every((day) => b.days.includes(day));
+  }
+  if (a.kind === 'flexible' && b.kind === 'flexible') return a.perWeek === b.perWeek;
+  return a.kind === b.kind;
+}
+
+/** Horario que se guarda con el plan: si los días no cambian, sigue valiendo desde la misma fecha. */
+export function nextSchedule(
+  prev: StudyPlan | undefined,
+  schedule: StudySchedule,
+  today = todayISODate()
+): Pick<StudyPlan, 'schedule' | 'scheduleSince'> {
+  const unchanged = prev && prev.examDate > today && sameSchedule(scheduleOf(prev), schedule);
+  return unchanged
+    ? { schedule: scheduleOf(prev), scheduleSince: scheduleSince(prev) }
+    : { schedule, scheduleSince: today };
+}
+
 export function sessionsPerWeek(schedule: StudySchedule): number {
   if (schedule.kind === 'daily') return 7;
   if (schedule.kind === 'alternate') return 3.5;

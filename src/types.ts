@@ -116,6 +116,8 @@ export interface StudyPlan {
   minutesPerDay: number;
   /** Sin valor en los planes antiguos, que eran diarios. */
   schedule?: StudySchedule;
+  /** Día desde el que vale `schedule`. Sin valor en los planes antiguos. */
+  scheduleSince?: string;
   startLevel: StartLevel;
   /** Día en que se eligió otro nivel: las horas anteriores ya van incluidas en él. */
   levelSince?: string;
