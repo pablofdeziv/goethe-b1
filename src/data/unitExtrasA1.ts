@@ -172,6 +172,34 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
           answer: 'Ich kenne den Mann nicht.',
           explanation: 'En español «no» va delante del verbo. En alemán, nunca: aquí va al final.'
         }
+      },
+      {
+        title: '4. Decir por qué: weil',
+        summary:
+          'weil es «porque» y rompe la regla del segundo lugar: manda el verbo conjugado al final de su frase. Delante de weil siempre va una coma.',
+        table: {
+          title: 'De dos frases a una',
+          headers: ['Dos frases', 'Con weil'],
+          rows: [
+            ['Ich bleibe zu Hause. Ich bin müde.', 'Ich bleibe zu Hause, weil ich müde bin.'],
+            ['Er lernt Deutsch. Er arbeitet in Bern.', 'Er lernt Deutsch, weil er in Bern arbeitet.'],
+            ['Ich komme nicht. Ich habe keine Zeit.', 'Ich komme nicht, weil ich keine Zeit habe.']
+          ]
+        },
+        bullets: [
+          'Después de weil va el sujeto, luego todo lo demás y al final el verbo.',
+          'Para contestar a Warum? (¿por qué?) puedes usar solo la segunda parte: Weil ich müde bin.'
+        ],
+        examples: [
+          { de: 'Sie lernt Deutsch, weil sie in Basel wohnt.', es: 'Aprende alemán porque vive en Basilea.' },
+          { de: 'Warum kommst du nicht? — Weil ich arbeite.', es: '¿Por qué no vienes? — Porque trabajo.' }
+        ],
+        check: {
+          question: 'Ich trinke Wasser, weil ich ___.',
+          options: ['Durst habe', 'habe Durst', 'Durst'],
+          answer: 'Durst habe',
+          explanation: 'Con weil, el verbo conjugado cierra la frase: … Durst habe.'
+        }
       }
     ],
     writingTask: {
@@ -236,6 +264,42 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
           options: ['die', 'der', 'das'],
           answer: 'die',
           explanation: 'Todo lo que termina en -ung es femenino: die Einladung, die Rechnung, die Prüfung.'
+        }
+      },
+      {
+        title: '5. Mi, tu, su: los posesivos',
+        summary:
+          'Primero miras de quién es y eliges la palabra. Después miras lo que va detrás: con masculino y neutro no se añade nada, y con femenino y plural se añade -e.',
+        table: {
+          title: 'Los posesivos como sujeto',
+          headers: ['De quién', 'der Bruder / das Kind', 'die Schwester / die Kinder'],
+          rows: [
+            ['ich', 'mein', 'meine'],
+            ['du', 'dein', 'deine'],
+            ['er', 'sein', 'seine'],
+            ['sie (ella)', 'ihr', 'ihre'],
+            ['wir', 'unser', 'unsere'],
+            ['ihr (vosotros)', 'euer', 'eure'],
+            ['sie (ellos)', 'ihr', 'ihre'],
+            ['Sie (usted)', 'Ihr', 'Ihre']
+          ]
+        },
+        bullets: [
+          'sein y ihr dependen del dueño, no de la cosa: seine Schwester es la hermana de él, e ihre Schwester, la de ella.',
+          'La -e depende de lo que va detrás: ihr Bruder, ihre Schwester.',
+          'euer pierde una e al añadir la terminación: eure Kinder.'
+        ],
+        examples: [
+          { de: 'Das ist Anna. Ihr Mann heißt Paul.', es: 'Esta es Anna. Su marido se llama Paul.', highlight: 'De ella + der Mann: ihr' },
+          { de: 'Das ist Paul. Seine Frau heißt Anna.', es: 'Este es Paul. Su mujer se llama Anna.', highlight: 'De él + die Frau: seine' },
+          { de: 'Unser Sohn und unsere Tochter lernen Deutsch.', es: 'Nuestro hijo y nuestra hija aprenden alemán.' },
+          { de: 'Ist das Ihr Schlüssel, Herr Keller?', es: '¿Es esta su llave, señor Keller?', highlight: 'De usted: Ihr, con mayúscula' }
+        ],
+        check: {
+          question: 'Tom und ___ Kinder wohnen in Genf. (los hijos de él)',
+          options: ['sein', 'seine', 'ihre'],
+          answer: 'seine',
+          explanation: 'De él es sein, y Kinder es plural: seine Kinder.'
         }
       }
     ],
@@ -398,6 +462,10 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
         title: '3. Preguntar y explicar un camino',
         summary:
           'Para preguntar basta con «Wo ist …?» o «Wie komme ich zu …?». Con «zu» va dativo: zum Bahnhof (masculino y neutro), zur Post (femenino).',
+        bullets: [
+          'Wo? pregunta dónde está algo (Wo ist die Post?). Wohin? pregunta adónde vas (Wohin gehen Sie?).',
+          'gegenüber también lleva dativo: gegenüber dem Bahnhof, gegenüber der Post.'
+        ],
         table: {
           title: 'Palabras para orientarte',
           headers: ['Alemán', 'Español'],
@@ -412,7 +480,8 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
         },
         examples: [
           { de: 'Wie komme ich zum Bahnhof?', es: '¿Cómo llego a la estación?' },
-          { de: 'Gehen Sie an der Ampel rechts.', es: 'En el semáforo, gire a la derecha.' }
+          { de: 'Gehen Sie an der Ampel rechts.', es: 'En el semáforo, gire a la derecha.' },
+          { de: 'Die Apotheke ist gegenüber der Post.', es: 'La farmacia está enfrente de Correos.' }
         ],
         check: {
           question: 'Wie komme ich ___ Post? (die Post)',

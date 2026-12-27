@@ -32,6 +32,10 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
       {
         title: '3. ¿Con ge- o sin ge-? Las cuatro formas del participio',
         summary: 'Mira cómo empieza y cómo termina el infinitivo, y sabrás dónde va el ge-.',
+        bullets: [
+          'bringen y sus separables son irregulares: gebracht, mitgebracht.',
+          'Los separables irregulares siguen el mismo patrón: anrufen, angerufen; aufstehen, aufgestanden.'
+        ],
         table: {
           title: 'Dónde va el ge-',
           headers: ['Tipo de verbo', 'Infinitivo', 'Participio'],
@@ -44,7 +48,8 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
         },
         examples: [
           { de: 'Ich habe die Rechnung schon bezahlt.', es: 'Ya he pagado la factura.' },
-          { de: 'Er hat das Fenster aufgemacht.', es: 'Ha abierto la ventana.' }
+          { de: 'Er hat das Fenster aufgemacht.', es: 'Ha abierto la ventana.' },
+          { de: 'Sie hat einen Kuchen mitgebracht.', es: 'Ha traído un pastel.', highlight: 'mit + ge + bracht' }
         ],
         check: {
           question: '¿Cuál es el participio de «besuchen»?',

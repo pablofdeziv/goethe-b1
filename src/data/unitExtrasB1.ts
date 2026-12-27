@@ -52,11 +52,14 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
         },
         bullets: [
           'Al hablar también se usan en Präteritum: sein, haben, los modales, es gab, ich wusste y ich fand.',
-          'Mezcla de los dos tipos: bringen, brachte; denken, dachte; kennen, kannte; wissen, wusste.'
+          'Mezcla de los dos tipos: bringen, brachte; denken, dachte; kennen, kannte; wissen, wusste.',
+          'Irregulares que más verás: geben, gab; finden, fand; stehen, stand; sehen, sah; nehmen, nahm; schreiben, schrieb; schlafen, schlief; fahren, fuhr; ziehen, zog; beginnen, begann.',
+          'Los separables se separan también en pasado: Er stand auf. Der Zug kam an.'
         ],
         examples: [
           { de: 'Er öffnete die Tür und ging hinaus.', es: 'Abrió la puerta y salió.' },
-          { de: 'Es gab ein Problem, aber niemand wusste davon.', es: 'Había un problema, pero nadie lo sabía.' }
+          { de: 'Es gab ein Problem, aber niemand wusste davon.', es: 'Había un problema, pero nadie lo sabía.' },
+          { de: 'Sie fand eine Wohnung und zog nach Bern um.', es: 'Encontró un piso y se mudó a Berna.' }
         ],
         check: {
           question: 'Die Firma ___ früher Uhren. (produzieren)',
@@ -196,6 +199,39 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
           options: ['Ich lasse mein Velo reparieren.', 'Ich repariere mein Velo.', 'Ich lasse mein Velo zu reparieren.'],
           answer: 'Ich lasse mein Velo reparieren.',
           explanation: 'Lo hace otro: lassen + infinitivo sin zu. Es como have something repaired en inglés.'
+        }
+      },
+      {
+        title: '6. Escribir un correo formal',
+        summary:
+          'En un correo formal se repiten siempre las mismas fórmulas, y muchas llevan un verbo con preposición fija. Apréndelas enteras: te sirven para la Aufgabe 3 de Schreiben y para cualquier trámite.',
+        table: {
+          title: 'Verbos con preposición para quejarse, pedir y organizar',
+          headers: ['Verbo', 'Español', 'Ejemplo'],
+          rows: [
+            ['bitten um + Akk', 'pedir', 'Ich bitte um eine Antwort.'],
+            ['sich beschweren über + Akk', 'quejarse de', 'Ich beschwere mich über den Lärm.'],
+            ['sich kümmern um + Akk', 'encargarse de', 'Ich kümmere mich um die Tickets.'],
+            ['teilnehmen an + Dat', 'participar en', 'Ich nehme am Kurs teil.'],
+            ['abhängen von + Dat', 'depender de', 'Das hängt vom Wetter ab.']
+          ]
+        },
+        bullets: [
+          'Saludo: Sehr geehrte Frau Keller, o Sehr geehrter Herr Keller, y la frase siguiente empieza en minúscula. Si no sabes el nombre: Sehr geehrte Damen und Herren.',
+          'Para agradecer por adelantado: Vielen Dank im Voraus. Voraus va con mayúscula y con una sola r.',
+          'absagen es cancelar y verschieben, aplazar.',
+          'Despedida: Mit freundlichen Grüßen, sin coma detrás.'
+        ],
+        examples: [
+          { de: 'Leider muss ich den Termin am Montag absagen.', es: 'Lamentablemente tengo que cancelar la cita del lunes.' },
+          { de: 'Ich bitte um Prüfung, ob ein anderer Termin möglich ist.', es: 'Le ruego que compruebe si es posible otra cita.' },
+          { de: 'Vielen Dank im Voraus für Ihre Hilfe.', es: 'Muchas gracias de antemano por su ayuda.' }
+        ],
+        check: {
+          question: 'Ich möchte mich ___ die kaputte Heizung beschweren.',
+          options: ['über', 'um', 'von'],
+          answer: 'über',
+          explanation: 'sich beschweren über + acusativo: quejarse de algo.'
         }
       }
     ],
