@@ -601,6 +601,7 @@ export interface ManualTime {
 export interface UserPersistedState {
   version: number;
   updatedAt: number;
+  /** Contador antiguo, se guarda por compatibilidad. Inicio usa `studyStreak`, que sale de los días estudiados. */
   streakDays: number;
   lastStudyDate: string; // YYYY-MM-DD
   todayReviewed: number;

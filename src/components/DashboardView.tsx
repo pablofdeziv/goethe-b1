@@ -5,7 +5,7 @@ import { COURSE_UNITS } from '../data/units';
 import { isUnitSkipped } from '../services/placement';
 import { pendingUnits } from '../services/studyPlan';
 import { todayISODate } from '../services/sync';
-import { EXTRA_SESSION, POSTPONED_SESSION, addDays, daysUntil, isDayMarker, isScheduled, keepsStreak, scheduleOf, toDate, todayStatus } from '../services/studySchedule';
+import { EXTRA_SESSION, POSTPONED_SESSION, addDays, daysUntil, isDayMarker, isScheduled, scheduleOf, studyStreak, toDate, todayStatus } from '../services/studySchedule';
 import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
 import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
@@ -34,15 +34,15 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
     [state.unitProgress]
   );
 
-  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy (o si no se ha saltado ninguna sesión, para la racha).
+  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy.
   const today = todayISODate();
   const todayReviewed = state.lastStudyDate === today ? state.todayReviewed : 0;
-  const streakDays = keepsStreak(state.lastStudyDate, state.studyPlan, today) ? state.streakDays : 0;
+  const streakDays = studyStreak(state, today);
 
   const streakUnit =
     scheduleOf(state.studyPlan).kind === 'daily'
       ? streakDays === 1 ? 'día seguido' : 'días seguidos'
-      : streakDays === 1 ? 'sesión' : 'sesiones sin fallar';
+      : `${streakDays === 1 ? 'sesión' : 'sesiones'} siguiendo tu plan`;
   const streakText = streakDays > 0 ? `Llevas ${streakDays} ${streakUnit}. ` : '';
 
   const modules = (

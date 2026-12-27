@@ -212,7 +212,24 @@ export function keepsStreak(lastStudyDate: string, plan?: StudyPlan, today = tod
   if (gap < 0 || gap > 7) return false;
   const schedule = scheduleOf(plan);
   if (schedule.kind === 'flexible') return true;
+  // De antes del horario actual no se sabe qué días tocaban.
+  const since = plan ? scheduleSince(plan) : '';
   let skipped = 0;
-  for (let i = 1; i < gap; i += 1) if (isScheduled(schedule, addDays(lastStudyDate, i))) skipped += 1;
+  for (let i = 1; i < gap; i += 1) {
+    const day = addDays(lastStudyDate, i);
+    if (day >= since && isScheduled(schedule, day)) skipped += 1;
+  }
   return skipped === 0 || (skipped === 1 && !isScheduled(schedule, today));
+}
+
+/** Días estudiados sin romper la racha, contados sobre los mismos días que enseña el calendario. */
+export function studyStreak(state: UserPersistedState, today = todayISODate()): number {
+  let count = 0;
+  let next = today;
+  for (const day of Array.from(studiedDays(state, today)).sort().reverse()) {
+    if (day !== today && !keepsStreak(day, state.studyPlan, next)) break;
+    count += 1;
+    next = day;
+  }
+  return count;
 }
