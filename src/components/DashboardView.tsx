@@ -34,15 +34,13 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
     [state.unitProgress]
   );
 
-  // Lo guardado es del último día de estudio: solo vale si ese día fue hoy.
   const today = todayISODate();
-  const todayReviewed = state.lastStudyDate === today ? state.todayReviewed : 0;
   const streakDays = studyStreak(state, today);
 
   const streakUnit =
     scheduleOf(state.studyPlan).kind === 'daily'
       ? streakDays === 1 ? 'día seguido' : 'días seguidos'
-      : `${streakDays === 1 ? 'sesión' : 'sesiones'} siguiendo tu plan`;
+      : streakDays === 1 ? 'sesión' : 'sesiones sin fallar';
   const streakText = streakDays > 0 ? `Llevas ${streakDays} ${streakUnit}. ` : '';
 
   const modules = (
@@ -170,11 +168,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
               <p className="text-slate-500">
                 {streakText}
                 {restDay ? `Tu próxima sesión es ${nextLabel}. ` : ''}
-                {todayReviewed > 0
-                  ? `Hoy has respondido ${todayReviewed}.`
-                  : nextTask
-                    ? 'Empieza por el cartel amarillo.'
-                    : ''}
+                {nextTask && !tasks.some((t) => t.done) ? 'Empieza por el cartel amarillo.' : ''}
               </p>
             </div>
             <ol className="space-y-2">
