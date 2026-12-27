@@ -88,7 +88,11 @@ const BY_UNIT: Record<string, Row[]> = {
     write('G', 'Escribe la contracción de an + dem', 'Er sitzt ___ Fenster.', 'am', 'Dónde: dativo, an dem = am.'),
     pick('G', 'Elige el verbo', 'Ich ___ den Teller auf den Tisch.', 'stelle', ['stehe', 'liege'], 'Haces la acción de poner: stellen, y después acusativo.'),
     order('El abrigo está colgado detrás de la puerta.', 'Der Mantel|hängt|hinter|der Tür.', 'Posición fija: hinter + dativo, die Tür pasa a der Tür.'),
-    hunt('G', 'Kannst du *mich bitte helfen?', 'mir', 'Kannst du mir bitte helfen?', 'helfen pide dativo: mir. En español dices «me», pero no es objeto directo.')
+    hunt('G', 'Kannst du *mich bitte helfen?', 'mir', 'Kannst du mir bitte helfen?', 'helfen pide dativo: mir. En español dices «me», pero no es objeto directo.'),
+    write('G', 'Completa con «mein» en dativo: die Mutter', 'Ich helfe ___ Mutter in der Küche.', 'meiner', 'helfen pide dativo. En femenino el posesivo acaba en -er: meiner Mutter.'),
+    write('G', 'Completa con «unser» en dativo: die Nachbarn', 'Wir danken ___ Nachbarn.', 'unseren', 'danken pide dativo. En plural el posesivo acaba en -en: unseren Nachbarn.'),
+    pick('G', 'Elige el posesivo: der Vater', 'Das Auto gehört ___ Vater.', 'meinem', ['meinen', 'mein', 'meiner'], 'gehören pide dativo. En masculino el posesivo acaba en -em: meinem Vater.'),
+    write('G', 'Escribe la contracción de zu + dem', 'Ich muss heute ___ Zahnarzt.', 'zum', 'zu va siempre con dativo: zu dem = zum.')
   ],
   'a2-u10': [
     write('E', 'Una vez, en el pasado', '___ ich zehn war, sind wir umgezogen.', 'Als', 'Una época pasada que no se repite: als.'),

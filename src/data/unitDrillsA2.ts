@@ -30,7 +30,14 @@ export const MORE_A2: Record<string, Row[]> = {
     write('V', 'Escribe el verbo: poner (tumbado)', 'Ich ___ das Handy auf den Tisch.', 'lege', 'Poner algo plano: legen + acusativo.'),
     rewrite('G', 'Di dónde está ahora la botella. Empieza por «Die Flasche»', 'Ich stelle die Flasche auf den Tisch.', 'Die Flasche steht auf dem Tisch.', 'stellen + acusativo es poner; stehen + dativo, estar de pie.', ['Die Flasche steht jetzt auf dem Tisch.']),
     order('Le doy el libro al niño.', 'Ich|gebe|dem Kind|das Buch.', 'Primero la persona, en dativo, y luego la cosa, en acusativo.'),
-    hunt('G', 'Ich spiele am Abend mit meinen *Kinder.', 'Kindern', 'Ich spiele am Abend mit meinen Kindern.', 'mit pide dativo, y en plural el sustantivo añade -n: Kindern.')
+    hunt('G', 'Ich spiele am Abend mit meinen *Kinder.', 'Kindern', 'Ich spiele am Abend mit meinen Kindern.', 'mit pide dativo, y en plural el sustantivo añade -n: Kindern.'),
+    write('G', 'Completa con «sein» en dativo: die Eltern', 'Er telefoniert oft mit ___ Eltern.', 'seinen', 'mit pide dativo. En plural el posesivo acaba en -en: seinen Eltern.'),
+    write('G', 'Completa con «dein» en dativo: der Bruder', 'Was schenkst du ___ Bruder?', 'deinem', 'Tu hermano recibe el regalo: dativo masculino, deinem Bruder.'),
+    write('G', 'Completa con «ihr» (de ella) en dativo: die Freundin', 'Sie zeigt ___ Freundin die neue Wohnung.', 'ihrer', 'La amiga es quien recibe: dativo femenino, ihrer Freundin.'),
+    write('G', 'Escribe el pronombre: a usted', 'Wie gefällt ___ die Stadt, Frau Keller?', 'Ihnen', 'gefallen pide dativo. De usted, Sie pasa a Ihnen, con mayúscula.'),
+    write('G', 'Escribe la contracción de bei + dem', 'Er ist gerade ___ Arzt.', 'beim', 'bei va siempre con dativo: bei dem = beim.'),
+    rewrite('G', 'Cambia «mein Freund» por «meine Freunde»', 'Ich helfe meinem Freund.', 'Ich helfe meinen Freunden.', 'En plural cambian los dos: meinen, con -en, y Freunden, con -n.'),
+    hunt('G', 'Wir fahren mit *unser Auto nach Bern.', 'unserem', 'Wir fahren mit unserem Auto nach Bern.', 'mit pide dativo. Auto es neutro: unserem Auto.')
   ],
   'a2-u10': [
     write('E', 'Completa: si', '___ es morgen regnet, bleiben wir zu Hause.', 'Wenn', 'Una condición: wenn, con el verbo al final.', ['Falls']),

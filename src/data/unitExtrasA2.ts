@@ -67,18 +67,50 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
         { speaker: 'Ida', de: 'Stell sie bitte neben das Sofa.', es: 'Ponla al lado del sofá, por favor.' },
         { speaker: 'Ben', de: 'Und wo sind deine Bücher?', es: '¿Y dónde están tus libros?' },
         { speaker: 'Ida', de: 'Die liegen noch auf dem Boden, neben der Tür.', es: 'Aún están en el suelo, al lado de la puerta.' },
+        { speaker: 'Ben', de: 'Wem gehört die Gitarre?', es: '¿De quién es la guitarra?' },
+        { speaker: 'Ida', de: 'Meiner Schwester. Ich bringe sie ihr morgen.', es: 'De mi hermana. Se la llevo mañana.' },
         { speaker: 'Ben', de: 'Soll ich dir mit dem Regal helfen?', es: '¿Te ayudo con la estantería?' },
         { speaker: 'Ida', de: 'Ja, gern! Wir hängen es an die Wand.', es: '¡Sí, por favor! La colgamos en la pared.' }
       ]
     },
     checks: {
       0: {
-        question: 'Ich helfe ___ Freunden beim Umzug. (mis amigos)',
-        options: ['meinen', 'meine', 'meiner'],
-        answer: 'meinen',
-        explanation: 'helfen pide dativo. En plural el artículo acaba en -en y el sustantivo en -n: meinen Freunden.'
+        question: 'Ich kaufe dem Kind ein Eis. ¿Quién está en dativo?',
+        options: ['Ich', 'dem Kind', 'ein Eis'],
+        answer: 'dem Kind',
+        explanation: 'El niño recibe el helado. Lo que compras, ein Eis, va en acusativo.'
       },
       1: {
+        question: 'Ich schreibe ___ Lehrerin eine Nachricht. (die Lehrerin)',
+        options: ['die', 'dem', 'der'],
+        answer: 'der',
+        explanation: 'La profesora recibe el mensaje: dativo. En femenino, die pasa a der.'
+      },
+      2: {
+        question: 'Ich helfe ___ Freunden beim Umzug. (mis amigos)',
+        options: ['meine', 'meinen', 'meiner'],
+        answer: 'meinen',
+        explanation: 'helfen pide dativo. En plural el posesivo acaba en -en y el sustantivo en -n: meinen Freunden.'
+      },
+      3: {
+        question: 'Lukas hat Geburtstag. Ich schenke ___ ein Buch.',
+        options: ['ihn', 'ihr', 'ihm'],
+        answer: 'ihm',
+        explanation: 'A él, en dativo: ihm. ihn es acusativo, e ihr sería «a ella».'
+      },
+      4: {
+        question: 'Die Schuhe ___ mir sehr.',
+        options: ['gefallen', 'gefalle', 'gefällt'],
+        answer: 'gefallen',
+        explanation: 'Como en «me gustan los zapatos»: el sujeto son los zapatos, así que el verbo va en plural.'
+      },
+      5: {
+        question: 'Ich gehe heute ___ Post. (die Post)',
+        options: ['zum', 'zur', 'zu die'],
+        answer: 'zur',
+        explanation: 'zu pide dativo: die Post pasa a der Post, y zu + der = zur.'
+      },
+      6: {
         question: 'Das Bild hängt an ___ Wand. (die Wand)',
         options: ['der', 'die', 'den'],
         answer: 'der',
@@ -87,9 +119,9 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
     },
     sections: [
       {
-        title: '3. Poner y estar: las parejas de verbos',
+        title: '8. Poner y estar: las parejas de verbos',
         summary:
-          'El español usa «poner» y «estar» para todo. El alemán mira si el objeto queda de pie, tumbado o colgado. Los verbos de poner son regulares; los de estar, irregulares.',
+          'El español usa «poner» y «estar» para todo. El alemán mira si el objeto queda de pie, tumbado o colgado. Los verbos de poner son regulares y van con acusativo; los de estar son irregulares y van con dativo.',
         table: {
           title: 'Wohin? y Wo?',
           headers: ['Posición', 'Poner (Wohin? + Akk)', 'Estar (Wo? + Dat)'],
@@ -100,21 +132,30 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
             ['Sentado', 'setzen, hat gesetzt', 'sitzen, hat gesessen']
           ]
         },
+        bullets: [
+          'De pie van también las cosas con base o patas: botellas, platos, muebles, coches. Tumbado: papeles, ropa, el móvil.',
+          'En Suiza y el sur de Alemania se dice ist gestanden, ist gelegen e ist gesessen.'
+        ],
         examples: [
           { de: 'Ich stelle die Flasche auf den Tisch.', es: 'Pongo la botella en la mesa.' },
-          { de: 'Die Flasche steht auf dem Tisch.', es: 'La botella está en la mesa.' }
+          { de: 'Die Flasche steht auf dem Tisch.', es: 'La botella está en la mesa.' },
+          { de: 'Ich lege den Pass ins Regal. Jetzt liegt er im Regal.', es: 'Pongo el pasaporte en la estantería. Ahora está en la estantería.' },
+          { de: 'Sie hängt die Jacke an die Tür. Jetzt hängt die Jacke an der Tür.', es: 'Cuelga la chaqueta en la puerta. Ahora la chaqueta está colgada en la puerta.' },
+          { de: 'Er setzt das Kind auf den Stuhl. Jetzt sitzt es auf dem Stuhl.', es: 'Sienta al niño en la silla. Ahora está sentado en la silla.' }
         ],
         check: {
           question: 'Ich ___ das Buch auf den Tisch.',
-          options: ['lege', 'liege', 'stehe'],
+          options: ['liege', 'stehe', 'lege'],
           answer: 'lege',
           explanation: 'Haces algo con el libro y queda tumbado: legen, y después acusativo (auf den Tisch).'
         }
       }
     ],
     writingTask: {
-      prompt: 'Describe tu habitación en tres frases: dónde está cada cosa. Usa stehen, liegen o hängen.',
-      model: 'Der Schreibtisch steht am Fenster. Auf dem Tisch liegen meine Bücher. Über dem Bett hängt ein Bild.'
+      prompt:
+        'Describe tu habitación en tres frases, con stehen, liegen o hängen. Después escribe dos frases sobre tu familia o tus amigos con helfen, schenken o gehören y un posesivo.',
+      model:
+        'Der Schreibtisch steht am Fenster. Auf dem Tisch liegen meine Bücher. Über dem Bett hängt ein Bild. Das Bild gehört meiner Schwester. Ich helfe meinen Freunden oft beim Umzug.'
     }
   },
   'a2-u10': {

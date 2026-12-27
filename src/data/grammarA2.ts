@@ -50,54 +50,220 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
     id: 'a2-u9',
     code: 'U9',
     title: 'Dativo completo y Wechselpräpositionen',
-    subtitle: 'dem/der/dem/den + -n, mir/dir/ihm, im/ins/am/ans/zum/zur y stellen/stehen/legen/liegen',
+    subtitle: 'dem/der/den + -n, meinem/meiner/meinen, mir/dir/ihm, verbos con dativo, mit/bei/zu, Wo/Wohin y stellen/stehen',
     level: 'A1-A2',
     cefrLevel: 'A2',
     complete: true,
-    estimatedMin: 20,
-    tags: ['Dativ', 'Wechselpräpositionen', 'Wo/Wohin', 'Contracciones'],
+    estimatedMin: 35,
+    tags: ['Dativ', 'Posesivos', 'Wechselpräpositionen', 'Wo/Wohin', 'Contracciones'],
     recommendedDrillMode: 'cloze',
     sections: [
       {
-        title: '1. Artículos y pronombres en Dativo',
+        title: '1. Qué es el dativo y cuándo se usa',
         summary:
-          'En Dativo plural no solo cambia el artículo a "den", sino que el sustantivo añade una "-n" si no termina ya en -n o -s (den Kindern, den Freunden).',
+          'El dativo marca a la persona que recibe algo o a quien afecta la acción: el «le» o «a mi madre» del español, y el «to him» del inglés. Se pregunta con wem? (¿a quién?). Aparece en tres situaciones, y en esta unidad las ves una por una.',
         table: {
-          title: 'Dativo completo',
-          headers: ['Nominativo', 'Dativo', 'Español'],
+          title: 'Las tres situaciones',
+          headers: ['Situación', 'Ejemplo', 'Por qué'],
           rows: [
-            ['der / ein (masc.)', 'dem / einem', 'al / a un'],
-            ['die / eine (fem.)', 'der / einer', 'a la / a una'],
-            ['das / ein (neutro)', 'dem / einem', 'al / a un'],
-            ['die (plural)', 'den … -n', 'a los, a las'],
-            ['ich', 'mir', 'a mí'],
-            ['du', 'dir', 'a ti'],
-            ['er / es', 'ihm', 'a él'],
-            ['sie', 'ihr', 'a ella'],
-            ['wir', 'uns', 'a nosotros'],
-            ['ihr', 'euch', 'a vosotros'],
-            ['sie / Sie', 'ihnen / Ihnen', 'a ellos / a usted']
+            ['Alguien recibe algo', 'Ich gebe dem Kind einen Apfel.', 'El niño recibe la manzana'],
+            ['El verbo lo pide', 'Ich helfe dem Kind.', 'helfen va siempre con dativo'],
+            ['La preposición lo pide', 'Ich spiele mit dem Kind.', 'mit va siempre con dativo']
           ]
         },
         examples: [
-          { de: 'Ich gebe dem Kollegen die Unterlagen.', es: 'Le doy los documentos al compañero.' },
-          { de: 'Kannst du mir bitte helfen?', es: '¿Puedes ayudarme por favor?' }
+          {
+            de: 'Der Vater kauft der Tochter ein Fahrrad.',
+            es: 'El padre le compra una bici a la hija.',
+            highlight: 'Quién compra: der Vater (nominativo). Qué compra: ein Fahrrad (acusativo). Para quién: der Tochter (dativo).',
+            swiss: 'ein Velo'
+          },
+          { de: 'Wem gibst du den Schlüssel?', es: '¿A quién le das la llave?' },
+          { de: 'Ich gebe dem Nachbarn den Schlüssel.', es: 'Le doy la llave al vecino.' }
         ]
       },
       {
-        title: '2. Wechselpräpositionen, contracciones y verbos de posición',
+        title: '2. Los artículos en dativo',
         summary:
-          'Con in, an, auf, unter, über, vor, hinter, neben, zwischen: movimiento/destino (Wohin?) → Acusativo (stellen, legen, setzen). Posición fija (Wo?) → Dativo (stehen, liegen, sitzen). Contracciones: im (in+dem), ins (in+das), am (an+dem), ans (an+das), zum (zu+dem), zur (zu+der).',
+          'En acusativo solo cambiaba el masculino. En dativo cambian todos. Quédate con la última letra: -m en masculino y neutro, -r en femenino y -n en plural.',
+        table: {
+          title: 'El artículo en los tres casos',
+          headers: ['', 'Nom.', 'Acus.', 'Dativo'],
+          rows: [
+            ['Masc.', 'der / ein', 'den / einen', 'dem / einem'],
+            ['Fem.', 'die / eine', 'die / eine', 'der / einer'],
+            ['Neutro', 'das / ein', 'das / ein', 'dem / einem'],
+            ['Plural', 'die', 'die', 'den (+ -n)']
+          ]
+        },
+        bullets: [
+          'El plural añade una -n al sustantivo: die Kinder pasa a den Kindern, die Freunde a den Freunden.',
+          'No se añade si el plural ya acaba en -n o en -s: den Frauen, den Autos.',
+          'Ojo con der: der Frau no es masculino, es el femenino en dativo.',
+          'Unos pocos masculinos añaden -n o -en en singular, en acusativo y en dativo: dem Kollegen, dem Kunden, dem Nachbarn, dem Herrn, dem Studenten.'
+        ],
         examples: [
-          { de: 'Ich stelle die Tasche neben den Stuhl. (Wohin → Akk)', es: 'Pongo la bolsa junto a la silla.' },
-          { de: 'Die Tasche steht neben dem Stuhl. (Wo → Dat)', es: 'La bolsa está junto a la silla.' },
-          { de: 'Ich lege den Pass ins Regal. Er liegt jetzt im Regal.', es: 'Pongo el pasaporte en la estantería. Ahora está en la estantería.' }
+          { de: 'Ich schreibe dem Chef eine E-Mail.', es: 'Le escribo un correo al jefe.', highlight: 'Masculino: der Chef → dem Chef', swiss: 'ein E-Mail' },
+          { de: 'Er zeigt einer Touristin den Weg.', es: 'Le enseña el camino a una turista.', highlight: 'Femenino: eine Touristin → einer Touristin' },
+          { de: 'Wir helfen einem Kind.', es: 'Ayudamos a un niño.', highlight: 'Neutro: ein Kind → einem Kind' },
+          { de: 'Sie liest den Kindern ein Buch vor.', es: 'Les lee un libro a los niños.', highlight: 'Plural: die Kinder → den Kindern' },
+          { de: 'Ich gebe dem Kollegen die Unterlagen.', es: 'Le doy los documentos al compañero.', highlight: 'der Kollege es de los que añaden -n: dem Kollegen' }
+        ]
+      },
+      {
+        title: '3. Mi, tu, su: posesivos y kein en dativo',
+        summary:
+          'Los posesivos y kein llevan las mismas terminaciones que ein: -em, -er y -em. En plural, donde ein no existe, acaban en -en. Primero eliges la palabra según de quién es (mein, dein, sein…) y luego la terminación según el género de lo que va detrás.',
+        table: {
+          title: 'Posesivos en dativo',
+          headers: ['', 'Masc. y neutro', 'Fem.', 'Plural'],
+          rows: [
+            ['mein', 'meinem', 'meiner', 'meinen'],
+            ['dein', 'deinem', 'deiner', 'deinen'],
+            ['sein', 'seinem', 'seiner', 'seinen'],
+            ['ihr', 'ihrem', 'ihrer', 'ihren'],
+            ['unser', 'unserem', 'unserer', 'unseren'],
+            ['euer', 'eurem', 'eurer', 'euren'],
+            ['Ihr', 'Ihrem', 'Ihrer', 'Ihren'],
+            ['kein', 'keinem', 'keiner', 'keinen']
+          ]
+        },
+        bullets: [
+          'De quién es: mein (mi), dein (tu), sein (su, de él), ihr (su, de ella o de ellos), unser (nuestro), euer (vuestro) e Ihr (su, de usted). kein es «ningún».',
+          'En plural cambian dos cosas a la vez: meine Freunde pasa a meinen Freunden, con -en en el posesivo y -n en el sustantivo.',
+          'No confundas meinen Freund (a mi amigo, uno solo, acusativo) con meinen Freunden (a mis amigos, dativo plural). La -en del final lo aclara.',
+          'euer pierde una e al añadir la terminación: eurem, eurer, euren.'
+        ],
+        examples: [
+          { de: 'Ich schenke meinem Bruder ein Buch.', es: 'Le regalo un libro a mi hermano.', highlight: 'der Bruder → meinem Bruder' },
+          { de: 'Sie schreibt ihrer Mutter jeden Tag.', es: 'Le escribe a su madre todos los días.', highlight: 'die Mutter → ihrer Mutter' },
+          { de: 'Wir zeigen unseren Freunden die Stadt.', es: 'Les enseñamos la ciudad a nuestros amigos.', highlight: 'die Freunde → unseren Freunden' },
+          { de: 'Er wohnt noch bei seinen Eltern.', es: 'Todavía vive con sus padres.', highlight: 'die Eltern ya acaba en -n: no se añade otra' },
+          { de: 'Ich habe keinem Kollegen etwas gesagt.', es: 'No le he dicho nada a ningún compañero.' }
+        ]
+      },
+      {
+        title: '4. Me, te, le: los pronombres en dativo',
+        summary:
+          'Ya conoces los pronombres en acusativo (mich, dich, ihn). En español «me» y «te» sirven para todo, pero en alemán hay dos formas: Er sieht mich (me ve) y Er hilft mir (me ayuda). Solo uns y euch son iguales en los dos casos.',
+        table: {
+          title: 'Los pronombres en los tres casos',
+          headers: ['Nom.', 'Acus.', 'Dativo', 'Español'],
+          rows: [
+            ['ich', 'mich', 'mir', 'me'],
+            ['du', 'dich', 'dir', 'te'],
+            ['er', 'ihn', 'ihm', 'le (él)'],
+            ['sie (ella)', 'sie', 'ihr', 'le (ella)'],
+            ['es', 'es', 'ihm', 'le'],
+            ['wir', 'uns', 'uns', 'nos'],
+            ['ihr', 'euch', 'euch', 'os'],
+            ['sie (ellos)', 'sie', 'ihnen', 'les'],
+            ['Sie (usted)', 'Sie', 'Ihnen', 'le (usted)']
+          ]
+        },
+        bullets: [
+          'Las últimas letras se repiten: dem y ihm, der y ihr.',
+          'ihr puede ser «vosotros» (Ihr kommt), «a ella» (Ich helfe ihr) o «su» (ihr Bruder). Mira el verbo y lo que va detrás.'
+        ],
+        examples: [
+          { de: 'Kannst du mir bitte helfen?', es: '¿Puedes ayudarme, por favor?' },
+          { de: 'Ich schicke dir die Adresse.', es: 'Te mando la dirección.' },
+          { de: 'Das ist Paul. Ich kaufe ihm ein Geschenk.', es: 'Ese es Paul. Le compro un regalo.' },
+          { de: 'Meine Oma ist krank. Ich bringe ihr eine Suppe.', es: 'Mi abuela está enferma. Le llevo una sopa.' },
+          { de: 'Kann ich Ihnen helfen?', es: '¿Puedo ayudarle? (a usted)' }
+        ]
+      },
+      {
+        title: '5. Verbos que piden dativo',
+        summary:
+          'Algunos verbos van siempre con dativo aunque en español no se note. No hay regla: apréndelos con una frase. Otros, como geben o schenken, llevan dos objetos: la persona en dativo y la cosa en acusativo.',
+        table: {
+          title: 'Los más frecuentes',
+          headers: ['Verbo', 'Español', 'Ejemplo'],
+          rows: [
+            ['helfen', 'ayudar', 'Ich helfe dir.'],
+            ['danken', 'dar las gracias', 'Wir danken Ihnen.'],
+            ['antworten', 'responder', 'Er antwortet der Lehrerin.'],
+            ['gehören', 'pertenecer, ser de', 'Das Auto gehört meinem Vater.'],
+            ['gefallen', 'gustar', 'Die Wohnung gefällt mir.'],
+            ['schmecken', 'gustar (comida)', 'Der Käse schmeckt ihm.'],
+            ['passen', 'venir bien, quedar bien', 'Der Termin passt mir.'],
+            ['geben, schenken, zeigen, schicken', 'dar, regalar, enseñar, enviar', 'Sie zeigt uns das Haus.']
+          ]
+        },
+        bullets: [
+          'gefallen funciona como «gustar»: lo que gusta es el sujeto. Die Schuhe gefallen mir, con el verbo en plural.',
+          'Con dos sustantivos, primero la persona y luego la cosa: Ich gebe dem Kind das Buch.'
+        ],
+        examples: [
+          { de: 'Ich danke Ihnen für die Einladung.', es: 'Le doy las gracias por la invitación.' },
+          { de: 'Wem gehört dieser Koffer? Er gehört meiner Freundin.', es: '¿De quién es esta maleta? Es de mi amiga.' },
+          { de: 'Gefällt dir die Stadt?', es: '¿Te gusta la ciudad?' },
+          { de: 'Wir schenken unserem Lehrer eine Flasche Wein.', es: 'Le regalamos una botella de vino a nuestro profesor.', highlight: 'Persona en dativo: unserem Lehrer. Cosa en acusativo: eine Flasche Wein.' }
+        ]
+      },
+      {
+        title: '6. Preposiciones que siempre van con dativo',
+        summary:
+          'Con aus, bei, mit, nach, seit, von y zu va siempre dativo, haya movimiento o no. Cuatro combinaciones se juntan en una sola palabra: zum (zu + dem), zur (zu + der), beim (bei + dem) y vom (von + dem).',
+        table: {
+          title: 'Las siete preposiciones',
+          headers: ['Preposición', 'Español', 'Ejemplo'],
+          rows: [
+            ['aus', 'de (origen), de dentro de', 'aus der Schweiz'],
+            ['bei', 'en casa de, en (empresa), junto a', 'bei meiner Tante'],
+            ['mit', 'con, en (transporte)', 'mit dem Zug'],
+            ['nach', 'después de, a (ciudades)', 'nach dem Essen'],
+            ['seit', 'desde hace, desde', 'seit einem Jahr'],
+            ['von', 'de, desde', 'von meinem Chef'],
+            ['zu', 'a (personas y lugares)', 'zum Arzt, zur Post']
+          ]
+        },
+        examples: [
+          { de: 'Ich fahre mit dem Fahrrad zur Arbeit.', es: 'Voy al trabajo en bici.', highlight: 'zur = zu + der Arbeit', swiss: 'mit dem Velo' },
+          { de: 'Nach dem Kurs gehe ich zum Supermarkt.', es: 'Después del curso voy al supermercado.', highlight: 'zum = zu + dem Supermarkt' },
+          { de: 'Ich wohne seit einem Monat bei meinen Freunden.', es: 'Vivo en casa de mis amigos desde hace un mes.' },
+          { de: 'Sie kommt gerade vom Zahnarzt.', es: 'Ahora mismo viene del dentista.', highlight: 'vom = von + dem Zahnarzt' }
+        ]
+      },
+      {
+        title: '7. ¿Adónde o dónde? Preposiciones con dos casos',
+        summary:
+          'Nueve preposiciones de lugar cambian de caso según la pregunta. Si algo va hacia un sitio, preguntas wohin? (¿adónde?) y usas acusativo. Si ya está allí, preguntas wo? (¿dónde?) y usas dativo.',
+        table: {
+          title: 'Las nueve preposiciones',
+          headers: ['Preposición', 'Wohin? + acusativo', 'Wo? + dativo'],
+          rows: [
+            ['in (en, dentro de)', 'Ich gehe in die Küche.', 'Ich bin in der Küche.'],
+            ['an (en, junto a, tocando)', 'Ich gehe an die Tür.', 'Ich stehe an der Tür.'],
+            ['auf (sobre, encima de)', 'Ich lege es auf den Tisch.', 'Es liegt auf dem Tisch.'],
+            ['unter (debajo de)', 'Ich stelle sie unter das Bett.', 'Sie stehen unter dem Bett.'],
+            ['über (por encima de)', 'Ich hänge es über das Sofa.', 'Es hängt über dem Sofa.'],
+            ['vor (delante de)', 'Ich stelle es vor das Haus.', 'Es steht vor dem Haus.'],
+            ['hinter (detrás de)', 'Ich gehe hinter das Haus.', 'Ich bin hinter dem Haus.'],
+            ['neben (al lado de)', 'Ich setze mich neben den Mann.', 'Ich sitze neben dem Mann.'],
+            ['zwischen (entre)', 'Ich stelle ihn zwischen die Stühle.', 'Er steht zwischen den Stühlen.']
+          ]
+        },
+        bullets: [
+          'Con el artículo se juntan casi siempre: im (in + dem), ins (in + das), am (an + dem) y ans (an + das).',
+          'Lo que cuenta es el destino, no el movimiento. Ich laufe im Park va con dativo: corres, pero sin salir del parque.'
+        ],
+        examples: [
+          { de: 'Ich stelle die Tasche neben den Stuhl.', es: 'Pongo la bolsa junto a la silla.', highlight: 'Wohin? Acusativo: den Stuhl' },
+          { de: 'Die Tasche steht neben dem Stuhl.', es: 'La bolsa está junto a la silla.', highlight: 'Wo? Dativo: dem Stuhl' },
+          { de: 'Am Samstag gehen wir ins Kino.', es: 'El sábado vamos al cine.', highlight: 'Wohin? ins = in + das Kino' },
+          { de: 'Wir sind schon im Kino.', es: 'Ya estamos en el cine.', highlight: 'Wo? im = in + dem Kino' },
+          { de: 'Die Kinder spielen hinter dem Haus.', es: 'Los niños juegan detrás de la casa.', highlight: 'Se mueven, pero no cambian de sitio: Wo?' }
         ]
       }
     ],
     commonErrors: [
-      { wrong: 'Das Bild hängt an die Wand.', right: 'Das Bild hängt an der Wand.', tip: 'hängen (estar colgado = Wo?) rige Dativo.' },
-      { wrong: 'Ich helfe den Kinder.', right: 'Ich helfe den Kindern.', tip: 'En Dativo plural, el sustantivo añade -n (den Kindern).' }
+      { wrong: 'Das Bild hängt an die Wand.', right: 'Das Bild hängt an der Wand.', tip: 'Ya está colgado: Wo? pide dativo.' },
+      { wrong: 'Ich helfe den Kinder.', right: 'Ich helfe den Kindern.', tip: 'En dativo plural, el sustantivo añade -n.' },
+      { wrong: 'Ich helfe meine Freunde.', right: 'Ich helfe meinen Freunden.', tip: 'helfen pide dativo: cambian el posesivo y el sustantivo.' },
+      { wrong: 'Kannst du mich helfen?', right: 'Kannst du mir helfen?', tip: '«Ayúdame» parece acusativo, pero helfen va con mir.' },
+      { wrong: 'Ich gehe zu der Arzt.', right: 'Ich gehe zum Arzt.', tip: 'zu + dativo: der Arzt pasa a dem, y zu + dem = zum.' }
     ]
   },
   {
