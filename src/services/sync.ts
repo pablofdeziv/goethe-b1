@@ -1,7 +1,7 @@
 import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 import { getFirebaseDb } from './firebase';
 import { DEFAULT_GEMINI_MODEL, resolveGeminiModel } from './geminiModels';
-import { recordedDays } from './studySchedule';
+import { recordedDays, restoreRhythm } from './studySchedule';
 import type {
   ManualTime,
   UserPersistedState,
@@ -110,7 +110,10 @@ export function loadLocalState(): UserPersistedState {
       aiArticleDrills: Array.isArray(parsed.aiArticleDrills) ? parsed.aiArticleDrills : []
     };
     // Desde aquí los días solo se añaden con una sesión en marcha.
-    return { ...merged, studyDays: Array.from(new Set(recordedDays({ ...merged, studyDays: parsed.studyDays }))).sort() };
+    return restoreRhythm({
+      ...merged,
+      studyDays: Array.from(new Set(recordedDays({ ...merged, studyDays: parsed.studyDays }))).sort()
+    });
   } catch {
     return defaults;
   }
@@ -295,7 +298,7 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
           ? remote.todayReviewed
           : 0;
 
-  return {
+  return restoreRhythm({
     version: 1,
     updatedAt: Math.max(local.updatedAt, remote.updatedAt),
     streakDays:
@@ -334,7 +337,7 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     talkLog: dedupeById(older.talkLog || [], newer.talkLog || []),
     drillSeen: mergeSeen(local.drillSeen, remote.drillSeen),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
-  };
+  });
 }
 
 function sanitizeForFirestore(state: UserPersistedState): UserPersistedState {

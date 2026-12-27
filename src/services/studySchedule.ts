@@ -4,6 +4,10 @@ import { toISODate, todayISODate } from './sync';
 const DAY_MS = 86_400_000;
 /** Marca en el registro del día: se decidió estudiar aunque tocaba descanso. */
 export const EXTRA_SESSION = 'extra';
+/** Marca en el registro del día: la sesión se pasó al día siguiente. */
+export const POSTPONED_SESSION = 'postponed';
+const DAY_MARKERS = [EXTRA_SESSION, POSTPONED_SESSION];
+export const isDayMarker = (id: string) => DAY_MARKERS.includes(id);
 
 export const WEEKDAYS = [
   { id: 1, short: 'L', name: 'lunes' },
@@ -59,11 +63,11 @@ export function nextSchedule(
   prev: StudyPlan | undefined,
   schedule: StudySchedule,
   today = todayISODate()
-): Pick<StudyPlan, 'schedule' | 'scheduleSince'> {
+): Pick<StudyPlan, 'schedule' | 'scheduleSince' | 'fixedRhythm'> {
   const unchanged = prev && prev.examDate > today && sameSchedule(scheduleOf(prev), schedule);
   return unchanged
-    ? { schedule: scheduleOf(prev), scheduleSince: scheduleSince(prev) }
-    : { schedule, scheduleSince: today };
+    ? { schedule: scheduleOf(prev), scheduleSince: scheduleSince(prev), fixedRhythm: true }
+    : { schedule, scheduleSince: today, fixedRhythm: true };
 }
 
 export function sessionsPerWeek(schedule: StudySchedule): number {
@@ -100,7 +104,7 @@ export function countSessions(plan: StudyPlan, state: UserPersistedState, today 
     return Math.min(thisWeek, pending) + Math.round(((daysLeft - thisWeek) * schedule.perWeek) / 7);
   }
   let count = 0;
-  for (let i = 0; i < daysLeft; i += 1) if (isScheduled(schedule, addDays(today, i))) count += 1;
+  for (let i = 0; i < daysLeft; i += 1) if (isDue(state, addDays(today, i))) count += 1;
   return count;
 }
 
@@ -110,7 +114,7 @@ export const MIN_DAY_SECONDS = 10 * 60;
 /** Días deducidos de lo ya hecho, para los datos de antes de llevar la cuenta de los días. */
 function inferredDays(state: UserPersistedState): string[] {
   const logged = Object.entries(state.dailyLog || {})
-    .filter(([, ids]) => ids.some((id) => id !== EXTRA_SESSION))
+    .filter(([, ids]) => ids.some((id) => !isDayMarker(id)))
     .map(([day]) => day);
   const times = [
     ...Object.values(state.srsStates).map((s) => s.lastReviewedAt),
@@ -152,6 +156,40 @@ function studiedThisWeek(state: UserPersistedState, today: string): number {
   return Array.from(studiedDays(state, today)).filter((day) => day >= monday && day < today).length;
 }
 
+export function isPostponed(state: UserPersistedState, day: string): boolean {
+  const log = state.dailyLog?.[day] || [];
+  return log.includes(POSTPONED_SESSION) && !log.includes(EXTRA_SESSION);
+}
+
+/** Si ese día toca sesión, contando la que se aplazó del día anterior. El resto de días no se mueve. */
+export function isDue(state: UserPersistedState, day: string): boolean {
+  if (isScheduled(scheduleOf(state.studyPlan), day)) return !isPostponed(state, day);
+  const previous = addDays(day, -1);
+  return isPostponed(state, previous) && !studiedDays(state, previous).has(previous);
+}
+
+/**
+ * Antes, estudiar un día de descanso o aplazar una sesión cambiaba los días alternos desde entonces.
+ * Vuelve a contar desde el estudio anterior a esos cambios, una sola vez por plan.
+ */
+export function restoreRhythm(state: UserPersistedState): UserPersistedState {
+  const plan = state.studyPlan;
+  if (!plan || plan.fixedRhythm) return state;
+  if (plan.schedule?.kind !== 'alternate') return { ...state, studyPlan: { ...plan, fixedRhythm: true } };
+  let start = plan.schedule.startDate;
+  const earlier = Array.from(studiedDays(state)).filter((day) => day < start).sort().reverse();
+  for (const day of earlier) {
+    const gap = daysUntil(start, day);
+    if (gap > 7 || gap % 2 === 0) break;
+    start = day;
+  }
+  if (start === plan.schedule.startDate) return { ...state, studyPlan: { ...plan, fixedRhythm: true } };
+  return {
+    ...state,
+    studyPlan: { ...plan, schedule: { kind: 'alternate', startDate: start }, scheduleSince: start, fixedRhythm: true }
+  };
+}
+
 export type TodayStatus = { rest: false } | { rest: true; nextDate: string };
 
 export function todayStatus(state: UserPersistedState, today = todayISODate()): TodayStatus {
@@ -161,19 +199,20 @@ export function todayStatus(state: UserPersistedState, today = todayISODate()): 
     if (studiedThisWeek(state, today) < schedule.perWeek) return { rest: false };
     return { rest: true, nextDate: addDays(today, 7 - daysSinceMonday(today)) };
   }
-  if (isScheduled(schedule, today)) return { rest: false };
+  if (isDue(state, today)) return { rest: false };
   let nextDate = addDays(today, 1);
-  while (!isScheduled(schedule, nextDate)) nextDate = addDays(nextDate, 1);
+  while (!isDue(state, nextDate)) nextDate = addDays(nextDate, 1);
   return { rest: true, nextDate };
 }
 
-/** La racha sigue viva si entre la última sesión y hoy no se ha saltado ningún día previsto. */
+/** La racha sigue viva si no se ha saltado ningún día previsto, o solo uno y hoy, que no toca, se puede recuperar. */
 export function keepsStreak(lastStudyDate: string, plan?: StudyPlan, today = todayISODate()): boolean {
   if (!lastStudyDate) return false;
   const gap = daysUntil(today, lastStudyDate);
   if (gap < 0 || gap > 7) return false;
   const schedule = scheduleOf(plan);
   if (schedule.kind === 'flexible') return true;
-  for (let i = 1; i < gap; i += 1) if (isScheduled(schedule, addDays(lastStudyDate, i))) return false;
-  return true;
+  let skipped = 0;
+  for (let i = 1; i < gap; i += 1) if (isScheduled(schedule, addDays(lastStudyDate, i))) skipped += 1;
+  return skipped === 0 || (skipped === 1 && !isScheduled(schedule, today));
 }

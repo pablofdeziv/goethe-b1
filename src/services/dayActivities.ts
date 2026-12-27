@@ -1,6 +1,6 @@
 import { COURSE_UNITS } from '../data/units';
 import type { UserPersistedState } from '../types';
-import { EXTRA_SESSION } from './studySchedule';
+import { isDayMarker } from './studySchedule';
 import { toISODate } from './sync';
 import { completedDate, reviewTaskId } from './unitReview';
 
@@ -40,7 +40,7 @@ export function dayActivities(state: UserPersistedState, day: string): string[] 
     result.push(TASK_LABELS.cards);
   }
   log.forEach((id) => {
-    if (id === EXTRA_SESSION || attempts.some((a) => a.module === id)) return;
+    if (isDayMarker(id) || attempts.some((a) => a.module === id)) return;
     if (TASK_LABELS[id]) result.push(TASK_LABELS[id]);
   });
   return Array.from(new Set(result));

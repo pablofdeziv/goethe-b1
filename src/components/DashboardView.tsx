@@ -5,7 +5,7 @@ import { COURSE_UNITS } from '../data/units';
 import { isUnitSkipped } from '../services/placement';
 import { pendingUnits } from '../services/studyPlan';
 import { todayISODate } from '../services/sync';
-import { EXTRA_SESSION, addDays, daysUntil, keepsStreak, scheduleOf, toDate, todayStatus } from '../services/studySchedule';
+import { EXTRA_SESSION, POSTPONED_SESSION, addDays, daysUntil, isDayMarker, isScheduled, keepsStreak, scheduleOf, toDate, todayStatus } from '../services/studySchedule';
 import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
 import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onReview }: Props) {
-  const { state, dueCards, dueErrors, todayPlan, togglePlanTask, setStudyPlan, showToast, resolveError, deleteError, convertErrorToCard } =
+  const { state, dueCards, dueErrors, todayPlan, togglePlanTask, showToast, resolveError, deleteError, convertErrorToCard } =
     useAppStore();
 
   const [session, setSession] = useState<'express' | 'errors' | null>(null);
@@ -90,15 +90,10 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
       ? 'mañana'
       : nextDate && `el ${toDate(nextDate).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}`;
 
-  // Con días alternos, adelantar o aplazar mueve también las sesiones siguientes.
-  const moveAlternate = (startDate: string) =>
-    setStudyPlan({ ...state.studyPlan!, schedule: { kind: 'alternate', startDate } });
-  const studyToday = () => {
-    if (schedule.kind === 'alternate') moveAlternate(today);
-    else togglePlanTask(EXTRA_SESSION);
-  };
+  // Estudiar un día de más o aplazar una sesión no mueve las siguientes.
+  const studyToday = () => togglePlanTask(EXTRA_SESSION);
   const postpone = () => {
-    moveAlternate(addDays(today, 1));
+    togglePlanTask(POSTPONED_SESSION);
     showToast('Sesión pasada a mañana');
   };
 
@@ -143,6 +138,13 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
     done: false
   });
   const tasks = planActive ? todayPlan : suggestion;
+  // Solo la sesión que toca hoy: la que ya viene de ayer no se vuelve a aplazar.
+  const canPostpone =
+    planActive &&
+    schedule.kind === 'alternate' &&
+    isScheduled(schedule, today) &&
+    !state.dailyLog?.[today]?.some(isDayMarker) &&
+    !tasks.some((t) => t.done);
   const nextTask = tasks.find((t) => !t.done);
   const minutesLeft = tasks.reduce((sum, t) => sum + (t.done ? 0 : t.minutes), 0);
 
@@ -228,7 +230,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
               <Zap className="w-5 h-5" />
               {restDay ? 'Solo 5 minutos' : 'Solo tengo 5 minutos'}
             </button>
-            {planActive && !restDay && schedule.kind === 'alternate' && !tasks.some((t) => t.done) && (
+            {canPostpone && (
               <button onClick={postpone} className="block min-h-[44px] font-semibold underline underline-offset-4">
                 Hoy no puedo, pasarla a mañana
               </button>

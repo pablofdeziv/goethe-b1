@@ -4,7 +4,7 @@ import { useAppStore } from '../store/useAppStore';
 import { ManualTimeEditor } from './ManualTimeEditor';
 import { dayActivities } from '../services/dayActivities';
 import { dayMarks, type DayMark } from '../services/dayMarks';
-import { WEEKDAYS, addDays, isScheduled, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate } from '../services/studySchedule';
+import { WEEKDAYS, addDays, isDue, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate } from '../services/studySchedule';
 import { formatDuration, mondayOf, studyStats, type StudyWeek } from '../services/studyStats';
 import { todayISODate } from '../services/sync';
 
@@ -90,7 +90,7 @@ export function ProgressView({ onBack }: { onBack: () => void }) {
   const schedule = scheduleOf(plan);
   // Con días sueltos por semana no hay fechas previstas que señalar.
   const isPlanned = (day: string) =>
-    Boolean(plan) && schedule.kind !== 'flexible' && day >= today && day < plan!.examDate && isScheduled(schedule, day);
+    Boolean(plan) && schedule.kind !== 'flexible' && day >= today && day < plan!.examDate && isDue(state, day);
 
   const firstDay = [...stats.days, ...timedDays(state, today), addDays(today, -31)].sort()[0];
   const lastMonth = monthOf(plan && plan.examDate > today ? plan.examDate : today);

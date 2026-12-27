@@ -1,5 +1,5 @@
 import type { UserPersistedState } from '../types';
-import { addDays, isScheduled, scheduleOf, scheduleSince } from './studySchedule';
+import { addDays, isPostponed, isScheduled, scheduleOf, scheduleSince } from './studySchedule';
 import { mondayOf } from './studyStats';
 import { toISODate, todayISODate } from './sync';
 
@@ -13,6 +13,7 @@ export type DayMark =
 
 /**
  * Compara los días previstos con los estudiados. Cada día de más compensa uno solo, y de la misma semana.
+ * Una sesión aplazada del domingo también se compensa el lunes.
  * Solo mira desde que vale el horario actual: de los anteriores no se guarda qué días tocaban.
  */
 export function dayMarks(state: UserPersistedState, studied: Set<string>, today = todayISODate()): Map<string, DayMark> {
@@ -33,7 +34,7 @@ export function dayMarks(state: UserPersistedState, studied: Set<string>, today 
 
   for (let day = since > resetDay ? since : resetDay; day <= today && day < plan.examDate; day = addDays(day, 1)) {
     if (day === mondayOf(day)) {
-      missed = [];
+      missed = missed.filter((d) => d === addDays(day, -1) && isPostponed(state, d));
       spare = [];
     }
     const done = studied.has(day);

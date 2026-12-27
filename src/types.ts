@@ -118,6 +118,8 @@ export interface StudyPlan {
   schedule?: StudySchedule;
   /** Día desde el que vale `schedule`. Sin valor en los planes antiguos. */
   scheduleSince?: string;
+  /** Falta en los planes de cuando adelantar o aplazar movía los días alternos. */
+  fixedRhythm?: true;
   startLevel: StartLevel;
   /** Día en que se eligió otro nivel: las horas anteriores ya van incluidas en él. */
   levelSince?: string;

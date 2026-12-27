@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAppStore } from '../../store/useAppStore';
 import { activePlacement, placementLevel } from '../../services/placement';
 import { SEVILLA_SESSIONS, forecastPlan, type PlanVerdict, type UnitPace } from '../../services/studyPlan';
-import { WEEKDAYS, addDays, daysUntil, describeSchedule, scheduleOf, sessionsPerWeek, todayStatus } from '../../services/studySchedule';
+import { WEEKDAYS, addDays, daysUntil, describeSchedule, isScheduled, scheduleOf, sessionsPerWeek } from '../../services/studySchedule';
 import { formatDuration } from '../../services/studyStats';
 import { todayISODate } from '../../services/sync';
 import type { StartLevel, StudySchedule, UnitLevelResult } from '../../types';
@@ -135,7 +135,7 @@ export function PlanForm({ onDone, onOpenPlacement }: { onDone: () => void; onOp
   );
   const saved = scheduleOf(plan);
   const [kind, setKind] = useState<StudySchedule['kind']>(saved.kind);
-  const [startsToday, setStartsToday] = useState(saved.kind !== 'alternate' || !todayStatus(state).rest);
+  const [startsToday, setStartsToday] = useState(saved.kind !== 'alternate' || isScheduled(saved, today));
   const [weekdays, setWeekdays] = useState<number[]>(saved.kind === 'weekdays' ? saved.days : []);
   const [perWeek, setPerWeek] = useState(saved.kind === 'flexible' ? saved.perWeek : 3);
 
