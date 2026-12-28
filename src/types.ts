@@ -7,6 +7,7 @@ export type TabId =
   | 'simulator'
   | 'dictation'
   | 'talk'
+  | 'comprehension'
   | 'speaking'
   | 'writing'
   | 'swiss'
@@ -133,6 +134,8 @@ export type PlanTarget =
   | { view: 'unit'; unitId: string }
   /** Práctica de conversación de una unidad; la corta es para sesiones con poco tiempo. */
   | { view: 'talk'; unitId: string; short: boolean }
+  /** Lectura o audio con preguntas de examen. */
+  | { view: 'comprehension'; exerciseId: string }
   /** Repaso de una unidad o, sin `unitId`, el que mezcla varias. */
   | { view: 'review'; unitId?: string };
 
@@ -319,6 +322,54 @@ export interface TalkRecord {
   /** Unidad y día: si se repite el mismo día, manda la última. */
   id: string;
   unitId: string;
+  day: string; // YYYY-MM-DD
+  ok: number;
+  total: number;
+}
+
+// --- Lecturas y audios por unidad ---
+
+export interface ComprehensionItem {
+  /** `choice`: botones cortos en fila (Richtig/Falsch, letras, nombres); `list`: frases a), b), c). */
+  kind: 'choice' | 'list';
+  /** Vacía cuando la pregunta es la misma para todo el ejercicio. */
+  question: string;
+  options: string[];
+  answer: string;
+  /** Trozo literal del texto o del audio que da la respuesta. Falta si ningún anuncio sirve. */
+  quote?: string;
+  /** Explicación en español. */
+  why: string;
+}
+
+/** Un texto, anuncio, opinión o audio, con sus preguntas si no son comunes a todo el ejercicio. */
+export interface ComprehensionBlock {
+  label?: string;
+  title?: string;
+  text?: string;
+  lines?: AudioLine[];
+  items?: ComprehensionItem[];
+}
+
+export interface ComprehensionExercise {
+  id: string;
+  unitId: string;
+  skill: 'lesen' | 'hoeren';
+  /** Parte del examen que imita. */
+  part: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  /** Pregunta común, en las opiniones de Lesen Teil 4. */
+  question?: string;
+  blocks: ComprehensionBlock[];
+  items: ComprehensionItem[];
+  words: [de: string, es: string][];
+}
+
+/** Lectura o audio terminado. */
+export interface ComprehensionRecord {
+  /** Ejercicio y día: si se repite el mismo día, manda el último. */
+  id: string;
+  exerciseId: string;
   day: string; // YYYY-MM-DD
   ok: number;
   total: number;
@@ -632,6 +683,7 @@ export interface UserPersistedState {
   placement?: PlacementResult;
   unitReviews?: UnitReview[];
   talkLog?: TalkRecord[];
+  comprehensionLog?: ComprehensionRecord[];
   /** Última vez que salió cada ejercicio de una unidad, para que los repasos traigan otros. */
   drillSeen?: Record<string, number>;
 }

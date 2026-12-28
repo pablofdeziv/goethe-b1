@@ -70,7 +70,7 @@ const BY_UNIT: Record<string, Row[]> = {
     write('G', 'Escribe el participio de «kaufen»', 'Wir haben ein Sofa ___.', 'gekauft', 'Regular: ge- + kauf + -t.'),
     write('G', 'Escribe el participio de «trinken»', 'Ich habe zu viel Kaffee ___.', 'getrunken', 'Irregular, con cambio de vocal: getrunken. En inglés pasa igual: drink, drunk.'),
     write('G', 'Escribe el auxiliar correcto', 'Meine Eltern ___ gestern gekommen.', 'sind', 'kommen es movimiento, así que va con sein.'),
-    order('¿Te apetece ir al cine esta noche?', 'Hast|du|Lust,|heute Abend|ins Kino|zu gehen?', 'Lust haben + zu + infinitivo al final.'),
+    order('¿Te apetece ir al cine esta noche?', 'Hast|du|Lust,|heute Abend|ins Kino|zu gehen?', 'Lust haben + zu + infinitivo al final.', 'Hast|du|heute Abend|Lust,|ins Kino|zu gehen?'),
     pick('E', 'Elige el final correcto', 'Sie kommt nicht, weil sie ihr Kind ___.', 'abholen muss', ['muss abholen', 'abholt muss'], 'Con weil, primero el infinitivo y al final el modal conjugado.'),
     hunt('G', 'Er *hat heute früh aufgestanden.', 'ist', 'Er ist heute früh aufgestanden.', 'aufstehen es un cambio de estado: ist aufgestanden.')
   ],
@@ -128,7 +128,7 @@ const BY_UNIT: Record<string, Row[]> = {
   ],
   'a2-u14': [
     write('E', 'Completa: aunque', '___ es spät ist, arbeitet sie noch.', 'Obwohl', 'Verbo al final (ist) y contraste: obwohl.', ['Auch wenn']),
-    write('E', 'Completa: sin embargo, aun así', 'Es ist teuer. ___ kaufe ich es.', 'Trotzdem', 'Va en posición 1 y el verbo detrás: trotzdem.', ['Dennoch']),
+    write('E', 'Completa: aun así', 'Es ist teuer. ___ kaufe ich es.', 'Trotzdem', 'Va en posición 1 y el verbo detrás: trotzdem.', ['Dennoch']),
     write('E', 'Completa: hasta que', 'Ich warte hier, ___ du zurückkommst.', 'bis', 'bis es «hasta que» y manda el verbo al final.'),
     write('G', 'Escribe la palabra: de qué', '___ sprecht ihr gerade? (sprechen über)', 'Worüber', 'Para cosas, wo(r) + preposición: worüber.'),
     order('Mañana voy a Ginebra en tren.', 'Ich|fahre|morgen|mit dem Zug|nach Genf.', 'Cuándo, cómo y dónde: el lugar al final.'),
@@ -147,7 +147,7 @@ const BY_UNIT: Record<string, Row[]> = {
     write('T', 'Escribe «kommen» en Präteritum', 'Der Brief ___ erst nach zwei Wochen an.', 'kam', 'Irregular: kam, sin terminación con er.'),
     write('T', 'Escribe el auxiliar', 'Nachdem wir gegessen ___, gingen wir spazieren.', 'hatten', 'Lo primero que pasó va en Plusquamperfekt: gegessen hatten.'),
     write('T', 'Escribe «arbeiten» en Präteritum', 'Früher ___ meine Mutter in einer Bank.', 'arbeitete', 'Raíz en -t: se añade -e- antes de -te.'),
-    rewrite('E', 'Une las frases con «sodass»', 'Der Film war langweilig. Ich bin eingeschlafen.', 'Der Film war langweilig, sodass ich eingeschlafen bin.', 'sodass es subordinante: el auxiliar cierra la frase.', ['Der Film war langweilig, so dass ich eingeschlafen bin.'])
+    rewrite('E', 'Une las frases con «sodass»', 'Der Film war langweilig. Ich bin eingeschlafen.', 'Der Film war langweilig, sodass ich eingeschlafen bin.', 'sodass es subordinante: el auxiliar cierra la frase.', ['Der Film war langweilig, so dass ich eingeschlafen bin.', 'Der Film war so langweilig, dass ich eingeschlafen bin.'])
   ],
   u17: [
     write('G', 'Escribe el relativo', 'Der Kurs, ___ ich besuche, ist kostenlos.', 'den', 'ich besuche den Kurs: acusativo masculino.', ['welchen']),
@@ -164,8 +164,8 @@ const BY_UNIT: Record<string, Row[]> = {
   ],
   u19: [
     write('G', 'Escribe «haben» en Konjunktiv II', 'Wenn ich mehr Geld ___, würde ich mehr reisen.', 'hätte', 'haben tiene forma propia: ich hätte.'),
-    write('G', 'Escribe «sein» en Konjunktiv II', 'Es ___ schön, wenn du mitkommst.', 'wäre', 'sein tiene forma propia: es wäre.'),
-    rewrite('E', 'Une las frases con «um … zu»', 'Ich spare Geld. Ich will ein Auto kaufen.', 'Ich spare Geld, um ein Auto zu kaufen.', 'Mismo sujeto: um … zu + infinitivo, y el modal «will» desaparece.', ['Um ein Auto zu kaufen, spare ich Geld.', 'Ich spare Geld, um ein Auto kaufen zu können.', 'Ich spare Geld, um mir ein Auto zu kaufen.']),
+    write('G', 'Escribe «sein» en Konjunktiv II', 'Es ___ schön, wenn du mitkommen könntest.', 'wäre', 'sein tiene forma propia: es wäre.'),
+    rewrite('E', 'Une las frases con «um … zu»', 'Ich spare Geld. Ich will ein Auto kaufen.', 'Ich spare Geld, um ein Auto zu kaufen.', 'Mismo sujeto: um … zu + infinitivo, y el modal «will» desaparece.', ['Um ein Auto zu kaufen, spare ich Geld.', 'Ich spare Geld, um ein Auto kaufen zu können.', 'Ich spare Geld, um mir ein Auto zu kaufen.', 'Ich spare Geld, um mir ein Auto kaufen zu können.']),
     pick('G', 'Elige el auxiliar', 'Mit dem Taxi ___ wir pünktlich gekommen.', 'wären', ['hätten', 'würden'], 'kommen va con sein: wären … gekommen.')
   ],
   u20: [
@@ -176,7 +176,7 @@ const BY_UNIT: Record<string, Row[]> = {
   ],
   u21: [
     write('G', 'Completa la relativa', 'Das ist alles, ___ ich brauche.', 'was', 'Después de alles, etwas y nichts va was.'),
-    write('G', 'Escribe la preposición y el relativo: warten auf', 'Der Zug, ___ wir warten, hat Verspätung.', 'auf den', 'warten auf + acusativo: der Zug, auf den.'),
+    write('G', 'Escribe la preposición y el relativo: warten auf', 'Der Zug, ___ wir warten, hat Verspätung.', 'auf den', 'warten auf + acusativo: der Zug, auf den.', ['auf welchen']),
     rewrite('E', 'Hazla indirecta. Empieza por «Weißt du, …»', 'Wo ist der Schlüssel?', 'Weißt du, wo der Schlüssel ist?', 'Pregunta indirecta: el verbo pasa al final.'),
     pick('G', 'El agua que está hirviendo', 'Vorsicht mit dem ___ Wasser!', 'kochenden', ['gekochten', 'kochen'], 'Acción en curso: infinitivo + -d, y la terminación del adjetivo.')
   ],

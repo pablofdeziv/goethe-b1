@@ -2,6 +2,7 @@ import { COURSE_UNITS } from '../data/units';
 import type { CourseUnit, ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPlan, UserPersistedState } from '../types';
 import { countSessions, daysUntil, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
+import { COMPREHENSION_TASK_ID, comprehensionDetail, comprehensionMinutes, pickComprehension, waitingComprehension } from './comprehension';
 import { activePlacement, unitPlacement } from './placement';
 import { TALK_SHORT_MINUTES, TALK_TASK_ID, pickTalkUnit, talkLesson, talkMinutes } from './talk';
 import { MIXED_TASK_ID, completedDate, daysSinceMixed, dueUnits, mixedUnits, reviewTaskId } from './unitReview';
@@ -245,6 +246,12 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
   let freeSession = false;
   let examModule: ExamAttempt['module'] | null = null;
   const unitsToday: string[] = [];
+  // Tras un tiempo sin lectura ni audio se le guarda sitio, junto a la conversación corta: el repaso que no quepa
+  // pasa a la próxima sesión.
+  const waiting = waitingComprehension(state, today);
+  const reserved = waiting ? comprehensionMinutes(waiting) + TALK_SHORT_MINUTES : 0;
+  const mixedFits = () =>
+    sinceMixed >= mixedEvery && left >= REVIEW_MINUTES && (left < reserved || left >= reserved + REVIEW_MINUTES);
   const addMixed = () => {
     mixedToday = true;
     add(MIXED_TASK_ID, 'Repaso mezclado', 'Frases de varias unidades, para no confundirlas', REVIEW_MINUTES, { view: 'review' });
@@ -267,7 +274,7 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
       unitPlacement(state, unit.id) === 'review' ? KNOWN_UNIT_MINUTES : Math.min(left >= 30 ? 30 : 25, unit.estimatedMin + 5);
     // El mezclado va en las sesiones sin unidad nueva, también en las de escritura en las que no cabe.
     const noUnit = freeSession || (writingToday && left < unitMinutes(doneToday[0] || pending[0]));
-    if (noUnit && sinceMixed >= mixedEvery && left >= REVIEW_MINUTES) addMixed();
+    if (noUnit && mixedFits()) addMixed();
     const units = [...doneToday, ...pending].slice(0, Math.max(newUnits, doneToday.length));
     units.forEach((unit) => {
       const review = unitPlacement(state, unit.id) === 'review';
@@ -316,12 +323,14 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
   const due = dueUnits(state, today).filter((id) => !inMixed.includes(id));
   // La que se ha repasado hoy desde el curso cuenta aunque no fuera la primera.
   const reviewIds = Array.from(new Set([...due.filter((id) => log.includes(reviewTaskId(id))), ...due]));
+  const keepRoom = reserved > 0 && !examModule && left >= reserved;
+  const reviewRoom = keepRoom ? left - reserved : left;
   // Sin unidad nueva caben dos, para que no se acumulen.
-  const reviewsToday = reviewIds.slice(0, Math.min(freeSession ? 2 : 1, Math.max(0, Math.floor(left / REVIEW_MINUTES))));
+  const reviewsToday = reviewIds.slice(0, Math.min(freeSession ? 2 : 1, Math.max(0, Math.floor(reviewRoom / REVIEW_MINUTES))));
 
   // 5. Hablar, en todas las sesiones: entera si cabe con los repasos y, si no, la corta. Los días de simulacro, solo si sobra tiempo.
   const talkUnit = pickTalkUnit(state, unitsToday, today);
-  const short = left - reviewsToday.length * REVIEW_MINUTES < talkMinutes(talkUnit);
+  const short = left - reviewsToday.length * REVIEW_MINUTES - (keepRoom ? reserved - TALK_SHORT_MINUTES : 0) < talkMinutes(talkUnit);
   if (examModule !== 'sprechen' && (!examModule || left >= TALK_SHORT_MINUTES)) {
     const { goal, unitId } = talkLesson(talkUnit);
     const code = COURSE_UNITS.find((u) => u.id === unitId)!.code;
@@ -345,7 +354,19 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
     );
   });
 
-  // 6. El resto del tiempo rota entre destrezas para no dejar ninguna atrás.
+  // 6. Una lectura o un audio de lo ya visto, solo si cabe, para no alargar la sesión.
+  const comprehension = pickComprehension(state, unitsToday, today);
+  if (comprehension && left >= comprehensionMinutes(comprehension)) {
+    add(
+      COMPREHENSION_TASK_ID,
+      `${comprehension.skill === 'lesen' ? 'Lee' : 'Escucha'}: ${comprehension.title}`,
+      comprehensionDetail(comprehension),
+      comprehensionMinutes(comprehension),
+      { view: 'comprehension', exerciseId: comprehension.id }
+    );
+  }
+
+  // 7. El resto del tiempo rota entre destrezas para no dejar ninguna atrás.
   const skills: [string, string, string, number, PlanTarget][] = [
     ['dictation', 'Dictado corto', 'Escucha y escribe 5 frases', 10, { view: 'dictation' }],
     ['vocab', 'Vocabulario por temas', 'Haz el test de un tema', 10, { view: 'vocab' }],

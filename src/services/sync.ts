@@ -335,6 +335,7 @@ export function mergeStates(local: UserPersistedState, remote: UserPersistedStat
     placement: newest(local.placement, remote.placement),
     unitReviews: dedupeById(older.unitReviews || [], newer.unitReviews || []),
     talkLog: dedupeById(older.talkLog || [], newer.talkLog || []),
+    comprehensionLog: dedupeById(older.comprehensionLog || [], newer.comprehensionLog || []),
     drillSeen: mergeSeen(local.drillSeen, remote.drillSeen),
     resetAt: Math.max(local.resetAt || 0, remote.resetAt || 0)
   });

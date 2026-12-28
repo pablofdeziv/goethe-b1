@@ -13,7 +13,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
     tags: ['Pronunciación', 'Umlaute', 'Números', 'Supervivencia'],
     recommendedDrillMode: 'cloze',
     swissHighlight:
-      'En Suiza (CH) la letra ß casi nunca se escribe: se sustituye siempre por "ss" (Straße → Strasse, heißen → heissen). En el examen escribe ß, que es la forma estándar en Alemania y Austria.',
+      'En Suiza (CH) no se usa la letra ß: se escribe siempre "ss" (Straße → Strasse, heißen → heissen). En el examen escribe ß, que es la forma estándar en Alemania y Austria.',
     sections: [
       {
         title: '1. Combinaciones y sonidos clave',
@@ -301,7 +301,7 @@ export const GRAMMAR_A1_UNITS: CourseUnit[] = [
           '¡Trampa crítica de examen! En coloquial, "halb X" significa media hora ANTES de X (halb acht = 7:30). Los días, partes del día y fechas usan "am" (excepción: in der Nacht), las horas usan "um".',
         bullets: [
           'um con la hora: um acht Uhr. am con los días, las partes del día y las fechas: am Montag, am Abend, am dritten Mai. im con los meses y las estaciones: im Mai, im Sommer.',
-          'Los ordinales del 1 al 19 acaban en -te (der zweite, der zehnte), y desde el 20 en -ste (der zwanzigste). Son irregulares der erste, der dritte y der siebte.',
+          'Los ordinales del 1 al 19 acaban en -te (der zweite, der zehnte), y desde el 20 en -ste (der zwanzigste). Son irregulares der erste, der dritte, der siebte y der achte (con una sola t).',
           'Con am, el ordinal acaba en -n: am ersten August, am zwanzigsten Juni.',
           'nach es «y» y vor es «menos»: zehn nach acht (8:10), zehn vor acht (7:50).'
         ],

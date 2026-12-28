@@ -291,7 +291,7 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
         { speaker: 'Mieter', de: 'Guten Tag. Könnten Sie mir sagen, wann der Techniker kommt?', es: 'Buenos días. ¿Podría decirme cuándo viene el técnico?' },
         { speaker: 'Frau Kunz', de: 'Um welche Wohnung geht es?', es: '¿De qué piso se trata?' },
         { speaker: 'Mieter', de: 'Um die Wohnung im dritten Stock. Seit einer Woche ist die Heizung kaputt.', es: 'Del tercero. La calefacción está rota desde hace una semana.' },
-        { speaker: 'Frau Kunz', de: 'Ich weiß nicht, ob er heute noch Zeit hat. Schicken Sie mir bitte ein Foto?', es: 'No sé si hoy tendrá tiempo. ¿Me manda una foto?' },
+        { speaker: 'Frau Kunz', de: 'Ich weiß nicht, ob er heute noch Zeit hat. Können Sie mir bitte ein Foto schicken?', es: 'No sé si hoy tendrá tiempo. ¿Me puede mandar una foto?' },
         { speaker: 'Mieter', de: 'Natürlich, ich schicke es Ihnen sofort.', es: 'Claro, se la mando ahora mismo.' }
       ]
     },
@@ -450,7 +450,7 @@ export const EXTRAS_A2: Record<string, UnitExtra> = {
           { de: 'Bleib hier, bis der Regen aufhört.', es: 'Quédate aquí hasta que pare de llover.' }
         ],
         check: {
-          question: '___ ich in Basel wohne, spreche ich jeden Tag Deutsch.',
+          question: '___ ich in Basel wohne, spreche ich jeden Tag Deutsch. (desde que)',
           options: ['Seit', 'Während', 'Bis'],
           answer: 'Seit',
           explanation: 'Empezó cuando me mudé y sigue: «desde que vivo en Basilea».'

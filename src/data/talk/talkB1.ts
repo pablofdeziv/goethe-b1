@@ -9,7 +9,7 @@ export const TALK_B1: TalkLesson[] = [
     unitId: 'u16',
     goal: 'Contar algo que te pasó',
     pieces: [
-      { de: 'Als ich *am Bahnhof ankam*, war der Zug schon weg.', es: 'Cuando llegué a la estación, el tren ya se había ido.', swaps: [['✈️', 'am Flughafen ankommen', 'llegar al aeropuerto', 'am Flughafen ankam'], ['🎟️', 'das Ticket kaufen wollen', 'querer comprar el billete', 'das Ticket kaufen wollte'], ['🌅', 'aufwachen', 'despertarse', 'aufwachte']] },
+      { de: 'Als ich *am Bahnhof ankam*, war der Zug schon weg.', es: 'Cuando llegué a la estación, el tren ya se había ido.', swaps: [['🚉', 'am Gleis ankommen', 'llegar al andén', 'am Gleis ankam'], ['🎟️', 'das Ticket kaufen wollen', 'querer comprar el billete', 'das Ticket kaufen wollte'], ['🌅', 'aufwachen', 'despertarse', 'aufwachte']] },
       { de: 'Nachdem ich *gegessen hatte*, ging ich spazieren.', es: 'Después de comer, salí a pasear.', swaps: [['💼', 'arbeiten', 'trabajar', 'gearbeitet hatte'], ['🏨', 'im Hotel ankommen', 'llegar al hotel', 'im Hotel angekommen war'], ['📞', 'meine Familie anrufen', 'llamar a mi familia', 'meine Familie angerufen hatte']] },
       { de: 'Ich hatte *die Uhrzeit* vergessen, deshalb kam ich zu spät.', es: 'Había olvidado la hora, por eso llegué tarde.', swaps: [['📍', 'die Adresse', 'la dirección'], ['📱', 'mein Handy', 'mi móvil'], ['📅', 'der Termin', 'la cita', 'den Termin']] },
       { de: 'Aus eigener Erfahrung kann ich sagen, dass *das nicht einfach ist*.', es: 'Por experiencia propia puedo decir que no es fácil.', swaps: [['✨', 'Es lohnt sich.', 'Vale la pena.', 'es sich lohnt'], ['⏳', 'Man braucht Geduld.', 'Hace falta paciencia.', 'man Geduld braucht'], ['📖', 'Man lernt viel.', 'Se aprende mucho.', 'man viel lernt']] }
@@ -26,9 +26,9 @@ export const TALK_B1: TalkLesson[] = [
       { de: 'Da bist du ja! Was ist denn passiert?', es: '¡Por fin! ¿Qué ha pasado?', model: 'Entschuldige! Als ich am Bahnhof ankam, war der Zug schon weg.', modelEs: '¡Perdona! Cuando llegué a la estación, el tren ya se había ido.' },
       {
         de: 'Und warum hast du nicht den nächsten genommen?', es: '¿Y por qué no cogiste el siguiente?', model: 'Der nächste hatte Verspätung, deshalb musste ich eine Stunde warten.', modelEs: 'El siguiente iba con retraso, por eso tuve que esperar una hora.',
-        alt: { de: 'Warum hast du nicht angerufen?', es: '¿Por qué no llamaste?', model: 'Ich hatte mein Handy zu Hause vergessen.', modelEs: 'Me había dejado el móvil en casa.' }
+        alt: { de: 'Warum hast du nicht angerufen?', es: '¿Por qué no llamaste?', model: 'Ich hatte mein Handy zu Hause vergessen. Und der nächste Zug kam erst nach einer Stunde.', modelEs: 'Me había dejado el móvil en casa. Y el siguiente tren no llegó hasta una hora después.' }
       },
-      { de: 'So ein Pech! Und was hast du in der Zeit gemacht?', es: '¡Qué mala suerte! ¿Y qué hiciste mientras tanto?', model: 'Nachdem ich einen Kaffee getrunken hatte, habe ich meine E-Mails gelesen.', modelEs: 'Después de tomarme un café, leí mis correos.' },
+      { de: 'So ein Pech! Und was hast du in der Zeit gemacht?', es: '¡Qué mala suerte! ¿Y qué hiciste mientras tanto?', model: 'Nachdem ich einen Kaffee getrunken hatte, habe ich ein bisschen gelesen.', modelEs: 'Después de tomarme un café, leí un poco.' },
       {
         de: 'Passiert dir das oft?', es: '¿Te pasa a menudo?', model: 'Nein, zum Glück nicht. Und dir? Ist dir das auch schon passiert?', modelEs: 'No, por suerte. ¿Y a ti? ¿Te ha pasado también?',
         alt: { de: 'Die Besprechung ist leider schon vorbei.', es: 'La reunión ya ha terminado, por desgracia.', model: 'Das tut mir leid. Kannst du mir kurz erzählen, was ihr besprochen habt?', modelEs: 'Lo siento. ¿Me cuentas rápido de qué hablasteis?' }
@@ -56,7 +56,7 @@ export const TALK_B1: TalkLesson[] = [
       { de: 'Wann wird in Spanien zu Abend gegessen?', es: '¿A qué hora se cena en España?', model: 'Meistens wird erst um neun oder zehn Uhr gegessen.', modelEs: 'Normalmente no se cena hasta las nueve o las diez.' },
       { de: 'Was machen Sie, wenn in der Wohnung etwas kaputt ist?', es: '¿Qué hace cuando se rompe algo en casa?', model: 'Ich rufe den Vermieter an, damit es repariert wird.', modelEs: 'Llamo al casero para que lo arreglen.' },
       { de: 'Kennen Sie Ihre Nachbarn gut?', es: '¿Conoce bien a sus vecinos?', model: 'Ja, besonders die Familie, die neben mir wohnt.', modelEs: 'Sí, sobre todo a la familia que vive al lado.' },
-      { de: 'Was ist in der Schweiz anders als in Spanien?', es: '¿Qué es distinto en Suiza y en España?', model: 'In der Schweiz sind die meisten Wohnungen gemietet, bei uns nicht.', modelEs: 'En Suiza la mayoría de los pisos son de alquiler; en España no.' }
+      { de: 'Was ist in der Schweiz anders als in Spanien?', es: '¿Qué es distinto en Suiza y en España?', model: 'In der Schweiz wohnen die meisten Leute zur Miete, bei uns nicht.', modelEs: 'En Suiza la mayoría de la gente vive de alquiler; en mi país no.' }
     ],
     scene: 'La lavadora común del edificio no funciona. Hablas con la señora Senn.',
     turns: [
@@ -75,7 +75,7 @@ export const TALK_B1: TalkLesson[] = [
       exam: 'Parte 2, lámina 3: tu país', de: 'Mieten oder kaufen: Wie ist die Situation in Ihrem Heimatland?', es: 'Tema: alquilar o comprar piso. Explica cómo es en tu país, con ejemplos.', seconds: 45,
       points: ['Anuncia que hablas de tu país', 'Qué es lo habitual', 'Un ejemplo', 'Qué está cambiando'],
       starters: ['Jetzt möchte ich über die Situation in Spanien sprechen.', 'Bei uns ist es üblich, dass …', 'Ein Beispiel: …', 'Heute …'],
-      model: 'Jetzt möchte ich über die Situation in Spanien sprechen. Bei uns ist es üblich, dass man eine Wohnung kauft. Meine Eltern haben zum Beispiel mit dreißig eine Wohnung gekauft, die sie zwanzig Jahre lang bezahlt haben. Heute ist das anders. Viele junge Menschen, die wenig verdienen, müssen mieten oder wohnen lange bei den Eltern. In den großen Städten werden außerdem viele Wohnungen an Touristen vermietet.',
+      model: 'Jetzt möchte ich über die Situation in Spanien sprechen. Bei uns ist es üblich, dass man eine Wohnung kauft. Meine Eltern haben zum Beispiel mit dreißig eine Wohnung gekauft, die sie zwanzig Jahre lang abbezahlt haben. Heute ist das anders. Viele junge Menschen, die wenig verdienen, müssen mieten oder wohnen lange bei den Eltern. In den großen Städten werden außerdem viele Wohnungen an Touristen vermietet.',
       modelEs: 'Ahora quiero hablar de la situación en España. En mi país lo habitual es comprar un piso. Mis padres, por ejemplo, compraron a los treinta un piso que pagaron durante veinte años. Hoy es distinto. Muchos jóvenes que ganan poco tienen que alquilar o viven mucho tiempo con sus padres. Además, en las ciudades grandes se alquilan muchos pisos a turistas.'
     }
   },
@@ -100,12 +100,12 @@ export const TALK_B1: TalkLesson[] = [
       { de: 'Guten Tag. Was kann ich für Sie tun?', es: 'Buenos días. ¿Qué puedo hacer por usted?', model: 'Guten Tag. Ich bin umgezogen und möchte mich anmelden.', modelEs: 'Buenos días. Me he mudado y quiero empadronarme.' },
       {
         de: 'Gern. Haben Sie den Mietvertrag dabei?', es: 'Claro. ¿Lleva el contrato de alquiler?', model: 'Leider nicht. Könnte ich ihn später schicken?', modelEs: 'No, por desgracia. ¿Podría enviarlo más tarde?',
-        alt: { de: 'Gern. Seit wann wohnen Sie hier?', es: 'Claro. ¿Desde cuándo vive aquí?', model: 'Seit dem ersten Mai. Hier ist mein Pass.', modelEs: 'Desde el uno de mayo. Aquí tiene mi pasaporte.' }
+        alt: { de: 'Gern. Seit wann wohnen Sie hier?', es: 'Claro. ¿Desde cuándo vive aquí?', model: 'Seit dem ersten Mai. Könnte ich den Mietvertrag später schicken?', modelEs: 'Desde el uno de mayo. ¿Podría enviar el contrato de alquiler más tarde?' }
       },
       { de: 'Ja, aber innerhalb einer Woche. Füllen Sie bitte dieses Formular aus.', es: 'Sí, pero en el plazo de una semana. Rellene este formulario, por favor.', model: 'Könnten Sie mir bitte helfen? Ich verstehe dieses Wort nicht.', modelEs: '¿Podría ayudarme, por favor? No entiendo esta palabra.' },
       {
         de: 'Natürlich. Haben Sie noch eine Frage?', es: 'Por supuesto. ¿Alguna pregunta más?', model: 'Ja. Muss ich noch einmal persönlich kommen?', modelEs: 'Sí. ¿Tengo que volver en persona?',
-        alt: { de: 'Natürlich. Das macht fünfundzwanzig Franken.', es: 'Por supuesto. Son veinticinco francos.', model: 'Dürfte ich mit Karte bezahlen?', modelEs: '¿Podría pagar con tarjeta?' }
+        alt: { de: 'Natürlich. Das macht fünfundzwanzig Franken.', es: 'Por supuesto. Son veinticinco francos.', model: 'Könnte ich mit Karte bezahlen?', modelEs: '¿Podría pagar con tarjeta?' }
       }
     ],
     speech: {
@@ -127,10 +127,10 @@ export const TALK_B1: TalkLesson[] = [
     ],
     questions: [
       { de: 'Was würden Sie machen, wenn Sie ein Jahr frei hätten?', es: '¿Qué haría si tuviera un año libre?', model: 'Ich würde durch Südamerika reisen und Leute kennenlernen.', modelEs: 'Viajaría por Sudamérica y conocería gente.' },
-      { de: 'Ich habe Angst vor der Prüfung. Was würden Sie mir raten?', es: 'Me da miedo el examen. ¿Qué me aconsejaría?', model: 'An deiner Stelle würde ich jeden Tag laut sprechen.', modelEs: 'Yo en tu lugar hablaría en voz alta todos los días.' },
+      { de: 'Ich habe Angst vor der Prüfung. Was würden Sie mir raten?', es: 'Me da miedo el examen. ¿Qué me aconsejaría?', model: 'An Ihrer Stelle würde ich jeden Tag laut sprechen.', modelEs: 'Yo en su lugar hablaría en voz alta todos los días.' },
       { de: 'Wozu lernen Sie Deutsch?', es: '¿Para qué estudia alemán?', model: 'Um in der Schweiz zu arbeiten und dort zu leben.', modelEs: 'Para trabajar y vivir en Suiza.' },
-      { de: 'Was ist ein Vorteil, wenn man online einkauft?', es: '¿Qué ventaja tiene comprar por internet?', model: 'Ein Vorteil ist, dass man die Preise vergleichen kann.', modelEs: 'Una ventaja es que puedes comparar los precios.' },
-      { de: 'Und ein Nachteil?', es: '¿Y una desventaja?', model: 'Ein Nachteil ist, dass man die Kleidung nicht anprobieren kann.', modelEs: 'Una desventaja es que no puedes probarte la ropa.' }
+      { de: 'Welchen Vorteil hat es, online einzukaufen?', es: '¿Qué ventaja tiene comprar por internet?', model: 'Ein Vorteil ist, dass man die Preise vergleichen kann.', modelEs: 'Una ventaja es que puedes comparar los precios.' },
+      { de: 'Welchen Nachteil hat es, online einzukaufen?', es: '¿Qué desventaja tiene comprar por internet?', model: 'Ein Nachteil ist, dass man die Kleidung nicht anprobieren kann.', modelEs: 'Una desventaja es que no puedes probarte la ropa.' }
     ],
     scene: 'Parte 1 del examen: Gabi y tú planeáis un viaje de fin de semana. Acordad el destino, el alojamiento, el presupuesto y quién reserva.',
     turns: [
@@ -164,7 +164,7 @@ export const TALK_B1: TalkLesson[] = [
     ],
     questions: [
       { de: 'Feiern Sie lieber zu Hause oder im Restaurant?', es: '¿Prefiere celebrar en casa o en un restaurante?', model: 'Zu Hause. Das ist zwar mehr Arbeit, aber gemütlicher.', modelEs: 'En casa. Da más trabajo, pero es más acogedor.' },
-      { de: 'Was muss vor einer Party gemacht werden?', es: '¿Qué hay que hacer antes de una fiesta?', model: 'Die Gäste müssen eingeladen und das Essen muss gekauft werden.', modelEs: 'Hay que invitar a la gente y comprar la comida.' },
+      { de: 'Was muss vor einer Party gemacht werden?', es: '¿Qué hay que hacer antes de una fiesta?', model: 'Die Gäste müssen eingeladen werden und das Essen muss gekauft werden.', modelEs: 'Hay que invitar a la gente y comprar la comida.' },
       { de: 'Wann passt es Ihnen besser?', es: '¿Cuándo le viene mejor?', model: 'Ich kann sowohl am Freitag als auch am Samstag.', modelEs: 'Puedo tanto el viernes como el sábado.' },
       { de: 'Schenken Sie lieber Geld oder etwas Persönliches?', es: '¿Prefiere regalar dinero o algo personal?', model: 'Etwas Persönliches, weil es nicht nur um den Preis geht.', modelEs: 'Algo personal, porque no se trata solo del precio.' },
       { de: 'Haben Sie noch Fragen zu meiner Präsentation?', es: '¿Tiene alguna pregunta sobre mi presentación?', model: 'Ja, ich hätte noch eine Frage: Wie feiert man bei Ihnen Geburtstag?', modelEs: 'Sí, tengo una pregunta: ¿cómo se celebran los cumpleaños en su país?' }
@@ -186,8 +186,8 @@ export const TALK_B1: TalkLesson[] = [
       exam: 'Parte 2, láminas 4 y 5: opinión y cierre', de: 'Große Feste oder kleine Feste? Nennen Sie Vor- und Nachteile, sagen Sie Ihre Meinung und beenden Sie die Präsentation.', es: 'Tema: fiestas grandes o pequeñas. Ventajas, desventajas, tu opinión y el cierre.', seconds: 60,
       points: ['Ventajas y desventajas', 'Tu opinión con un motivo', 'Di que has terminado', 'Da las gracias y pide preguntas'],
       starters: ['Einerseits …, andererseits …', 'Alles in allem bin ich der Meinung, dass …', 'Damit bin ich am Ende meiner Präsentation.', 'Vielen Dank für Ihre Aufmerksamkeit!'],
-      model: 'Jetzt komme ich zu den Vor- und Nachteilen. Einerseits sind große Feste lustig, weil man viele Leute trifft. Andererseits kosten sie viel Geld und alles muss lange vorher geplant werden. Kleine Feste sind zwar ruhiger, aber man kann mit allen Gästen sprechen. Alles in allem bin ich der Meinung, dass kleine Feste persönlicher sind. Deshalb feiere ich lieber mit zehn guten Freunden als mit hundert Gästen. Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
-      modelEs: 'Ahora paso a las ventajas y desventajas. Por un lado, las fiestas grandes son divertidas, porque ves a mucha gente. Por otro lado, cuestan mucho dinero y hay que planearlo todo con mucha antelación. Las fiestas pequeñas son más tranquilas, pero puedes hablar con todos los invitados. En conjunto, opino que las fiestas pequeñas son más personales. Por eso prefiero celebrar con diez buenos amigos que con cien invitados. Con esto termino mi presentación. ¡Muchas gracias por su atención! ¿Tienen alguna pregunta?'
+      model: 'Jetzt komme ich zu den Vor- und Nachteilen. Einerseits sind große Feste lustig, weil man viele Leute trifft. Andererseits kosten sie viel Geld und alles muss lange vorher geplant werden. Kleine Feste sind zwar nicht so lustig, aber man kann mit allen Gästen sprechen. Alles in allem bin ich der Meinung, dass kleine Feste persönlicher sind. Deshalb feiere ich lieber mit zehn guten Freunden als mit hundert Gästen. Damit bin ich am Ende meiner Präsentation. Vielen Dank für Ihre Aufmerksamkeit! Haben Sie noch Fragen?',
+      modelEs: 'Ahora paso a las ventajas y desventajas. Por un lado, las fiestas grandes son divertidas, porque ves a mucha gente. Por otro lado, cuestan mucho dinero y hay que planearlo todo con mucha antelación. Las fiestas pequeñas no son tan divertidas, pero puedes hablar con todos los invitados. En conjunto, opino que las fiestas pequeñas son más personales. Por eso prefiero celebrar con diez buenos amigos que con cien invitados. Con esto termino mi presentación. ¡Muchas gracias por su atención! ¿Tienen alguna pregunta?'
     }
   },
   {
@@ -197,13 +197,13 @@ export const TALK_B1: TalkLesson[] = [
       { de: 'Besonders interessant fand ich, *was du über Spanien erzählt hast*.', es: 'Me pareció muy interesante lo que contaste sobre España.', swaps: [['👪', 'Du hast von deiner Familie erzählt.', 'Hablaste de tu familia.', 'was du von deiner Familie erzählt hast'], ['🧾', 'Du hast ein Beispiel gegeben.', 'Diste un ejemplo.', 'dass du ein Beispiel gegeben hast'], ['👎', 'Du hast auch Nachteile genannt.', 'Nombraste también desventajas.', 'dass du auch Nachteile genannt hast']] },
       { de: 'Ich möchte gern wissen, ob *das bei euch oft vorkommt*.', es: 'Me gustaría saber si eso pasa a menudo en tu país.', swaps: [['🔁', 'Du würdest es wieder machen.', 'Lo volverías a hacer.', 'du es wieder machen würdest'], ['💶', 'Das ist teuer.', 'Es caro.', 'das teuer ist'], ['👶', 'Das ist auch gut für Kinder.', 'También es bueno para los niños.', 'das auch gut für Kinder ist']] },
       { de: 'Das ist etwas, *worüber ich oft nachdenke*.', es: 'Es algo en lo que pienso a menudo.', swaps: [['💬', 'sprechen über', 'hablar de', 'worüber wir oft sprechen'], ['❤️', 'sich freuen über', 'alegrarse de', 'worüber ich mich freue'], ['😠', 'sich ärgern über', 'enfadarse por', 'worüber ich mich ärgere']] },
-      { de: 'Danke für die Frage! *Ich denke, dass es davon abhängt*.', es: '¡Gracias por la pregunta! Creo que depende.', swaps: [['👍', 'Ja, auf jeden Fall.', 'Sí, sin duda.', 'Ja, auf jeden Fall'], ['🤷', 'Das weiß ich leider nicht genau.', 'No lo sé exactamente.', 'Das weiß ich leider nicht genau'], ['🙅', 'Nein, das sehe ich anders.', 'No, yo lo veo de otra manera.', 'Nein, das sehe ich anders']] }
+      { de: 'Danke für die Frage! *Ich denke, das kommt darauf an*.', es: '¡Gracias por la pregunta! Creo que depende.', swaps: [['👍', 'Ja, auf jeden Fall.', 'Sí, sin duda.', 'Ja, auf jeden Fall'], ['🤷', 'Das weiß ich leider nicht genau.', 'No lo sé exactamente.', 'Das weiß ich leider nicht genau'], ['🙅', 'Nein, das sehe ich anders.', 'No, yo lo veo de otra manera.', 'Nein, das sehe ich anders']] }
     ],
     questions: [
       { de: 'Wie hat dir meine Präsentation gefallen?', es: '¿Qué te ha parecido mi presentación?', model: 'Sehr gut! Besonders interessant fand ich dein Beispiel aus der Schule.', modelEs: '¡Muy bien! Me pareció muy interesante tu ejemplo del colegio.' },
       { de: 'Hast du eine Frage an mich?', es: '¿Tienes alguna pregunta para mí?', model: 'Ja, ich möchte gern wissen, ob du das wieder machen würdest.', modelEs: 'Sí, me gustaría saber si lo volverías a hacer.' },
-      { de: 'Ist das in deinem Land auch so?', es: '¿En tu país también es así?', model: 'Nein, bei uns ist das anders. Dort gibt es weniger Regeln.', modelEs: 'No, en mi país es distinto. Allí hay menos normas.' },
-      { de: 'Würdest du das auch anderen empfehlen?', es: '¿Se lo recomendarías a otros?', model: 'Ja, auf jeden Fall, vor allem Leuten, die gern reisen.', modelEs: 'Sí, sin duda, sobre todo a la gente que le gusta viajar.' },
+      { de: 'Bei uns gibt es in der Schule viele Regeln. Ist das in deinem Land auch so?', es: 'En mi país hay muchas normas en el colegio. ¿En el tuyo también es así?', model: 'Nein, das ist anders. Bei uns gibt es weniger Regeln.', modelEs: 'No, es distinto. En mi país hay menos normas.' },
+      { de: 'Du bist allein gereist. Würdest du das auch anderen empfehlen?', es: 'Has viajado solo. ¿Se lo recomendarías a otros?', model: 'Ja, auf jeden Fall, vor allem Leuten, die gern reisen.', modelEs: 'Sí, sin duda, sobre todo a la gente que le gusta viajar.' },
       { de: 'Warum hast du dieses Thema gewählt?', es: '¿Por qué has elegido este tema?', model: 'Weil es etwas ist, worüber ich oft mit Freunden spreche.', modelEs: 'Porque es algo de lo que hablo mucho con mis amigos.' }
     ],
     scene: 'Parte 3 del examen: acabas de presentar el tema «Vivir sin coche». Te hacen preguntas y luego reaccionas a la otra presentación.',
@@ -239,7 +239,7 @@ export const TALK_B1: TalkLesson[] = [
     questions: [
       { de: 'Ich schlage vor, dass wir ins teuerste Restaurant gehen.', es: 'Propongo ir al restaurante más caro.', model: 'Das wäre schön, allerdings ist es zu teuer. Wie wäre es mit einem Picknick?', modelEs: 'Estaría bien, aunque es demasiado caro. ¿Qué tal un pícnic?' },
       { de: 'Treffen wir uns am Sonntag um sieben Uhr morgens?', es: '¿Quedamos el domingo a las siete de la mañana?', model: 'Das ist mir zu früh. Könnten wir uns um zehn treffen?', modelEs: 'Es demasiado pronto para mí. ¿Podríamos quedar a las diez?' },
-      { de: 'Wer macht was?', es: '¿Quién hace qué?', model: 'Ich kümmere mich um das Essen. Könntest du die Getränke besorgen?', modelEs: 'Yo me encargo de la comida. ¿Podrías conseguir las bebidas?' },
+      { de: 'Wir machen ein Picknick. Wer macht was?', es: 'Hacemos un pícnic. ¿Quién hace qué?', model: 'Ich kümmere mich um das Essen. Könntest du die Getränke besorgen?', modelEs: 'Yo me encargo de la comida. ¿Podrías conseguir las bebidas?' },
       { de: 'Ich finde, wir brauchen kein Geschenk.', es: 'Creo que no hace falta regalo.', model: 'Das sehe ich anders. Ein kleines Geschenk wäre nett.', modelEs: 'Yo lo veo de otra manera. Un regalito estaría bien.' },
       { de: 'Also, was haben wir jetzt beschlossen?', es: 'Entonces, ¿en qué hemos quedado?', model: 'Wir treffen uns am Samstag um zehn am Bahnhof, und du bringst die Getränke mit.', modelEs: 'Quedamos el sábado a las diez en la estación y tú traes las bebidas.' }
     ],
@@ -253,7 +253,7 @@ export const TALK_B1: TalkLesson[] = [
       { de: 'Gut. Und was schenken wir ihr?', es: 'Bien. ¿Y qué le regalamos?', model: 'Was hältst du von einem Fotobuch? Jeder könnte ein Foto schicken.', modelEs: '¿Qué te parece un libro de fotos? Cada uno podría mandar una foto.' },
       {
         de: 'Tolle Idee! Wer macht das?', es: '¡Qué buena idea! ¿Quién lo hace?', model: 'Ich kümmere mich um das Fotobuch. Könntest du das Essen bestellen?', modelEs: 'Yo me encargo del libro. ¿Podrías pedir la comida?',
-        alt: { de: 'Tolle Idee! Haben wir an alles gedacht?', es: '¡Qué buena idea! ¿Hemos pensado en todo?', model: 'Ich glaube schon. Ich fasse kurz zusammen: Donnerstag, im Büro, ich mache das Fotobuch und du bestellst das Essen.', modelEs: 'Creo que sí. Resumo: jueves, en la oficina, yo hago el libro y tú pides la comida.' }
+        alt: { de: 'Tolle Idee! Haben wir an alles gedacht?', es: '¡Qué buena idea! ¿Hemos pensado en todo?', model: 'Ich glaube schon. Ich fasse kurz zusammen: Freitag, im Büro, ich mache das Fotobuch und du bestellst das Essen.', modelEs: 'Creo que sí. Resumo: viernes, en la oficina, yo hago el libro y tú pides la comida.' }
       }
     ],
     speech: {

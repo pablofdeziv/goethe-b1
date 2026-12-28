@@ -16,6 +16,7 @@ import type {
   StudyPlan,
   SyncStatus,
   TalkRecord,
+  ComprehensionRecord,
   UnitLevelResult,
   UnitReview,
   UserPersistedState,
@@ -55,6 +56,7 @@ import { deviceId } from '../services/deviceId';
 import { isStudying } from '../services/studySession';
 import { MIN_DAY_SECONDS, keepsStreak, nextSchedule, recordedDays, scheduleOf, scheduleSince, secondsOn, studiedDays } from '../services/studySchedule';
 import { TALK_TASK_ID } from '../services/talk';
+import { COMPREHENSION_TASK_ID } from '../services/comprehension';
 import { unitTarget } from '../services/unitGate';
 import { MIXED_TASK_ID, isReviewPassed, isUnitReviewDue, reviewTaskId } from '../services/unitReview';
 
@@ -132,6 +134,7 @@ interface AppContextValue {
   recordDrillSeen: (drillId: string) => void;
   /** Guarda una práctica de conversación terminada. */
   recordTalk: (result: Pick<TalkRecord, 'unitId' | 'ok' | 'total'>) => void;
+  recordComprehension: (result: Pick<ComprehensionRecord, 'exerciseId' | 'ok' | 'total'>) => void;
   recordExamAttempt: (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => void;
   recordArticleAttempt: (nounKey: string, correct: boolean) => void;
   markVocabReviewed: (topicId: string, entryId: string) => void;
@@ -788,6 +791,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateState]
   );
 
+  /** Los fallos no van a la lista de errores: sin el texto delante no se entienden. El ejercicio vuelve otro día. */
+  const recordComprehension = useCallback(
+    (result: Pick<ComprehensionRecord, 'exerciseId' | 'ok' | 'total'>) => {
+      mutateState((prev) => {
+        const day = todayISODate();
+        const record: ComprehensionRecord = { ...result, id: `${result.exerciseId}:${day}`, day };
+        return {
+          ...prev,
+          ...bumpStudyStats(prev, result.total),
+          comprehensionLog: [...(prev.comprehensionLog || []).filter((r) => r.id !== record.id), record],
+          dailyLog: addToDailyLog(prev, COMPREHENSION_TASK_ID)
+        };
+      });
+    },
+    [mutateState]
+  );
+
   const recordExamAttempt = useCallback(
     (attempt: Omit<ExamAttempt, 'id' | 'completedAt'>) => {
       mutateState((prev) => {
@@ -1034,6 +1054,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     recordReview,
     recordDrillSeen,
     recordTalk,
+    recordComprehension,
     recordExamAttempt,
     recordArticleAttempt,
     markVocabReviewed,

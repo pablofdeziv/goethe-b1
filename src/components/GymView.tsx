@@ -30,6 +30,7 @@ const MODES: { id: DrillMode; label: string; short: string; desc: string }[] = [
 
 const MORE: { tab: TabId; label: string; desc: string }[] = [
   { tab: 'talk', label: 'Conversación', desc: 'Frases hechas, preguntas y un diálogo de cada unidad' },
+  { tab: 'comprehension', label: 'Lecturas y audios', desc: 'Textos cortos de cada unidad con preguntas de examen' },
   { tab: 'dictation', label: 'Dictado', desc: 'Escucha y escribe 5 frases' },
   { tab: 'speaking', label: 'Hablar un minuto', desc: 'Grábate y corrige la pronunciación' },
   { tab: 'writing', label: 'Escribir un texto corto', desc: 'Correos y opiniones como en Schreiben' },

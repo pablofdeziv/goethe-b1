@@ -47,11 +47,11 @@ export const MORE_A2: Record<string, Row[]> = {
     write('E', 'Completa: sino', 'Er kommt nicht heute, ___ morgen.', 'sondern', 'Después de una negación que se corrige: sondern.'),
     write('G', 'Escribe la preposición', 'Sie wartet seit einer Stunde ___ den Bus.', 'auf', 'warten auf + acusativo.'),
     write('G', 'Escribe la preposición', 'Ich interessiere mich ___ Musik.', 'für', 'sich interessieren für + acusativo.'),
-    write('G', 'Escribe la preposición', 'Er bewirbt sich ___ eine neue Stelle.', 'um', 'sich bewerben um + acusativo.'),
+    write('G', 'Escribe la preposición', 'Er bewirbt sich ___ eine neue Stelle.', 'um', 'sich bewerben um + acusativo. También vale auf, nunca für.', ['auf']),
     rewrite('E', 'Une las frases con «dass»', 'Ich glaube, er ist krank.', 'Ich glaube, dass er krank ist.', 'Con dass el verbo va al final.'),
     rewrite('E', 'Une las frases con «als», empezando por «Als»', 'Ich war klein. Ich hatte einen Hund.', 'Als ich klein war, hatte ich einen Hund.', 'Una época del pasado: als. Después de la coma va el verbo.'),
     order('Si tengo tiempo, te llamo.', 'Wenn|ich|Zeit habe,|rufe|ich|dich an.', 'La subordinada ocupa la posición 1: tras la coma va el verbo.'),
-    hunt('E', 'Es ist spät, deshalb *ich gehe nach Hause.', 'gehe', 'Es ist spät, deshalb gehe ich nach Hause.', 'deshalb ocupa la posición 1: verbo y luego sujeto.'),
+    rewrite('E', 'El orden está mal. Escribe la frase bien', 'Es ist spät, deshalb ich gehe nach Hause.', 'Es ist spät, deshalb gehe ich nach Hause.', 'deshalb ocupa la posición 1: verbo y luego sujeto.', ['Es ist spät, ich gehe deshalb nach Hause.']),
     pick('E', 'Elige el final correcto', 'Ich komme später, weil ich noch ___.', 'einkaufen muss', ['muss einkaufen', 'einkaufen müssen'], 'Con weil, el modal conjugado va el último.')
   ],
   'a2-u11': [
@@ -82,7 +82,7 @@ export const MORE_A2: Record<string, Row[]> = {
     rewrite('E', 'Hazla indirecta. Empieza por «Wissen Sie, …»', 'Ist die Apotheke offen?', 'Wissen Sie, ob die Apotheke offen ist?', 'Sin palabra interrogativa se une con ob.'),
     order('Le envío el contrato al casero.', 'Ich|schicke|dem Vermieter|den Vertrag.', 'Con dos sustantivos: primero el dativo y luego el acusativo.'),
     order('Aprendo alemán desde hace dos años.', 'Ich|lerne|seit zwei Jahren|Deutsch.', 'seit + dativo, y el verbo en presente porque continúa.'),
-    hunt('G', 'Ich wohne *vor drei Jahren hier.', 'seit', 'Ich wohne seit drei Jahren hier.', 'Sigue viviendo ahí: seit. vor es para algo terminado.')
+    hunt('G', 'Ich wohne jetzt schon *vor drei Jahren hier.', 'seit', 'Ich wohne jetzt schon seit drei Jahren hier.', 'Sigue viviendo ahí: seit. vor es para algo terminado.')
   ],
   'a2-u13': [
     write('G', 'Escribe el comparativo de «viel»', 'Sie verdient ___ als ich.', 'mehr', 'viel, mehr, am meisten.'),
@@ -101,7 +101,7 @@ export const MORE_A2: Record<string, Row[]> = {
   ],
   'a2-u14': [
     write('E', 'Completa: mientras', '___ ich koche, höre ich Radio.', 'Während', 'Dos acciones a la vez: während, con el verbo al final.'),
-    write('E', 'Completa: aunque', 'Er geht zur Arbeit, ___ er krank ist.', 'obwohl', 'Contraste y verbo al final: obwohl.'),
+    write('E', 'Completa: aunque', 'Er geht zur Arbeit, ___ er krank ist.', 'obwohl', 'Contraste y verbo al final: obwohl.', ['auch wenn']),
     write('E', 'Completa: aun así', 'Sie ist krank. ___ geht sie zur Arbeit.', 'Trotzdem', 'Posición 1 y verbo detrás: trotzdem.', ['Dennoch']),
     write('E', 'Completa: desde que', '___ ich hier wohne, fahre ich jeden Tag Velo.', 'Seit', 'seit o seitdem, con el verbo al final.', ['Seitdem']),
     write('G', 'Escribe la palabra: a qué', '___ wartest du? (warten auf)', 'Worauf', 'Para cosas: wo + r + auf = worauf.'),
@@ -125,7 +125,7 @@ export const MORE_A2: Record<string, Row[]> = {
     write('E', 'Escribe el infinitivo con zu: lernen', 'Es ist wichtig, jeden Tag ___.', 'zu lernen', 'Es ist wichtig + zu + infinitivo.'),
     write('E', 'Escribe el infinitivo con zu: aufstehen', 'Ich habe keine Lust, früh ___.', 'aufzustehen', 'En los separables, zu va en medio: aufzustehen.'),
     write('E', 'Completa: en cuanto', '___ ich fertig bin, rufe ich dich an.', 'Sobald', 'sobald manda el verbo al final.'),
-    rewrite('T', 'Escribe la frase en futuro con «werden»', 'Ich rufe dich morgen an.', 'Ich werde dich morgen anrufen.', 'werden en posición 2 y el infinitivo al final.'),
+    rewrite('T', 'Escribe la frase en futuro con «werden»', 'Ich rufe dich morgen an.', 'Ich werde dich morgen anrufen.', 'werden en posición 2 y el infinitivo al final.', ['Morgen werde ich dich anrufen.']),
     order('Intento hablar despacio.', 'Ich|versuche,|langsam|zu sprechen.', 'versuchen + zu + infinitivo al final.'),
     hunt('G', 'Er hat ein *großer Haus gekauft.', 'großes', 'Er hat ein großes Haus gekauft.', 'das Haus: con «ein» el adjetivo muestra el neutro, -es.')
   ]

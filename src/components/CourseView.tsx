@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Volume2 } from 'lucide-react';
 import { COURSE_UNITS, GRAMMAR_A1_UNITS, GRAMMAR_A2_UNITS, GRAMMAR_B1_UNITS } from '../data/units';
 import { useAppStore } from '../store/useAppStore';
-import type { CourseUnit, DrillMode, LevelFilter } from '../types';
+import type { ComprehensionExercise, CourseUnit, DrillMode, LevelFilter } from '../types';
 import { FundamentalsView } from './FundamentalsView';
 import { German } from './German';
 import { DialogueBlock, QuickCheck, WritingTaskBlock } from './UnitParts';
+import { UnitComprehension } from './practice/UnitComprehension';
 import { activePlacement, isUnitSkipped, unitPlacement } from '../services/placement';
 import { canCompleteUnit, solvedCount, unitTarget } from '../services/unitGate';
 import { isReviewPending } from '../services/unitReview';
@@ -16,12 +17,13 @@ interface Props {
   onDrillUnit: (unitId: string, level: LevelFilter, mode?: DrillMode) => void;
   onOpenSettings: () => void;
   onOpenPlacement: () => void;
+  onOpenExercise: (exercise: ComprehensionExercise) => void;
   initialSubTab?: CourseTab;
   /** Unidad que se abre directamente al llegar desde el plan de estudio. */
   initialUnitId?: string;
 }
 
-export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initialSubTab, initialUnitId }: Props) {
+export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, onOpenExercise, initialSubTab, initialUnitId }: Props) {
   const { state, speak, markUnitStudied, setUnitPlacement, showToast } = useAppStore();
   const [courseTab, setCourseTab] = useState<CourseTab>(initialSubTab || state.studyPlan?.startLevel || 'B1');
   const [selectedId, setSelectedId] = useState<string | null>(initialUnitId || null);
@@ -178,6 +180,8 @@ export function CourseView({ onDrillUnit, onOpenSettings, onOpenPlacement, initi
             ))}
 
             {selectedUnit.writingTask && <WritingTaskBlock task={selectedUnit.writingTask} />}
+
+            <UnitComprehension unitId={selectedUnit.id} onOpen={onOpenExercise} />
 
             {!isCompleted && (
               <p className="font-semibold">

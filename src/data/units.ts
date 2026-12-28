@@ -614,7 +614,7 @@ const B1_UNITS: CourseUnit[] = [
         summary: 'Cuando "ein" no muestra el género (Nom. masc., Nom./Akk. neutro), lo muestra el adjetivo: ein guter Mann, ein gutes Buch. Sin artículo, el adjetivo toma la terminación de der/die/das: kaltes Wasser, mit frischem Brot.',
         bullets: [
           'Los posesivos funcionan como ein en singular (mein alter Freund) y como keine en plural (meine alten Freunde).',
-          'Sin artículo, copia la última letra que tendría el artículo: der, guter Wein; die, frische Milch; das, kaltes Wasser; dem, bei kaltem Wetter; der en dativo, mit großer Freude; plural, neue Schuhe.'
+          'Sin artículo, copia la última letra que tendría el artículo: der, guter Wein; die, frische Milch; das, kaltes Wasser; dem, bei kaltem Wetter; der en dativo, mit großer Freude; plural, neue Schuhe. Excepción: en genitivo masculino y neutro es -en (trotz schlechten Wetters).'
         ],
         table: {
           title: 'Declinación tras ein / kein / mein',

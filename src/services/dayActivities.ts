@@ -12,6 +12,7 @@ const TASK_LABELS: Record<string, string> = {
   writing: 'Texto corto',
   dictation: 'Dictado',
   talk: 'Conversación',
+  comprehension: 'Lectura o audio',
   speaking: 'Un minuto hablando',
   vocab: 'Vocabulario por temas',
   gym: 'Práctica de frases',

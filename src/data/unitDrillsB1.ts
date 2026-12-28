@@ -13,7 +13,7 @@ export const MORE_B1: Record<string, Row[]> = {
     rewrite('E', 'Une las frases. Empieza por «Nachdem»', 'Ich hatte gefrühstückt. Ich ging zur Arbeit.', 'Nachdem ich gefrühstückt hatte, ging ich zur Arbeit.', 'El auxiliar cierra la subordinada y, tras la coma, va el verbo.'),
     rewrite('E', 'Une las frases con «sodass»', 'Es schneite stark. Die Züge fuhren nicht.', 'Es schneite stark, sodass die Züge nicht fuhren.', 'sodass manda el verbo al final.', ['Es schneite stark, so dass die Züge nicht fuhren.', 'Es schneite so stark, dass die Züge nicht fuhren.']),
     order('Practico a diario. Así aprendo más rápido.', 'Ich übe täglich.|Dadurch|lerne|ich|schneller.', 'dadurch ocupa la posición 1: verbo y luego sujeto.'),
-    hunt('T', 'Nachdem ich gegessen *habe, ging ich spazieren.', 'hatte', 'Nachdem ich gegessen hatte, ging ich spazieren.', 'La principal está en pasado (ging), así que nachdem pide Plusquamperfekt.')
+    hunt('T', 'Gestern ging ich spazieren, nachdem ich gegessen *habe.', 'hatte', 'Gestern ging ich spazieren, nachdem ich gegessen hatte.', 'La principal está en pasado (ging), así que nachdem pide Plusquamperfekt.')
   ],
   u17: [
     write('G', 'Escribe el relativo', 'Die Frau, ___ neben mir wohnt, ist Ärztin.', 'die', 'Sujeto femenino: die.', ['welche']),
@@ -33,10 +33,10 @@ export const MORE_B1: Record<string, Row[]> = {
     write('G', 'Escribe «haben» de forma cortés', 'Ich ___ gern einen Termin am Montag.', 'hätte', 'Pedir con educación: ich hätte gern.'),
     write('G', 'Genitivo: der Regen', 'Trotz des ___ gehen wir wandern.', 'Regens', 'Masculino en genitivo: des Regens.'),
     write('G', 'Completa con el artículo: die Pause', 'Während ___ Pause trinken wir Kaffee.', 'der', 'während pide genitivo: die pasa a der.'),
-    write('G', 'Escribe la forma correcta de «lassen»', 'Er ___ sich die Haare schneiden.', 'lässt', 'lassen cambia a por ä: er lässt.'),
+    write('G', 'Escribe «lassen» en presente', 'Er ___ sich die Haare schneiden.', 'lässt', 'lassen cambia a por ä: er lässt.'),
     write('E', 'Completa: no hace falta que', 'Du ___ nicht zu kommen, wir schaffen das allein.', 'brauchst', 'nicht brauchen zu: no hace falta.'),
     rewrite('G', 'Escríbela con «Könnten Sie», sin «bitte»', 'Schicken Sie mir das Formular!', 'Könnten Sie mir das Formular schicken?', 'Konjunktiv II en primera posición e infinitivo al final.'),
-    rewrite('G', 'Cambia «weil» por «wegen». Empieza por «Wegen»', 'Weil es einen Stau gibt, komme ich später.', 'Wegen des Staus komme ich später.', 'wegen + genitivo: des Staus. Después va el verbo.', ['Wegen eines Staus komme ich später.'])
+    rewrite('G', 'Cambia «weil» por «wegen». Empieza por «Wegen»', 'Weil es einen Stau gibt, komme ich später.', 'Wegen des Staus komme ich später.', 'wegen + genitivo: des Staus. Después va el verbo.', ['Wegen eines Staus komme ich später.', 'Wegen Stau komme ich später.'])
   ],
   u19: [
     write('E', 'Completa: para que', 'Ich schreibe es auf, ___ ich es nicht vergesse.', 'damit', 'Con sujeto y verbo conjugado al final: damit.'),
@@ -46,7 +46,7 @@ export const MORE_B1: Record<string, Row[]> = {
     write('G', 'Completa con «Herr»', 'Kennen Sie ___ Meier?', 'Herrn', 'Herr sigue la n-Deklination: en acusativo, Herrn.'),
     write('G', 'Completa con «der Student»', 'Ich habe mit dem ___ gesprochen.', 'Studenten', 'n-Deklination: todo menos el nominativo lleva -en.'),
     write('G', 'Escribe el auxiliar', 'Wenn ich das gewusst ___, wäre ich gekommen.', 'hätte', 'wissen va con haben: gewusst hätte.'),
-    rewrite('E', 'Une las frases con «damit»', 'Ich spreche laut. Alle verstehen mich.', 'Ich spreche laut, damit alle mich verstehen.', 'Sujetos distintos: damit, con el verbo al final.', ['Ich spreche laut, damit mich alle verstehen.']),
+    rewrite('E', 'Une las frases con «damit»', 'Ich spreche laut. Alle verstehen mich.', 'Ich spreche laut, damit alle mich verstehen.', 'Sujetos distintos: damit, con el verbo al final.', ['Ich spreche laut, damit mich alle verstehen.', 'Ich spreche laut, damit alle mich verstehen können.', 'Ich spreche laut, damit mich alle verstehen können.']),
     rewrite('G', 'Escribe la condición irreal. Empieza por «Wenn ich»', 'Ich habe kein Auto. Ich fahre nicht nach Italien.', 'Wenn ich ein Auto hätte, würde ich nach Italien fahren.', 'hätte al final de la condición y würde + infinitivo en la principal.', ['Wenn ich ein Auto hätte, führe ich nach Italien.', 'Wenn ich ein Auto hätte, könnte ich nach Italien fahren.']),
     order('Si fuera rico, trabajaría menos.', 'Wenn|ich|reich wäre,|würde|ich|weniger arbeiten.', 'wäre cierra la condición y, tras la coma, va würde.'),
     hunt('G', 'Ich muss noch meinen *Kollege anrufen.', 'Kollegen', 'Ich muss noch meinen Kollegen anrufen.', 'n-Deklination: en acusativo, den Kollegen.')
@@ -61,11 +61,11 @@ export const MORE_B1: Record<string, Row[]> = {
     rewrite('G', 'Escribe la frase en pasiva, sin decir quién lo hace', 'Man kann den Termin verschieben.', 'Der Termin kann verschoben werden.', 'Modal en posición 2 y, al final, participio + werden.'),
     rewrite('E', 'Une las frases con «ohne … zu»', 'Er ging weg. Er sagte nichts.', 'Er ging weg, ohne etwas zu sagen.', 'ohne ya niega, así que nichts pasa a etwas.', ['Er ging weg, ohne ein Wort zu sagen.']),
     order('En vez de cocinar, pedimos una pizza.', 'Statt|zu kochen,|bestellen|wir|eine Pizza.', 'statt … zu ocupa la posición 1: después va el verbo.'),
-    hunt('E', 'Sie spricht sowohl Deutsch *oder Französisch.', 'als auch', 'Sie spricht sowohl Deutsch als auch Französisch.', 'La pareja es sowohl … als auch.')
+    hunt('E', 'Sie kann zwei Sprachen: sowohl Deutsch *oder Französisch.', 'als auch', 'Sie kann zwei Sprachen: sowohl Deutsch als auch Französisch.', 'La pareja es sowohl … als auch.')
   ],
   u21: [
     write('E', 'Escribe la palabra: si', 'Ich frage mich, ___ das stimmt.', 'ob', 'Pregunta indirecta sin palabra interrogativa: ob.'),
-    write('V', 'Completa: según', '___ einem Bericht steigen die Mieten.', 'Laut', 'laut cita una fuente; suele ir con dativo.'),
+    write('V', 'Completa: según', '___ einem Bericht steigen die Mieten.', 'Laut', 'laut cita una fuente; suele ir con dativo.', ['Gemäß', 'Nach']),
     write('G', 'Completa la relativa: un lugar', 'Das ist das Dorf, ___ ich geboren bin.', 'wo', 'Para lugares se puede usar wo o in dem.', ['in dem', 'in welchem']),
     write('G', 'Completa la relativa', 'Es gibt nichts, ___ mich stört.', 'was', 'Después de nichts, etwas y alles va was.'),
     write('G', 'Escribe la preposición y el relativo: sprechen mit', 'Der Mann, ___ du gesprochen hast, ist mein Onkel.', 'mit dem', 'mit pide dativo: masculino, mit dem.', ['mit welchem']),

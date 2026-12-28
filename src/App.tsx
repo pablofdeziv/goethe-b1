@@ -24,12 +24,13 @@ import { AccountModal } from './components/AccountModal';
 import { PlacementView } from './components/practice/PlacementView';
 import { DictationView } from './components/practice/DictationView';
 import { TalkView } from './components/practice/TalkView';
+import { ComprehensionView } from './components/practice/ComprehensionView';
 import { SpeakingMinuteView } from './components/practice/SpeakingMinuteView';
 import { SwissView } from './components/practice/SwissView';
 import { WritingView } from './components/practice/WritingView';
 import { COURSE_UNITS } from './data/units';
 import { isReviewPending } from './services/unitReview';
-import type { DrillMode, LevelFilter, TabId } from './types';
+import type { ComprehensionExercise, DrillMode, LevelFilter, TabId } from './types';
 
 type NavId = 'home' | 'course' | 'gym' | 'words' | 'simulator';
 
@@ -41,10 +42,11 @@ const NAV_ITEMS: { id: NavId; label: string; icon: React.ComponentType<{ classNa
   { id: 'simulator', label: 'Examen', icon: Award }
 ];
 
-/** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también dictado, hablar, escribir y Suiza. */
+/** «Palabras» reúne las tarjetas y el vocabulario; «Practicar», también lecturas, dictado, hablar, escribir y Suiza. */
 const navIdOf = (tab: TabId): NavId => {
   if (tab === 'vocab' || tab === 'flashcards') return 'words';
-  if (tab === 'talk' || tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss') return 'gym';
+  if (tab === 'talk' || tab === 'comprehension' || tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss')
+    return 'gym';
   if (tab === 'progress' || tab === 'placement') return 'home';
   return tab;
 };
@@ -71,6 +73,8 @@ function AppShell() {
   const [gymLevel, setGymLevel] = useState<LevelFilter>('mixed');
   const [gymMode, setGymMode] = useState<DrillMode | undefined>(undefined);
   const [review, setReview] = useState<ReviewRequest | null>(null);
+  /** Lectura o audio abierto desde su unidad; al salir se vuelve a ella. */
+  const [unitExercise, setUnitExercise] = useState<ComprehensionExercise | null>(null);
 
   // Cada pantalla se abre desde arriba, no a la altura de la anterior.
   useEffect(() => {
@@ -103,6 +107,7 @@ function AppShell() {
   const openTab = (next: TabId) => {
     setCourseUnitId(undefined);
     setReview(null);
+    setUnitExercise(null);
     setCameFromHome(tab === 'home');
     setTab(next);
   };
@@ -113,6 +118,11 @@ function AppShell() {
     setCourseSubTab(COURSE_UNITS.find((u) => u.id === unitId)?.cefrLevel || 'B1');
     setCourseUnitId(unitId);
     setTab('course');
+  };
+
+  const handleOpenExercise = (exercise: ComprehensionExercise) => {
+    setUnitExercise(exercise);
+    setTab('comprehension');
   };
 
   const handleOpenFundamentals = () => {
@@ -256,6 +266,7 @@ function AppShell() {
             <CourseView
               onDrillUnit={handleDrillUnit}
               onOpenPlacement={() => openTab('placement')}
+              onOpenExercise={handleOpenExercise}
               onOpenSettings={() => openModal('settings')}
               initialSubTab={courseSubTab}
               initialUnitId={courseUnitId}
@@ -281,6 +292,12 @@ function AppShell() {
           {tab === 'flashcards' && <FlashcardsView onOpenSettings={() => openModal('settings')} />}
           {tab === 'dictation' && <DictationView onBack={leavePractice} />}
           {tab === 'talk' && <TalkView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />}
+          {tab === 'comprehension' && (
+            <ComprehensionView
+              initialId={unitExercise?.id}
+              onBack={unitExercise ? () => handleOpenUnit(unitExercise.unitId) : leavePractice}
+            />
+          )}
           {tab === 'speaking' && (
             <SpeakingMinuteView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />
           )}

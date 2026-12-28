@@ -12,7 +12,7 @@ export const MORE_A1: Record<string, Row[]> = {
     write('V', 'Escribe el número en letras: 100', 'Das Hotel hat ___ Zimmer.', 'hundert', 'Cien es hundert o einhundert.', ['einhundert']),
     write('V', 'Escribe el verbo: llamarse', 'Ich ___ Pablo.', 'heiße', 'heißen: ich heiße. La ei suena «ai».'),
     write('V', 'Completa: por favor', 'Wie schreibt man das, ___?', 'bitte', 'bitte sirve para pedir y también para «de nada».'),
-    write('V', 'Completa: mi número de teléfono', 'Meine ___ ist null sieben neun, drei vier zwei.', 'Telefonnummer', 'Sustantivo compuesto, en una palabra y con mayúscula.', ['Handynummer']),
+    write('V', 'Completa: mi número de teléfono', 'Meine ___ ist null sieben neun, drei vier zwei.', 'Telefonnummer', 'Sustantivo compuesto, en una palabra y con mayúscula.', ['Handynummer', 'Nummer']),
     order('¿Cómo se escribe eso?', 'Wie|schreibt|man|das?', 'Palabra interrogativa, verbo y sujeto: man es el «se» impersonal.'),
     pick('V', 'Elige el número: 92', 'Die Seite ___ ist leer.', 'zweiundneunzig', ['neunundzwanzig', 'zwölfundneunzig'], 'Primero la unidad (zwei) y después la decena (neunzig).'),
     pick('V', '¿Cuánto es «zwölf Franken fünfzig»?', 'Zwölf Franken fünfzig, das sind ___.', '12,50', ['12,15', '20,50'], 'fünfzig es 50; fünfzehn sería 15.')
@@ -44,7 +44,7 @@ export const MORE_A1: Record<string, Row[]> = {
     rewrite('G', 'Niega la frase', 'Ich trinke Kaffee.', 'Ich trinke keinen Kaffee.', 'Sustantivo sin artículo: kein. Kaffee es masculino, así que keinen.'),
     rewrite('G', 'Niega la frase', 'Der Kurs ist teuer.', 'Der Kurs ist nicht teuer.', 'Un adjetivo se niega con nicht, delante de él.'),
     order('Esta noche no cocinamos.', 'Heute Abend|kochen|wir|nicht.', '«Heute Abend» abre, el verbo va segundo y nicht cierra la frase.'),
-    hunt('E', 'Morgen *ich gehe nicht zur Arbeit.', 'gehe', 'Morgen gehe ich nicht zur Arbeit.', 'El verbo va en la posición 2: Morgen gehe ich.'),
+    rewrite('E', 'El orden está mal. Escribe la frase bien, empezando por «Morgen»', 'Morgen ich gehe nicht zur Arbeit.', 'Morgen gehe ich nicht zur Arbeit.', 'El verbo va en la posición 2: Morgen gehe ich.'),
     pick('E', 'Elige el orden correcto', 'Er lernt Deutsch, weil er ___.', 'in Zürich arbeitet', ['arbeitet in Zürich', 'arbeiten in Zürich'], 'Con weil el verbo conjugado cierra la frase.')
   ],
   'a1-u3': [

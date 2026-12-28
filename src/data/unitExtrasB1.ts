@@ -65,7 +65,7 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
           question: 'Die Firma ___ früher Uhren. (produzieren)',
           options: ['produzierte', 'produzierete', 'produziert'],
           answer: 'produzierte',
-          explanation: 'Regular: raíz produzier- más -te. Solo se mete una -e- extra tras -t o -d (arbeitete).'
+          explanation: 'Regular: raíz produzier- más -te. Solo se mete una -e- extra tras -t o -d (arbeitete) y en algunos en -nen (öffnete, regnete).'
         }
       }
     ],
@@ -254,14 +254,14 @@ export const EXTRAS_B1: Record<string, UnitExtra> = {
     },
     checks: {
       0: {
-        question: 'Ich spreche langsam, ___ du mich verstehst.',
+        question: 'Ich spreche langsam, ___ du mich verstehst. (para que)',
         options: ['damit', 'um', 'weil'],
         answer: 'damit',
         explanation: 'Yo hablo y tú entiendes: dos sujetos, así que damit. «um … zu» solo vale con el mismo sujeto.'
       },
       1: {
         question: 'Wenn ich reich ___, würde ich weniger arbeiten.',
-        options: ['wäre', 'würde', 'war'],
+        options: ['wäre', 'bin', 'war'],
         answer: 'wäre',
         explanation: 'sein tiene forma propia: wäre, como if I were rich.'
       },

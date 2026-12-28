@@ -51,7 +51,7 @@ export const TALK_A2: TalkLesson[] = [
     questions: [
       { de: 'Wie ist deine Wohnung?', es: '¿Cómo es tu piso?', model: 'Sie ist klein, aber schön. Sie hat zwei Zimmer.', modelEs: 'Es pequeño, pero bonito. Tiene dos habitaciones.' },
       { de: 'Was steht in deinem Zimmer?', es: '¿Qué hay en tu habitación?', model: 'In meinem Zimmer stehen ein Bett und ein Tisch.', modelEs: 'En mi habitación hay una cama y una mesa.' },
-      { de: 'Wo bist du am liebsten zu Hause?', es: '¿Dónde te gusta más estar en casa?', model: 'Am liebsten bin ich in der Küche.', modelEs: 'Donde más me gusta estar es en la cocina.' },
+      { de: 'Wo bist du zu Hause am liebsten?', es: '¿Dónde te gusta más estar en casa?', model: 'Am liebsten bin ich in der Küche.', modelEs: 'Donde más me gusta estar es en la cocina.' },
       { de: 'Kannst du mir beim Umzug helfen?', es: '¿Me puedes ayudar con la mudanza?', model: 'Ja, ich helfe dir gern. Wann?', modelEs: 'Sí, te ayudo con gusto. ¿Cuándo?' },
       { de: 'Was gefällt dir in deiner Stadt?', es: '¿Qué te gusta de tu ciudad?', model: 'Mir gefällt der Park im Zentrum.', modelEs: 'Me gusta el parque del centro.' }
     ],
@@ -145,7 +145,7 @@ export const TALK_A2: TalkLesson[] = [
     speech: {
       de: 'Was machen Sie, um gesund zu bleiben?', es: '¿Qué haces para estar sano?', seconds: 40,
       points: ['Qué haces normalmente', 'Un ejemplo', 'Qué deberías cambiar', 'Pregunta de vuelta'],
-      starters: ['Ich versuche …', 'Zum Beispiel …', 'Ich sollte …', 'Und Sie?'],
+      starters: ['Ich bewege mich …', 'Zum Beispiel …', 'Ich sollte …', 'Und Sie?'],
       model: 'Ich bewege mich viel und schlafe genug. Zum Beispiel gehe ich jeden Tag zu Fuß zur Arbeit. Wenn ich gestresst bin, entspanne ich mich mit Musik. Aber ich sollte weniger Kaffee trinken, weil ich danach schlecht schlafe. Und Sie? Machen Sie Sport?',
       modelEs: 'Me muevo mucho y duermo lo suficiente. Por ejemplo, voy a pie al trabajo todos los días. Cuando estoy estresado, me relajo con música. Pero debería beber menos café, porque luego duermo mal. ¿Y usted? ¿Hace deporte?'
     }
@@ -162,7 +162,7 @@ export const TALK_A2: TalkLesson[] = [
     questions: [
       { de: 'Wissen Sie, wann der nächste Bus fährt?', es: '¿Sabe cuándo sale el próximo autobús?', model: 'Nein, ich weiß leider nicht, wann er fährt.', modelEs: 'No, no sé cuándo sale, lo siento.' },
       { de: 'Seit wann lernen Sie Deutsch?', es: '¿Desde cuándo estudia alemán?', model: 'Seit einem Jahr.', modelEs: 'Desde hace un año.' },
-      { de: 'Bei wem wohnen Sie?', es: '¿Con quién vive?', model: 'Ich wohne bei meinen Eltern.', modelEs: 'Vivo con mis padres.' },
+      { de: 'Bei wem wohnen Sie?', es: '¿En casa de quién vive?', model: 'Ich wohne bei meinen Eltern.', modelEs: 'Vivo en casa de mis padres.' },
       { de: 'Könnten Sie mir Ihre E-Mail-Adresse geben?', es: '¿Podría darme su correo electrónico?', model: 'Natürlich, ich schreibe sie Ihnen auf.', modelEs: 'Claro, se lo apunto.' },
       { de: 'Was fragen Sie, wenn Sie eine Wohnung suchen?', es: '¿Qué pregunta cuando busca piso?', model: 'Ich frage, was sie kostet und ob sie noch frei ist.', modelEs: 'Pregunto cuánto cuesta y si sigue libre.' }
     ],
@@ -237,8 +237,8 @@ export const TALK_A2: TalkLesson[] = [
       { de: 'Worauf freust du dich gerade?', es: '¿Qué te hace ilusión ahora?', model: 'Ich freue mich auf den Urlaub.', modelEs: 'Me hacen ilusión las vacaciones.' },
       { de: 'Wollen wir am Sonntag einen Ausflug machen?', es: '¿Hacemos una excursión el domingo?', model: 'Gute Idee! Wohin wollen wir fahren?', modelEs: '¡Buena idea! ¿Adónde vamos?' },
       { de: 'Wer bringt das Essen mit?', es: '¿Quién trae la comida?', model: 'Ich bringe Brot und Käse mit. Und du?', modelEs: 'Yo traigo pan y queso. ¿Y tú?' },
-      { de: 'Und wenn es regnet?', es: '¿Y si llueve?', model: 'Dann gehen wir ins Museum.', modelEs: 'Entonces vamos al museo.' },
-      { de: 'Machst du Sport, obwohl du viel arbeitest?', es: '¿Haces deporte aunque trabajas mucho?', model: 'Ja, trotzdem gehe ich zweimal pro Woche joggen.', modelEs: 'Sí, aun así salgo a correr dos veces por semana.' }
+      { de: 'Wir wollen am Samstag wandern. Und wenn es regnet?', es: 'Queremos hacer senderismo el sábado. ¿Y si llueve?', model: 'Dann gehen wir ins Museum.', modelEs: 'Entonces vamos al museo.' },
+      { de: 'Machst du Sport, obwohl du viel arbeitest?', es: '¿Haces deporte aunque trabajas mucho?', model: 'Ja, ich gehe trotzdem zweimal pro Woche joggen.', modelEs: 'Sí, aun así salgo a correr dos veces por semana.' }
     ],
     scene: 'Como en la parte 1 del examen: Pia y tú planeáis una excursión. Poneos de acuerdo en el lugar, el transporte, la comida y la hora.',
     turns: [

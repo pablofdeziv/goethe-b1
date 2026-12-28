@@ -7,7 +7,7 @@ export const TALK_A1: TalkLesson[] = [
     goal: 'Presentarte y pedir ayuda',
     pieces: [
       { de: 'Ich spreche *Spanisch*.', es: 'Hablo español.', swaps: [['🇬🇧', 'Englisch', 'inglés'], ['🇫🇷', 'Französisch', 'francés'], ['🇩🇪', 'ein bisschen Deutsch', 'un poco de alemán']] },
-      { de: 'Können Sie das bitte *wiederholen*?', es: '¿Puede repetirlo, por favor?', swaps: [['✍️', 'aufschreiben', 'escribir'], ['🔤', 'buchstabieren', 'deletrear'], ['🐢', 'langsam sagen', 'decir despacio']] },
+      { de: 'Können Sie das bitte *wiederholen*?', es: '¿Puede repetirlo, por favor?', swaps: [['✍️', 'aufschreiben', 'escribir'], ['🔤', 'buchstabieren', 'deletrear'], ['🐢', 'langsamer sagen', 'decir más despacio']] },
       { de: 'Das kostet *zehn* Franken.', es: 'Eso cuesta diez francos.', swaps: [['', '12', 'doce', 'zwölf'], ['', '25', 'veinticinco', 'fünfundzwanzig'], ['', '80', 'ochenta', 'achtzig']] },
       { de: 'Wie schreibt man *das*?', es: '¿Cómo se escribe eso?', swaps: [['🪪', 'Ihren Namen', 'su nombre'], ['📖', 'das Wort', 'la palabra'], ['🏘️', 'die Straße', 'la calle']] }
     ],
@@ -83,7 +83,7 @@ export const TALK_A1: TalkLesson[] = [
       { de: 'Möchtest du einen Kaffee?', es: '¿Quieres un café?', model: 'Nein, danke. Ich trinke keinen Kaffee.', modelEs: 'No, gracias. No bebo café.' },
       {
         de: 'Und was machst du heute Abend?', es: '¿Y qué haces esta noche?', model: 'Heute Abend lerne ich Deutsch.', modelEs: 'Esta noche estudio alemán.',
-        alt: { de: 'Und was machst du am Samstag?', es: '¿Y qué haces el sábado?', model: 'Am Samstag spiele ich Fußball.', modelEs: 'El sábado juego al fútbol.' }
+        alt: { de: 'Und was machst du am Sonntag?', es: '¿Y qué haces el domingo?', model: 'Am Sonntag lerne ich Deutsch.', modelEs: 'El domingo estudio alemán.' }
       },
       { de: 'Schon wieder? Warum lernst du so viel?', es: '¿Otra vez? ¿Por qué estudias tanto?', model: 'Weil ich in der Schweiz arbeiten möchte.', modelEs: 'Porque quiero trabajar en Suiza.' },
       {
@@ -194,7 +194,7 @@ export const TALK_A1: TalkLesson[] = [
     questions: [
       { de: 'Wie kommst du zur Arbeit?', es: '¿Cómo vas al trabajo?', model: 'Ich fahre mit dem Bus.', modelEs: 'Voy en autobús.' },
       { de: 'Entschuldigung, wo ist der Bahnhof?', es: 'Perdone, ¿dónde está la estación?', model: 'Gehen Sie geradeaus und dann links.', modelEs: 'Siga recto y luego a la izquierda.' },
-      { de: 'Ist das weit?', es: '¿Está lejos?', model: 'Nein, zu Fuß sind es fünf Minuten.', modelEs: 'No, a pie son cinco minutos.' },
+      { de: 'Ist es weit zum Bahnhof?', es: '¿Está lejos la estación?', model: 'Nein, zu Fuß sind es fünf Minuten.', modelEs: 'No, a pie son cinco minutos.' },
       { de: 'Gibt es hier ein gutes Restaurant?', es: '¿Hay aquí un buen restaurante?', model: 'Ja, neben dem Bahnhof gibt es ein Restaurant.', modelEs: 'Sí, al lado de la estación hay un restaurante.' },
       { de: 'Fährst du lieber mit dem Bus oder mit dem Zug?', es: '¿Prefieres ir en autobús o en tren?', model: 'Ich fahre lieber mit dem Zug.', modelEs: 'Prefiero ir en tren.' }
     ],
@@ -228,12 +228,12 @@ export const TALK_A1: TalkLesson[] = [
       { de: 'Hast du Lust, einen Kaffee zu trinken?', es: '¿Te apetece tomar un café?', model: 'Ja, gern! Und wann?', modelEs: '¡Sí, vale! ¿Y cuándo?' },
       { de: 'Warum kannst du nicht kommen?', es: '¿Por qué no puedes venir?', model: 'Weil ich arbeiten muss.', modelEs: 'Porque tengo que trabajar.' }
     ],
-    scene: 'Tim te escribe un audio: quiere verte este fin de semana.',
+    scene: 'Tim te llama: quiere verte este fin de semana.',
     turns: [
       { de: 'Hallo! Hast du am Samstag Zeit?', es: '¡Hola! ¿Tienes tiempo el sábado?', model: 'Nein, leider nicht. Ich muss arbeiten.', modelEs: 'No, lo siento. Tengo que trabajar.' },
       {
         de: 'Und am Sonntag? Hast du Lust, essen zu gehen?', es: '¿Y el domingo? ¿Te apetece salir a comer?', model: 'Ja, gern! Und wann?', modelEs: '¡Sí, vale! ¿Y cuándo?',
-        alt: { de: 'Und am Sonntag? Hast du Lust, ins Museum zu gehen?', es: '¿Y el domingo? ¿Te apetece ir al museo?', model: 'Nein, ich gehe lieber ins Kino.', modelEs: 'No, prefiero ir al cine.' }
+        alt: { de: 'Und am Sonntag? Hast du Lust, ins Museum zu gehen?', es: '¿Y el domingo? ¿Te apetece ir al museo?', model: 'Ich gehe lieber ins Kino. Und wann?', modelEs: 'Prefiero ir al cine. ¿Y cuándo?' }
       },
       { de: 'Um zwei Uhr. Wo treffen wir uns?', es: 'A las dos. ¿Dónde quedamos?', model: 'Am Bahnhof?', modelEs: '¿En la estación?' },
       {

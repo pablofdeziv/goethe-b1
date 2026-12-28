@@ -247,7 +247,7 @@ export const EXTRAS_A1: Record<string, UnitExtra> = {
           title: 'Terminación, artículo y plural',
           headers: ['Terminación', 'Artículo', 'Plural', 'Ejemplo'],
           rows: [
-            ['-ung, -heit, -keit, -schaft, -ion', 'die', '-en', 'die Wohnung, die Wohnungen'],
+            ['-ung, -heit, -keit, -schaft, -tion', 'die', '-en', 'die Wohnung, die Wohnungen'],
             ['-e (muchas)', 'die', '-n', 'die Tasche, die Taschen'],
             ['-er (personas)', 'der', 'igual', 'der Lehrer, die Lehrer'],
             ['-in (mujeres)', 'die', '-nen', 'die Lehrerin, die Lehrerinnen'],

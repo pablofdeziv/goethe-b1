@@ -16,7 +16,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
       {
         title: '1. Participios sin ge- y Präteritum frecuente',
         summary:
-          'Además de los prefijos inseparables (be-, emp-, ent-, er-, ge-, miss-, ver-, zer-), los verbos terminados en -ieren (studieren, telefonieren, reparieren) NUNCA llevan ge- (studiert, telefoniert). Para sein y haben se prefiere siempre el Präteritum: war y hatte.',
+          'Además de los prefijos inseparables (be-, emp-, ent-, er-, ge-, miss-, ver-, zer-), los verbos terminados en -ieren (studieren, telefonieren, reparieren) NUNCA llevan ge- (studiert, telefoniert). Para sein y haben se prefiere casi siempre el Präteritum: war y hatte.',
         bullets: [
           'Hay participios sin ge- que además son irregulares: verstehen, verstanden; bekommen, bekommen; vergessen, vergessen; beginnen, begonnen.',
           'ich y er tienen la misma forma en pasado, sin -t: ich war, er war; ich hatte, er hatte.'
@@ -32,7 +32,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
           ]
         },
         examples: [
-          { de: 'Zuerst war ich im Büro, dann habe ich mit dem Chef telefoniert.', es: 'Primero estuve en la oficina, luego llamé al jefe.' },
+          { de: 'Zuerst war ich im Büro, dann habe ich mit dem Chef telefoniert.', es: 'Primero estuve en la oficina, luego hablé por teléfono con el jefe.' },
           { de: 'Danach bin ich einkaufen gegangen und am Ende habe ich gekocht.', es: 'Después fui a comprar y al final cociné.' },
           { de: 'Ich habe die Frage nicht verstanden.', es: 'No he entendido la pregunta.' },
           { de: 'Gestern hatten wir keine Zeit.', es: 'Ayer no teníamos tiempo.' }
@@ -179,7 +179,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
         examples: [
           { de: 'Kannst du mir bitte helfen?', es: '¿Puedes ayudarme, por favor?' },
           { de: 'Ich schicke dir die Adresse.', es: 'Te mando la dirección.' },
-          { de: 'Das ist Paul. Ich kaufe ihm ein Geschenk.', es: 'Ese es Paul. Le compro un regalo.' },
+          { de: 'Das ist Paul. Ich kaufe ihm ein Geschenk.', es: 'Este es Paul. Le compro un regalo.' },
           { de: 'Meine Oma ist krank. Ich bringe ihr eine Suppe.', es: 'Mi abuela está enferma. Le llevo una sopa.' },
           { de: 'Kann ich Ihnen helfen?', es: '¿Puedo ayudarle? (a usted)' }
         ]
@@ -655,7 +655,7 @@ export const GRAMMAR_A2_UNITS: CourseUnit[] = [
       {
         title: '2. Infinitivo con zu, planes futuros y sobald',
         summary:
-          'La mayoría de verbos/expresiones llevan "zu + Infinitiv" (Ich habe keine Zeit, das zu machen). Los verbos modales y gehen/bleiben/fahren/lernen/hören NO llevan "zu". El futuro suele expresarse en presente + marcador temporal, o con werden + Infinitiv.',
+          'La mayoría de verbos/expresiones llevan "zu + Infinitiv" (Ich habe keine Zeit, das zu machen). Los verbos modales y gehen/bleiben/fahren/hören NO llevan "zu". Con lernen, tampoco si va solo con otro verbo: Ich lerne schwimmen. El futuro suele expresarse en presente + marcador temporal, o con werden + Infinitiv.',
         bullets: [
           'Piden zu: versuchen (intentar), vergessen (olvidar), anfangen (empezar), vorhaben (tener previsto), Zeit o Lust haben, y expresiones como Es ist wichtig o Es ist schön.',
           'En los separables, zu va en medio y todo junto: anzurufen, aufzustehen, einzukaufen.',
