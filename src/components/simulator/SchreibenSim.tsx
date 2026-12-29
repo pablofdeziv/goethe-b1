@@ -6,6 +6,8 @@ import { useAppStore } from '../../store/useAppStore';
 import { evaluateSchreiben } from '../../services/gemini';
 import { useCountdown, useExamDraft } from '../../services/examDrafts';
 import { SimHeader } from './SimHeader';
+import { TemplatePicker } from '../TemplatePicker';
+import { EXAM_GUIDES } from '../../data/examGuides';
 import { useExamTranslation } from './ExamTranslation';
 
 interface Props {
@@ -39,6 +41,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
   const [busy, setBusy] = useState(false);
 
   const task = exam.schreiben[taskIdx];
+  const variants = EXAM_GUIDES.schreiben.parts[task.number - 1]?.variants;
   const userText = texts[task.id] || '';
   const wordCount = userText.trim() ? userText.trim().split(/\s+/).length : 0;
   const underHalf = wordCount > 0 && wordCount < task.minWordsWarning;
@@ -165,6 +168,17 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
               </li>
             ))}
           </ul>
+
+          {variants && (
+            <details>
+              <summary className="min-h-[48px] px-3.5 flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+                Ver las plantillas ({variants.length})
+              </summary>
+              <div className="pt-3">
+                <TemplatePicker key={task.number} variants={variants} />
+              </div>
+            </details>
+          )}
 
           {/* Collapsible Redemittel */}
           <div className="pt-1">

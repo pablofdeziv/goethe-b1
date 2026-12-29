@@ -1,9 +1,10 @@
 import type { ExamGuide } from './types';
+import { FORMAL_EMAIL, FORUM_OPINION, PERSONAL_EMAIL } from './schreibenVariants';
 
 export const SCHREIBEN_GUIDE: ExamGuide = {
   module: 'schreiben',
   label: 'Schreiben',
-  summary: 'Tres textos cortos en 60 minutos. Cada uno tiene una estructura fija: apréndetela y el día del examen solo cambias el contenido.',
+  summary: 'Tres textos cortos en 60 minutos. Mira qué te piden, elige la plantilla de ese tipo y cambia el contenido.',
   facts: [
     '60 minutos para los tres textos, sin diccionario ni móvil.',
     'Puedes hacerlos en el orden que quieras.',
@@ -36,6 +37,7 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       points: 40,
       what: 'Un correo de unas 80 palabras a un amigo o una amiga, de «du». Te dan tres puntos y tienes que responder a los tres.',
       steps: [
+        'Decide qué tipo de correo es: contar algo, dar una novedad, pedir ayuda, contestar a una invitación, invitar o dar consejos.',
         'Subraya el verbo de cada punto. «Beschreiben» es describir, «begründen» es decir por qué y «einen Vorschlag machen» es proponer algo.',
         'Apunta dos o tres palabras en alemán para cada punto. No escribas frases en el borrador.',
         'Dedica unas dos frases a cada punto, en el mismo orden del enunciado.',
@@ -48,56 +50,16 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
         'Describir cuando piden una razón: «begründen» necesita un «weil» o un «denn» (los dos significan «porque»).',
         'Pasar de 100 palabras: no da más puntos y te quita tiempo.'
       ],
-      template: {
-        tip: 'Después de «weil» (porque), el verbo va al final: «weil ich keine Zeit habe». El punto 1 sirve para contar algo pasado; si te piden otra cosa, cambia esa frase.',
-        lines: [
-          { role: 'Saludo', de: 'Liebe ___, (chica) / Lieber ___, (chico)', es: 'Querida ___: / Querido ___:' },
-          { role: 'Entrada', de: 'wie geht es dir? Mir geht es gut.', es: '¿cómo estás? Yo estoy bien.' },
-          { role: 'Punto 1: describir', de: '___ war sehr schön. Zuerst haben wir ___, und danach haben wir ___.', es: '___ estuvo muy bien. Primero ___, y después ___.' },
-          { role: 'Punto 2: dar una razón', de: 'Am besten hat mir ___ gefallen, weil ___.', es: 'Lo que más me gustó fue ___, porque ___.' },
-          { role: 'Punto 3: proponer', de: 'Hast du am ___ Zeit? Wir könnten zusammen ___.', es: '¿Tienes tiempo el ___? Podríamos ___ juntos.' },
-          { role: 'Cierre', de: 'Ich freue mich auf deine Antwort.', es: 'Espero tu respuesta.' },
-          { role: 'Despedida', de: 'Liebe Grüße\n___', es: 'Un abrazo\n___ (tu nombre)' }
-        ]
-      },
-      task: {
-        prompt: 'Sie waren am Samstag auf einem Konzert. Ihr Freund Tom konnte nicht mitkommen, weil er arbeiten musste. Schreiben Sie ihm eine E-Mail.',
-        bullets: [
-          'Beschreiben Sie: Wie war das Konzert?',
-          'Begründen Sie: Was hat Ihnen am besten gefallen und warum?',
-          'Machen Sie einen Vorschlag für ein Treffen.'
-        ]
-      },
-      structure: [
-        { role: 'Saludo', de: 'Lieber Tom,', alt: ['Liebe Jana, (a una chica)', 'Hallo Tom,'] },
-        {
-          role: 'Entrada',
-          de: 'wie geht es dir? Schade, dass du am Samstag arbeiten musstest!',
-          alt: ['vielen Dank für deine Nachricht!', 'ich habe lange nichts von dir gehört.']
-        },
-        {
-          role: 'Punto 1: describir',
-          de: 'Das Konzert war super! Es hat um acht Uhr angefangen, und die Band hat mehr als zwei Stunden gespielt. Es waren sehr viele Leute da. Danach sind wir noch etwas trinken gegangen.',
-          alt: ['Zuerst haben wir …, danach …']
-        },
-        {
-          role: 'Punto 2: dar una razón',
-          de: 'Am besten hat mir das letzte Lied gefallen, weil wir alle zusammen gesungen haben.',
-          alt: ['Besonders toll war …, denn …', 'Ich habe mich sehr gefreut, weil …']
-        },
-        {
-          role: 'Punto 3: proponer',
-          de: 'Hast du am nächsten Sonntag Zeit? Wir könnten zusammen bei mir kochen. Dann zeige ich dir auch die Fotos vom Konzert.',
-          alt: ['Wollen wir uns am … treffen?', 'Was hältst du davon, wenn wir …?']
-        },
-        { role: 'Cierre', de: 'Schreib mir bald!', alt: ['Ich freue mich auf deine Antwort.', 'Sag mir bitte bis Freitag, ob du kommen kannst.'] },
-        { role: 'Despedida y nombre', de: 'Liebe Grüße\nAlex', alt: ['Viele Grüße', 'Bis bald'] }
-      ],
+      variants: PERSONAL_EMAIL,
       phrases: [
-        { de: 'Es tut mir leid, dass ich nicht kommen konnte.', es: 'Siento no haber podido ir.' },
-        { de: 'Stell dir vor, ich habe eine neue Wohnung gefunden!', es: '¡Imagínate, he encontrado piso nuevo!' },
-        { de: 'Am besten hat mir … gefallen, weil …', es: 'Lo que más me ha gustado es …, porque …' },
-        { de: 'Wir könnten zusammen …', es: 'Podríamos … juntos.' }
+        { de: 'ich habe lange nichts von dir gehört.', es: 'hace mucho que no sé nada de ti. (entrada)' },
+        { de: 'Stell dir vor, …', es: 'Imagínate, … (contar una sorpresa)' },
+        { de: 'Es tut mir leid, dass …', es: 'Siento que … (disculparse)' },
+        { de: 'Ich bin dir sehr dankbar für …', es: 'Te agradezco mucho … (dar las gracias)' },
+        { de: 'Was hältst du davon, wenn wir …?', es: '¿Qué te parece si …? (proponer)' },
+        { de: 'An deiner Stelle würde ich …', es: 'Yo en tu lugar … (dar un consejo)' },
+        { de: 'Ich kann dir … sehr empfehlen.', es: 'Te recomiendo mucho … (recomendar)' },
+        { de: 'Hast du schon Erfahrung mit …?', es: '¿Tienes ya experiencia con …? (preguntar)' }
       ]
     },
     {
@@ -109,6 +71,7 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       what: 'Un comentario de unas 80 palabras sobre un tema. Lees la opinión de otra persona y escribes la tuya.',
       steps: [
         'En el modelo oficial no hay puntos que te guíen: solo pone «Schreiben Sie nun Ihre Meinung» (escriba ahora su opinión). La estructura la pones tú.',
+        'Mira qué hace el comentario: ¿exagera, dice algo razonable, compara dos cosas o pide una prohibición? Cada caso tiene su plantilla.',
         'Decide en un minuto si estás a favor o en contra. Elige lo que sepas decir en alemán, aunque no sea lo que piensas.',
         'Apunta una razón, un ejemplo tuyo y un argumento del otro lado.',
         'Escribe en este orden: reacción, opinión y razón, ejemplo, la otra cara y conclusión.',
@@ -120,50 +83,11 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
         'Poner el verbo mal después del conector: con «weil» (porque) y «dass» (que) va al final; después de «deshalb» (por eso) y «trotzdem» (aun así) va justo detrás.',
         'Repetir «Ich finde» (me parece) en cada frase.'
       ],
-      template: {
-        tip: 'Todos los huecos que siguen a «dass» (que) son una frase con el verbo al final: «dass Bargeld wichtig ist».',
-        lines: [
-          { role: 'Reaccionar', de: 'Ich habe den Kommentar von ___ gelesen und finde das Thema sehr interessant.', es: 'He leído el comentario de ___ y el tema me parece muy interesante.' },
-          { role: 'Opinión', de: 'Ich bin der Meinung, dass ___.', es: 'Opino que ___.' },
-          { role: 'Razón', de: 'Ein wichtiger Grund ist, dass ___.', es: 'Una razón importante es que ___.' },
-          { role: 'Ejemplo', de: 'In meinem Heimatland ist es zum Beispiel so, dass ___.', es: 'En mi país, por ejemplo, ocurre que ___.' },
-          { role: 'La otra cara', de: 'Einerseits stimmt es, dass ___. Andererseits darf man nicht vergessen, dass ___.', es: 'Por un lado es verdad que ___. Por otro, no hay que olvidar que ___.' },
-          { role: 'Conclusión', de: 'Deshalb denke ich, dass ___.', es: 'Por eso pienso que ___.' }
-        ]
-      },
-      task: {
-        prompt: 'Im Forum einer Online-Zeitung lesen Sie diesen Kommentar von Leon: „Bargeld braucht heute niemand mehr. Man kann doch überall mit der Karte oder dem Handy bezahlen!“ Schreiben Sie nun Ihre Meinung.',
-        bullets: []
-      },
-      structure: [
-        {
-          role: 'Reaccionar',
-          de: 'Ich habe Leons Kommentar gelesen, aber ich bin nicht seiner Meinung.',
-          alt: ['Ich bin der gleichen Meinung wie Leon.', 'Das Thema finde ich sehr interessant.']
-        },
-        {
-          role: 'Opinión y razón',
-          de: 'Ich finde, dass wir Bargeld weiter brauchen, weil nicht alle Menschen mit dem Handy bezahlen können.',
-          alt: ['Meiner Meinung nach sollte man …', 'Ich bin dafür / dagegen, dass …']
-        },
-        {
-          role: 'Ejemplo tuyo',
-          de: 'Meine Großmutter zum Beispiel hat kein Smartphone. Sie bezahlt im Supermarkt immer bar und weiß so genau, wie viel sie ausgibt.',
-          alt: ['Aus eigener Erfahrung weiß ich, dass …', 'In meinem Heimatland …']
-        },
-        {
-          role: 'La otra cara',
-          de: 'Natürlich ist es praktisch, mit der Karte zu bezahlen. Man muss kein Geld holen und es geht schneller.',
-          alt: ['Einerseits …, andererseits …', 'Ein Nachteil ist aber, dass …']
-        },
-        {
-          role: 'Conclusión',
-          de: 'Trotzdem sollte jeder selbst entscheiden können, wie er bezahlt. Deshalb bin ich dagegen, dass man das Bargeld abschafft.',
-          alt: ['Deshalb denke ich, dass …', 'Zusammenfassend kann man sagen, dass …']
-        }
-      ],
+      variants: FORUM_OPINION,
       phrases: [
         { de: 'Da hat Leon recht.', es: 'En eso Leon tiene razón.' },
+        { de: 'Meiner Meinung nach sollte man …', es: 'En mi opinión, se debería …' },
+        { de: 'Aus eigener Erfahrung weiß ich, dass …', es: 'Por mi propia experiencia sé que …' },
         { de: 'Das sehe ich anders.', es: 'Yo lo veo de otra manera.' },
         { de: 'Ein großer Vorteil ist, dass …', es: 'Una gran ventaja es que …' },
         { de: 'Man darf nicht vergessen, dass …', es: 'No hay que olvidar que …' }
@@ -175,8 +99,9 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       title: 'Correo formal corto',
       minutes: '15 min',
       points: 20,
-      what: 'Un mensaje de unas 40 palabras, de «Sie». Lo habitual es disculparse, explicar el motivo o pedir algo con educación.',
+      what: 'Un mensaje de unas 40 palabras, de «Sie». Lo más habitual es disculparse por no poder ir o pedir otra cita.',
       steps: [
+        'Decide qué te piden: casi siempre, disculparte por no ir o cambiar una cita.',
         'Mira a quién escribes y si es hombre o mujer: «Sehr geehrter Herr …» (estimado señor …) o «Sehr geehrte Frau …» (estimada señora …).',
         'Escribe el motivo en la primera o la segunda frase.',
         'Da una razón concreta con «weil».',
@@ -189,37 +114,7 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
         'Escribir en minúscula «Sie» (usted) o «Ihnen» (a usted).',
         'Olvidar el saludo o la despedida: también cuentan.'
       ],
-      template: {
-        tip: 'Con usted todo va en mayúscula: «Sie» (usted), «Ihnen» (a usted), «Ihr» (su).',
-        lines: [
-          { role: 'Saludo', de: 'Sehr geehrte Frau ___, / Sehr geehrter Herr ___,', es: 'Estimada señora ___: / Estimado señor ___:' },
-          { role: 'Motivo y razón', de: 'leider kann ich am ___ nicht kommen, weil ich ___ muss.', es: 'por desgracia no puedo ir el ___, porque tengo que ___.' },
-          { role: 'Disculpa', de: 'Das tut mir sehr leid.', es: 'Lo siento mucho.' },
-          { role: 'Petición', de: 'Könnten Sie mir bitte ___? / Könnten wir einen neuen Termin finden?', es: '¿Podría usted ___, por favor? / ¿Podríamos buscar otra fecha?' },
-          { role: 'Cierre', de: 'Vielen Dank für Ihr Verständnis.', es: 'Muchas gracias por su comprensión.' },
-          { role: 'Despedida', de: 'Mit freundlichen Grüßen\n___', es: 'Atentamente\n___ (nombre y apellido)' }
-        ]
-      },
-      task: {
-        prompt: 'Sie machen einen Kochkurs, aber am Dienstag können Sie nicht kommen. Schreiben Sie an den Kursleiter, Herrn Vogel. Entschuldigen Sie sich höflich und berichten Sie, warum Sie nicht kommen können.',
-        bullets: []
-      },
-      structure: [
-        { role: 'Saludo', de: 'Sehr geehrter Herr Vogel,', alt: ['Sehr geehrte Frau Vogel,', 'Sehr geehrte Damen und Herren, (si no sabes el nombre)'] },
-        {
-          role: 'Motivo y razón',
-          de: 'leider kann ich am Dienstag nicht zum Kochkurs kommen, weil ich für meine Firma nach Bern fahren muss.',
-          alt: ['ich schreibe Ihnen, weil …']
-        },
-        { role: 'Disculpa', de: 'Das tut mir sehr leid.', alt: ['Ich bitte um Entschuldigung.', 'Ich hoffe auf Ihr Verständnis.'] },
-        {
-          role: 'Petición',
-          de: 'Könnten Sie mir bitte die Rezepte per E-Mail schicken?',
-          alt: ['Könnten wir den Termin auf … verschieben?', 'Wäre es möglich, einen neuen Termin zu bekommen?']
-        },
-        { role: 'Cierre', de: 'Vielen Dank im Voraus.', alt: ['Ich freue mich auf Ihre Antwort.'] },
-        { role: 'Despedida y nombre', de: 'Mit freundlichen Grüßen\nAlex Ruiz' }
-      ]
+      variants: FORMAL_EMAIL
     }
   ],
   finalCheck: [
@@ -278,6 +173,24 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       explanation: 'Por debajo de la mitad de las palabras, la tarea entera se queda en 0.'
     },
     {
+      question: 'Aufgabe 1: «Bitten Sie Ihre Freundin um einen Rat.» ¿Qué plantilla usas?',
+      options: ['Pedir ayuda o consejo', 'Contar algo que pasó', 'Invitar o proponer un plan'],
+      answer: 'Pedir ayuda o consejo',
+      explanation: '«Bitten Sie … um einen Rat» significa «pida un consejo».'
+    },
+    {
+      question: 'Aufgabe 2: «Hunde sollten in Restaurants verboten sein!» ¿Qué plantilla usas?',
+      options: ['Prohibir u obligar', 'Comparar dos opciones', 'La de un correo formal'],
+      answer: 'Prohibir u obligar',
+      explanation: 'Dice «Los perros deberían estar prohibidos en los restaurantes». «Verboten» (prohibido) es la pista.'
+    },
+    {
+      question: 'Aufgabe 3: «Bitten Sie um einen neuen Termin.» ¿Qué plantilla usas?',
+      options: ['Cambiar una cita', 'Avisar de un problema', 'Pedir información o apuntarte'],
+      answer: 'Cambiar una cita',
+      explanation: '«Ein neuer Termin» es otra cita. Ofrece tú un día y una hora.'
+    },
+    {
       question: '¿Cuál es el orden de la opinión en la Aufgabe 2?',
       options: [
         'Reacción, opinión y razón, ejemplo, otra cara y conclusión',
@@ -300,6 +213,12 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
     { label: 'Goethe-Institut Praga: consejos para preparar B1 a C1', url: 'https://goethe.de/resources/files/pdf328/gi-tipps_pruefungsvorbereitung-v1.pdf' },
     { label: 'Test German: 15 errores en Schreiben', url: 'https://www.testgerman.de/blog/goethe-b1-schreiben-15-mistakes-that-cost-you-points-and-how-to-fix-each-one/' },
     { label: 'Heylama: plantillas para las tres tareas', url: 'https://www.heylama.com/blog/goethe-b1-schreiben' },
+    { label: 'Papagei: tipos de encargo y 34 temas de la Aufgabe 1', url: 'https://www.getpapagei.app/blog/schreiben-teil-1-zertifikat-goethe-b1' },
+    { label: 'Réussir ob Led: 20 enunciados con corrección', url: 'https://reussirobled.com/sujets-ee-b1-avec-corrections/' },
+    { label: 'Goethe-Institut: examen modelo para jóvenes', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/b1_modellsatz_jugend.pdf' },
+    { label: 'Deutsch-Vorbereitung: 128 ejercicios de Schreiben', url: 'https://deutsch-vorbereitung.com/en/schreiben-b1-goethe-uebungen-6-pruefung-3.html' },
+    { label: 'Papagei: situaciones de la Aufgabe 3', url: 'https://www.getpapagei.app/blog/schreiben-b1-teil-3' },
+    { label: 'Sprachpass: nueve enunciados con modelo', url: 'https://sprachpass.com/writing-samples/goethe-b1' },
     { label: 'Goethecoach: estructura de los dos correos', url: 'https://goethecoach.de/en/writing-letters-b1.html' },
     { label: 'Home Studies: frases para las tareas 2 y 3', url: 'https://www.homestudies.ch/wp-content/uploads/2023/08/Goethe-B1-Schreiben-Teil-23.pdf' },
     { label: 'Lingviko: bloques de frases para correos', url: 'https://www.lingviko.com/blog/b1-brief-schreiben' }

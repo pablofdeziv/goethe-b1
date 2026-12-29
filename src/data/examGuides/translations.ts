@@ -1,73 +1,10 @@
 /** Traducción de los ejemplos en alemán de las guías. */
 const GUIDE_ES: Record<string, string> = {
-  // Schreiben 1
-  'Sie waren am Samstag auf einem Konzert. Ihr Freund Tom konnte nicht mitkommen, weil er arbeiten musste. Schreiben Sie ihm eine E-Mail.':
-    'El sábado estuvo usted en un concierto. Su amigo Tom no pudo ir porque tenía que trabajar. Escríbale un correo.',
-  'Beschreiben Sie: Wie war das Konzert?': 'Describa: ¿cómo fue el concierto?',
-  'Begründen Sie: Was hat Ihnen am besten gefallen und warum?': 'Dé razones: ¿qué fue lo que más le gustó y por qué?',
-  'Machen Sie einen Vorschlag für ein Treffen.': 'Proponga un encuentro.',
-  'Lieber Tom,': 'Querido Tom:',
-  'Liebe Jana, (a una chica)': 'Querida Jana:',
-  'Hallo Tom,': 'Hola, Tom:',
-  'wie geht es dir? Schade, dass du am Samstag arbeiten musstest!': '¿cómo estás? ¡Qué pena que tuvieras que trabajar el sábado!',
-  'vielen Dank für deine Nachricht!': '¡muchas gracias por tu mensaje!',
   'ich habe lange nichts von dir gehört.': 'hace mucho que no sé nada de ti.',
-  'Das Konzert war super! Es hat um acht Uhr angefangen, und die Band hat mehr als zwei Stunden gespielt. Es waren sehr viele Leute da. Danach sind wir noch etwas trinken gegangen.':
-    '¡El concierto fue genial! Empezó a las ocho y el grupo tocó más de dos horas. Había muchísima gente. Después fuimos a tomar algo.',
-  'Zuerst haben wir …, danach …': 'Primero …, después …',
-  'Am besten hat mir das letzte Lied gefallen, weil wir alle zusammen gesungen haben.': 'Lo que más me gustó fue la última canción, porque cantamos todos juntos.',
-  'Besonders toll war …, denn …': 'Fue estupendo …, porque …',
-  'Ich habe mich sehr gefreut, weil …': 'Me alegré mucho, porque …',
-  'Hast du am nächsten Sonntag Zeit? Wir könnten zusammen bei mir kochen. Dann zeige ich dir auch die Fotos vom Konzert.':
-    '¿Tienes tiempo el próximo domingo? Podríamos cocinar juntos en mi casa. Así te enseño también las fotos del concierto.',
-  'Wollen wir uns am … treffen?': '¿Quedamos el …?',
   'Was hältst du davon, wenn wir …?': '¿Qué te parece si …?',
-  'Schreib mir bald!': '¡Escríbeme pronto!',
-  'Ich freue mich auf deine Antwort.': 'Espero tu respuesta.',
-  'Sag mir bitte bis Freitag, ob du kommen kannst.': 'Dime antes del viernes, por favor, si puedes venir.',
-  'Liebe Grüße\nAlex': 'Un abrazo\nAlex',
-  'Viele Grüße': 'Saludos',
-  'Bis bald': 'Hasta pronto',
-  // Schreiben 2
-  'Im Forum einer Online-Zeitung lesen Sie diesen Kommentar von Leon: „Bargeld braucht heute niemand mehr. Man kann doch überall mit der Karte oder dem Handy bezahlen!“ Schreiben Sie nun Ihre Meinung.':
-    'En el foro de un periódico digital lee usted este comentario de Leon: «Hoy ya nadie necesita dinero en efectivo. ¡Si se puede pagar en todas partes con la tarjeta o el móvil!». Escriba ahora su opinión.',
-  'Ich habe Leons Kommentar gelesen, aber ich bin nicht seiner Meinung.': 'He leído el comentario de Leon, pero no comparto su opinión.',
-  'Ich bin der gleichen Meinung wie Leon.': 'Opino lo mismo que Leon.',
-  'Das Thema finde ich sehr interessant.': 'El tema me parece muy interesante.',
-  'Ich finde, dass wir Bargeld weiter brauchen, weil nicht alle Menschen mit dem Handy bezahlen können.':
-    'Creo que seguimos necesitando el dinero en efectivo, porque no todo el mundo puede pagar con el móvil.',
   'Meiner Meinung nach sollte man …': 'En mi opinión, se debería …',
-  'Ich bin dafür / dagegen, dass …': 'Estoy a favor / en contra de que …',
-  'Meine Großmutter zum Beispiel hat kein Smartphone. Sie bezahlt im Supermarkt immer bar und weiß so genau, wie viel sie ausgibt.':
-    'Mi abuela, por ejemplo, no tiene móvil con internet. En el supermercado siempre paga en efectivo y así sabe exactamente cuánto gasta.',
   'Aus eigener Erfahrung weiß ich, dass …': 'Por mi propia experiencia sé que …',
-  'In meinem Heimatland …': 'En mi país …',
-  'Natürlich ist es praktisch, mit der Karte zu bezahlen. Man muss kein Geld holen und es geht schneller.':
-    'Por supuesto, pagar con tarjeta es práctico. No hay que ir a sacar dinero y es más rápido.',
   'Einerseits …, andererseits …': 'Por un lado …, por otro …',
-  'Ein Nachteil ist aber, dass …': 'Pero una desventaja es que …',
-  'Trotzdem sollte jeder selbst entscheiden können, wie er bezahlt. Deshalb bin ich dagegen, dass man das Bargeld abschafft.':
-    'Aun así, cada uno debería poder decidir cómo paga. Por eso estoy en contra de que se elimine el dinero en efectivo.',
-  'Deshalb denke ich, dass …': 'Por eso pienso que …',
-  'Zusammenfassend kann man sagen, dass …': 'En resumen, se puede decir que …',
-  // Schreiben 3
-  'Sie machen einen Kochkurs, aber am Dienstag können Sie nicht kommen. Schreiben Sie an den Kursleiter, Herrn Vogel. Entschuldigen Sie sich höflich und berichten Sie, warum Sie nicht kommen können.':
-    'Hace usted un curso de cocina, pero el martes no puede ir. Escriba al profesor del curso, el señor Vogel. Discúlpese con educación y cuente por qué no puede ir.',
-  'Sehr geehrter Herr Vogel,': 'Estimado señor Vogel:',
-  'Sehr geehrte Frau Vogel,': 'Estimada señora Vogel:',
-  'Sehr geehrte Damen und Herren, (si no sabes el nombre)': 'Estimados señores y señoras:',
-  'leider kann ich am Dienstag nicht zum Kochkurs kommen, weil ich für meine Firma nach Bern fahren muss.':
-    'por desgracia el martes no puedo ir al curso de cocina, porque tengo que viajar a Berna por mi empresa.',
-  'ich schreibe Ihnen, weil …': 'le escribo porque …',
-  'Das tut mir sehr leid.': 'Lo siento mucho.',
-  'Ich bitte um Entschuldigung.': 'Le pido disculpas.',
-  'Ich hoffe auf Ihr Verständnis.': 'Espero que lo comprenda.',
-  'Könnten Sie mir bitte die Rezepte per E-Mail schicken?': '¿Podría enviarme las recetas por correo, por favor?',
-  'Könnten wir den Termin auf … verschieben?': '¿Podríamos aplazar la cita al …?',
-  'Wäre es möglich, einen neuen Termin zu bekommen?': '¿Sería posible darme otra cita?',
-  'Vielen Dank im Voraus.': 'Muchas gracias de antemano.',
-  'Ich freue mich auf Ihre Antwort.': 'Quedo a la espera de su respuesta.',
-  'Mit freundlichen Grüßen\nAlex Ruiz': 'Atentamente\nAlex Ruiz',
   // Lesen
   'Eigentlich wollte ich mit dem Auto fahren, aber dann habe ich doch den Zug genommen.': 'En principio quería ir en coche, pero al final cogí el tren.',
   '„Sie ist mit dem Auto gefahren.“ ¿Richtig o Falsch?': '«Fue en coche.» ¿Verdadero o falso?',

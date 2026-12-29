@@ -1,4 +1,5 @@
 import type { ExamGuide } from './types';
+import { PLANNING, PRESENTATION } from './sprechenVariants';
 
 export const SPRECHEN_GUIDE: ExamGuide = {
   module: 'sprechen',
@@ -56,6 +57,7 @@ export const SPRECHEN_GUIDE: ExamGuide = {
           { role: 'Resumir', de: 'Also, wir treffen uns am ___ um ___ Uhr. Ich ___, und du ___.', es: 'Entonces, quedamos el ___ a las ___. Yo ___, y tú ___.' }
         ]
       },
+      variants: PLANNING,
       task: { prompt: 'Ein Freund hat eine neue Wohnung. Planen Sie zusammen eine kleine Überraschungsparty für ihn.', bullets: ['Wann?', 'Was mitbringen?', 'Wer macht was?'] },
       structure: [
         { role: 'Proponer', de: 'Ich schlage vor, dass wir am Samstagabend feiern. Was meinst du?', alt: ['Wie wäre es, wenn wir …?', 'Wir könnten …'] },
@@ -95,6 +97,7 @@ export const SPRECHEN_GUIDE: ExamGuide = {
           { role: 'Lámina 5: cierre', de: 'Das war meine Präsentation. Vielen Dank fürs Zuhören! Haben Sie noch Fragen?', es: 'Esta ha sido mi presentación. ¡Muchas gracias por escuchar! ¿Tienen alguna pregunta?' }
         ]
       },
+      variants: PRESENTATION,
       task: { prompt: '„Ist ein gutes Frühstück wichtig?“', bullets: [] },
       structure: [
         {
@@ -235,6 +238,8 @@ export const SPRECHEN_GUIDE: ExamGuide = {
     { label: 'Goethe-Institut: examen modelo interactivo de Sprechen, con puntos', url: 'https://bfu.goethe.de/b1_mod/sprechen.php' },
     { label: 'Goethe-Institut: examen de práctica con los criterios de los examinadores', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/B1_Uebungssatz_Erwachsene.pdf' },
     { label: 'Goethe-Institut Praga: consejos para preparar B1 a C1', url: 'https://goethe.de/resources/files/pdf328/gi-tipps_pruefungsvorbereitung-v1.pdf' },
+    { label: 'Papagei: 24 temas de planear, por tipos', url: 'https://www.getpapagei.app/blog/gemeinsam-etwas-planen-b1' },
+    { label: 'SagaDeutsch: temas de Teil 1 y Teil 2', url: 'https://sagadeutsch.com/blog/goethe-b1-sprechen-topics' },
     { label: 'Lingogrind: esquema del diálogo para planear', url: 'https://www.lingogrind.com/blog/goethe-b1-speaking-part-1-planning' },
     { label: 'Deutsch-Vorbereitung: presentación lámina a lámina', url: 'https://deutsch-vorbereitung.com/114-blog-artikel.html' },
     { label: 'Deutsch1: frases para cada lámina', url: 'https://deutsch1.net/blog/b1-muendliche-pruefung/' },

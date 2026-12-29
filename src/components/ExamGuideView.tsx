@@ -7,6 +7,7 @@ import { guideTaskId, isFirstGuide } from '../services/examGuide';
 import { shuffle } from '../services/drillUtils';
 import type { AudioLine } from '../types';
 import { German } from './German';
+import { TemplatePicker } from './TemplatePicker';
 import { PracticeHeader } from './practice/PracticeHeader';
 import { useLinePlayer } from './practice/useLinePlayer';
 
@@ -246,6 +247,18 @@ function PartDetail({ part }: { part: GuidePart }) {
         </div>
       )}
 
+      {part.variants && (
+        <div className={CARD}>
+          <h3 className="text-xl font-bold">¿Qué te piden? Elige la plantilla</h3>
+          <p>
+            Tipos sacados de los modelos oficiales y de colecciones de enunciados.{' '}
+            {part.variants.some((v) => v.freq) && 'Los de la etiqueta amarilla son los primeros que conviene estudiar. '}Si el tuyo mezcla dos, sigue el orden de sus
+            puntos y coge de cada plantilla la frase que te haga falta.
+          </p>
+          <TemplatePicker variants={part.variants} />
+        </div>
+      )}
+
       {part.structure && (
         <div className={CARD}>
           <h3 className="text-xl font-bold">{part.template ? 'Un ejemplo con esa estructura' : 'La estructura, con un ejemplo'}</h3>
@@ -301,7 +314,7 @@ function PartDetail({ part }: { part: GuidePart }) {
 
       {part.phrases && (
         <div className={CARD}>
-          <h3 className="text-xl font-bold">{part.structure ? 'Más frases útiles' : 'Palabras y frases que dan la pista'}</h3>
+          <h3 className="text-xl font-bold">{part.structure || part.variants ? 'Más frases útiles' : 'Palabras y frases que dan la pista'}</h3>
           <ul className="space-y-2">
             {part.phrases.map((p) => (
               <li key={p.de}>

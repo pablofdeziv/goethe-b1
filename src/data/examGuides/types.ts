@@ -23,6 +23,22 @@ export interface TemplateLine {
   es: string;
 }
 
+/** Plantilla para un tipo de encargo concreto. */
+export interface GuideVariant {
+  id: string;
+  label: string;
+  /** Con qué frecuencia sale; `tag` es la etiqueta corta del botón. */
+  freq?: { tag: string; why: string };
+  /** Cómo se reconoce en el enunciado. */
+  clue: string;
+  /** Palabras del enunciado que lo delatan. */
+  asks: GuidePhrase;
+  tip: string;
+  lines: TemplateLine[];
+  /** La misma plantilla rellena: una línea por cada una de `lines`. */
+  example?: { task: GuidePhrase; lines: GuidePhrase[] };
+}
+
 /** Ejemplo pequeño de una trampa típica de Lesen o Hören. */
 export interface GuideTrap {
   text?: string;
@@ -46,6 +62,8 @@ export interface GuidePart {
   task?: { prompt: string; bullets: string[] };
   /** Esqueleto que sirve para cualquier tema. */
   template?: { tip: string; lines: TemplateLine[] };
+  /** Una plantilla por tipo de encargo. */
+  variants?: GuideVariant[];
   structure?: GuideStep[];
   trap?: GuideTrap;
   phrases?: GuidePhrase[];
