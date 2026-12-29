@@ -134,6 +134,17 @@ export function LesenSim({ exam, onExit }: Props) {
     showToast(`${secondsLeft === 0 ? 'Tiempo terminado. ' : ''}Lesen corregido: ${correctCount}/${maxItems} (${pct}%)`);
   };
 
+  const unanswered = maxItems - allItems.filter((it) => answers[it.id]).length;
+
+  const handleFinish = () => {
+    if (unanswered === maxItems) {
+      showToast('No habías respondido nada: el intento no se guarda');
+      onExit();
+      return;
+    }
+    handleSubmit();
+  };
+
   // Como en el examen real: al acabarse el tiempo se corrige lo que haya.
   useEffect(() => {
     if (secondsLeft === 0 && !submitted) handleSubmit();
@@ -153,6 +164,14 @@ export function LesenSim({ exam, onExit }: Props) {
         onRestart={restart}
         confirmRestart={!submitted}
         canRestart={submitted || Object.keys(answers).length > 0}
+        onFinish={submitted ? undefined : handleFinish}
+        finishQuestion={
+          unanswered === maxItems
+            ? undefined
+            : unanswered > 0
+              ? `¿Finalizar con ${unanswered} sin responder?`
+              : '¿Finalizar y corregir?'
+        }
         secondsLeft={secondsLeft}
       >
         <span className="text-xs font-bold text-slate-500">
@@ -169,6 +188,7 @@ export function LesenSim({ exam, onExit }: Props) {
             <p className="font-bold text-base">{passed ? '¡Aprobado (Bestanden)!' : 'Necesita repaso'}</p>
             <p className="text-xs text-slate-600 dark:text-slate-300">
               Resultado: {correctCount}/{maxItems} ítems ({pct}%) · Umbral: 18/30
+              {unanswered > 0 && ` · ${unanswered} sin responder`}
             </p>
           </div>
           {passed ? (

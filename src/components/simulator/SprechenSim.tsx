@@ -8,6 +8,7 @@ import {
   Loader2,
   LifeBuoy,
   Clock,
+  Flag,
   Play
 } from 'lucide-react';
 import { REDEMITTEL_ES } from '../../data/redemittelEs';
@@ -58,6 +59,7 @@ interface SprechenDraft {
   notes: Record<string, string>;
   t3Answer: string;
   t3ReverseInput: string;
+  finished: boolean;
 }
 
 const PRESENTATION_SEC = 180;
@@ -82,11 +84,12 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
       topicIdx: 0,
       notes: {},
       t3Answer: '',
-      t3ReverseInput: ''
+      t3ReverseInput: '',
+      finished: false
     },
     hasWork
   );
-  const { part, history, topicIdx, notes, t3Answer, t3ReverseInput } = draft;
+  const { part, history, topicIdx, notes, t3Answer, t3ReverseInput, finished } = draft;
   const setPart = (next: SprechenDraft['part']) => update({ part: next });
   const [showRescue, setShowRescue] = useState(false);
 
@@ -170,6 +173,26 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
     setT1Input('');
     setT3Feedback(null);
     restartDraft();
+  };
+
+  const canFinish = hasWork(draft) || recording || audioUrl !== null || t2Eval !== null;
+
+  // Al finalizar se lleva la vista hasta el aviso, que queda arriba del todo.
+  useEffect(() => {
+    if (finished) document.getElementById('resultado')?.scrollIntoView({ block: 'center' });
+  }, [finished]);
+
+  const handleFinish = () => {
+    recRef.current?.stop();
+    stopSpeaking();
+    stopRecording();
+    if (!canFinish) {
+      showToast('No habías hecho ninguna parte: el intento no se guarda');
+      onExit();
+      return;
+    }
+    setShowRescue(false);
+    update({ finished: true });
   };
 
   const startDictation = (append: (text: string) => void) => {
@@ -364,15 +387,63 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
   const t2mm = String(Math.floor(t2Timer / 60)).padStart(2, '0');
   const t2ss = String(t2Timer % 60).padStart(2, '0');
 
+  const evaluateT2Button = (
+    <button
+      onClick={handleEvaluateT2}
+      disabled={t2Busy}
+      className="w-full h-[60px] flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-60"
+    >
+      {t2Busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
+      {t2Busy ? 'Corrigiendo…' : 'Corregir como en el examen'}
+    </button>
+  );
+  const t2EvalCard = t2Eval && (
+    <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 animate-fade-up">
+      <div className="flex justify-between items-center">
+        <p className="text-2xl font-bold">{t2Eval.totalScore} / 100</p>
+        <span className={`px-3 py-1 rounded-lg text-xs font-bold ${t2Eval.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
+          {t2Eval.passed ? 'Bestanden' : 'Repasar'}
+        </span>
+      </div>
+      <p className="text-xs text-slate-600 dark:text-slate-300">{t2Eval.summary}</p>
+      <div className="grid grid-cols-2 gap-2 text-xs">
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Planung:</strong> {t2Eval.criteria.planung.score}/{t2Eval.criteria.planung.max}</div>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Präsentation:</strong> {t2Eval.criteria.praesentation.score}/{t2Eval.criteria.praesentation.max}</div>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Fragen:</strong> {t2Eval.criteria.fragen.score}/{t2Eval.criteria.fragen.max}</div>
+        <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Aussprache:</strong> {t2Eval.criteria.aussprache.score}/{t2Eval.criteria.aussprache.max}</div>
+      </div>
+      {!finished && t2Eval.followUpQuestions?.length ? (
+        <button
+          onClick={() => setPart(3)}
+          className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"
+        >
+          Ir a Teil 3: responder las 2 preguntas sobre tu charla →
+        </button>
+      ) : null}
+    </div>
+  );
+  const userTurns = history.filter((h) => h.role === 'user').length;
+  const hasPresentation = Boolean(audioBlob) || activeTopic.slides.some((_, i) => notes[`${topicIdx}-${i}`]?.trim());
+
   return (
     <div className="space-y-4 animate-fade-up">
-      <SimHeader title="Sprechen" onExit={onExit} onRestart={handleRestart} confirmRestart canRestart={!t2Busy && !t1Busy && (hasWork(draft) || audioUrl !== null)}>
-        <button
-          onClick={() => setShowRescue((v) => !v)}
-          className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border-2 border-slate-900 dark:border-slate-300 text-sm font-bold"
-        >
-          <LifeBuoy className="w-4 h-4" /> Ayuda
-        </button>
+      <SimHeader
+        title="Sprechen"
+        onExit={onExit}
+        onRestart={handleRestart}
+        confirmRestart
+        canRestart={!t2Busy && !t1Busy && (hasWork(draft) || audioUrl !== null)}
+        onFinish={finished || t1Busy || t2Busy || t3Busy ? undefined : handleFinish}
+        finishQuestion={canFinish ? '¿Finalizar el intento?' : undefined}
+      >
+        {!finished && (
+          <button
+            onClick={() => setShowRescue((v) => !v)}
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border-2 border-slate-900 dark:border-slate-300 text-sm font-bold"
+          >
+            <LifeBuoy className="w-4 h-4" /> Ayuda
+          </button>
+        )}
       </SimHeader>
 
       {showRescue && (
@@ -396,8 +467,51 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         </div>
       )}
 
+      {finished && (
+        <div className="max-w-3xl space-y-5">
+          <div id="resultado" className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h2 className="flex items-center gap-2 text-xl font-bold">
+              <Flag className="w-5 h-5" /> Intento finalizado
+            </h2>
+            <ul className="space-y-1.5">
+              <li>
+                <strong lang="de">Teil 1:</strong>{' '}
+                {userTurns === 0 ? 'sin hacer' : `${userTurns} ${userTurns === 1 ? 'intervención tuya' : 'intervenciones tuyas'}`}
+              </li>
+              <li>
+                <strong lang="de">Teil 2:</strong>{' '}
+                {t2Eval ? `${t2Eval.totalScore} de 100` : hasPresentation ? 'hecha, sin corregir' : 'sin hacer'}
+              </li>
+              <li>
+                <strong lang="de">Teil 3:</strong>{' '}
+                {t3Feedback
+                  ? `${t3Feedback.score} de 100`
+                  : t3Answer.trim() || t3ReverseInput.trim()
+                    ? 'hecha, sin corregir'
+                    : 'sin hacer'}
+              </li>
+            </ul>
+            {!t2Eval && hasPresentation && (
+              <p className="text-sm text-slate-500">
+                La nota de Sprechen sale de la presentación. Corrígela antes de salir: la grabación no se guarda.
+              </p>
+            )}
+            <button
+              onClick={() => update({ finished: false })}
+              disabled={t2Busy}
+              className="min-h-[48px] px-4 rounded-xl border-2 border-slate-900 dark:border-slate-300 font-bold disabled:opacity-60"
+            >
+              Volver al intento
+            </button>
+          </div>
+          {audioUrl && <audio controls src={audioUrl} className="w-full h-10" />}
+          {!t2Eval && hasPresentation && evaluateT2Button}
+          {t2EvalCard}
+        </div>
+      )}
+
       {/* 3 Parts */}
-      <div lang="de" className="flex gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800">
+      {!finished && <div lang="de" className="flex gap-6 overflow-x-auto no-scrollbar border-b border-slate-200 dark:border-slate-800">
         {([
           [1, 'Teil 1: Planen'],
           [2, 'Teil 2: Vortrag'],
@@ -414,12 +528,12 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
-      {toggle}
+      {!finished && toggle}
 
       {/* TEIL 1 */}
-      {part === 1 && (
+      {!finished && part === 1 && (
         <div className="max-w-3xl space-y-5">
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
             <h2 lang="de" className="font-bold text-xl">{exam.sprechen.t1.title}{es(exam.sprechen.t1.title)}</h2>
@@ -479,7 +593,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
       )}
 
       {/* TEIL 2 */}
-      {part === 2 && (
+      {!finished && part === 2 && (
         <div className="max-w-3xl space-y-5">
           <div className="grid grid-cols-2 gap-2">
             {exam.sprechen.t2Topics.map((tp, idx) => (
@@ -558,45 +672,14 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             ))}
           </div>
 
-          <button
-            onClick={handleEvaluateT2}
-            disabled={t2Busy}
-            className="w-full h-[60px] flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-60"
-          >
-            {t2Busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-            {t2Busy ? 'Corrigiendo…' : 'Corregir como en el examen'}
-          </button>
+          {evaluateT2Button}
 
-          {t2Eval && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 animate-fade-up">
-              <div className="flex justify-between items-center">
-                <p className="text-2xl font-bold">{t2Eval.totalScore} / 100</p>
-                <span className={`px-3 py-1 rounded-lg text-xs font-bold ${t2Eval.passed ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>
-                  {t2Eval.passed ? 'Bestanden' : 'Repasar'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">{t2Eval.summary}</p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Planung:</strong> {t2Eval.criteria.planung.score}/{t2Eval.criteria.planung.max}</div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Präsentation:</strong> {t2Eval.criteria.praesentation.score}/{t2Eval.criteria.praesentation.max}</div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Fragen:</strong> {t2Eval.criteria.fragen.score}/{t2Eval.criteria.fragen.max}</div>
-                <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><strong>Aussprache:</strong> {t2Eval.criteria.aussprache.score}/{t2Eval.criteria.aussprache.max}</div>
-              </div>
-              {t2Eval.followUpQuestions?.length ? (
-                <button
-                  onClick={() => setPart(3)}
-                  className="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold"
-                >
-                  Ir a Teil 3: responder las 2 preguntas sobre tu charla →
-                </button>
-              ) : null}
-            </div>
-          )}
+          {t2EvalCard}
         </div>
       )}
 
       {/* TEIL 3 */}
-      {part === 3 && (
+      {!finished && part === 3 && (
         <div className="max-w-3xl space-y-5">
           {t2Eval?.followUpQuestions?.length ? (
             <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">

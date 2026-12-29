@@ -21,6 +21,11 @@ export function hasExamDraft(examId: string, module: ExamModuleId): boolean {
   return readDraft(draftKey(examId, module)) !== null;
 }
 
+/** El intento se finalizó a mano y solo queda guardado para verlo o corregirlo. */
+export function isExamDraftFinished(examId: string, module: ExamModuleId): boolean {
+  return readDraft<{ finished: boolean }>(draftKey(examId, module))?.finished === true;
+}
+
 /** Borra los simulacros a medias de un examen, o todos si no se indica ninguno. */
 export function clearExamDrafts(examId?: string): void {
   try {

@@ -5,7 +5,7 @@ import type { ExamAttempt } from '../types';
 import { StudyBar } from './StudyBar';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
 import { generateAIExamModel } from '../services/gemini';
-import { hasExamDraft } from '../services/examDrafts';
+import { hasExamDraft, isExamDraftFinished } from '../services/examDrafts';
 import { LesenSim } from './simulator/LesenSim';
 import { HoerenSim } from './simulator/HoerenSim';
 import { SchreibenSim } from './simulator/SchreibenSim';
@@ -26,7 +26,7 @@ export function SimulatorView({ onOpenSettings, onOpenGuide, initialModule }: Pr
     // Desde la guía se entra directo: el examen que esté a medias o, si no, uno en el que ese módulo no se haya hecho.
     const pending =
       initialModule &&
-      (allExams.find((e) => hasExamDraft(e.id, initialModule)) ||
+      (allExams.find((e) => hasExamDraft(e.id, initialModule) && !isExamDraftFinished(e.id, initialModule)) ||
         allExams.find((e) => !state.examHistory.some((a) => a.modelId === e.id && a.module === initialModule)));
     return (pending || allExams[0])?.id || DEFAULT_EXAM_MODEL.id;
   });
@@ -122,7 +122,7 @@ export function SimulatorView({ onOpenSettings, onOpenGuide, initialModule }: Pr
                     <strong lang="de" className="text-xl group-hover:underline underline-offset-4">
                       {m.title}
                     </strong>
-                    {inProgress && <span className="px-2 bg-sign text-ink font-semibold">Continuar</span>}
+                    {inProgress && <span className="px-2 bg-sign text-ink font-semibold">{isExamDraftFinished(activeExam.id, m.id) ? 'Finalizado' : 'Continuar'}</span>}
                   </span>
                   <span className="block">{m.desc}</span>
                   <span className="block text-sm text-slate-500">{m.meta}</span>

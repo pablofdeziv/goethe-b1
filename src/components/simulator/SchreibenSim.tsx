@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Clock, Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Clock, Flag, Sparkles, Loader2, ChevronDown, ChevronUp, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { REDEMITTEL_ES } from '../../data/redemittelEs';
-import type { ExamModel, SchreibenEvaluation } from '../../types';
+import type { ExamModel, SchreibenEvaluation, SchreibenTask } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 import { evaluateSchreiben } from '../../services/gemini';
 import { useCountdown, useExamDraft } from '../../services/examDrafts';
@@ -21,9 +21,16 @@ interface SchreibenDraft {
   texts: Record<string, string>;
   evals: Record<string, SchreibenEvaluation>;
   secondsLeft: number;
+  /** Finalizado a mano, antes de que se acabe el tiempo. */
+  finished: boolean;
 }
 
 const DURATION_SEC = 60 * 60;
+const MIN_WORDS_TO_EVALUATE = 10;
+
+function countWords(text = ''): number {
+  return text.trim() ? text.trim().split(/\s+/).length : 0;
+}
 
 export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
   const { toggle, es } = useExamTranslation(exam);
@@ -31,19 +38,19 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
   const [draft, update, restart] = useExamDraft<SchreibenDraft>(
     exam.id,
     'schreiben',
-    { taskIdx: 0, texts: {}, evals: {}, secondsLeft: DURATION_SEC },
+    { taskIdx: 0, texts: {}, evals: {}, secondsLeft: DURATION_SEC, finished: false },
     (d) => Object.values(d.texts).some((t) => t.trim())
   );
-  const { taskIdx, texts, evals, secondsLeft } = draft;
-  const timeUp = secondsLeft === 0;
-  useCountdown(!timeUp, update);
+  const { taskIdx, texts, evals, secondsLeft, finished } = draft;
+  const closed = finished || secondsLeft === 0;
+  useCountdown(!closed, update);
   const [showRedemittel, setShowRedemittel] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const task = exam.schreiben[taskIdx];
   const variants = EXAM_GUIDES.schreiben.parts[task.number - 1]?.variants;
   const userText = texts[task.id] || '';
-  const wordCount = userText.trim() ? userText.trim().split(/\s+/).length : 0;
+  const wordCount = countWords(userText);
   const underHalf = wordCount > 0 && wordCount < task.minWordsWarning;
   const evaluation = evals[task.id];
 
@@ -51,48 +58,67 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
     update((p) => ({ texts: { ...p.texts, [task.id]: next(p.texts[task.id] || '') } }));
   };
 
-  const handleEvaluate = async () => {
+  const emptyTasks = exam.schreiben.filter((t) => !(texts[t.id] || '').trim()).length;
+  const pendingTasks = exam.schreiben.filter((t) => !evals[t.id] && countWords(texts[t.id]) >= MIN_WORDS_TO_EVALUATE);
+
+  // Al finalizar se lleva la vista hasta el aviso, que queda arriba del todo.
+  useEffect(() => {
+    if (finished) document.getElementById('resultado')?.scrollIntoView({ block: 'center' });
+  }, [finished]);
+
+  const handleFinish = () => {
+    if (emptyTasks === exam.schreiben.length) {
+      showToast('No habías escrito nada: el intento no se guarda');
+      onExit();
+      return;
+    }
+    update({ finished: true });
+  };
+
+  const handleEvaluate = async (tasks: SchreibenTask[]) => {
     if (!state.settings.geminiApiKey) {
       showToast('Configura tu API Key gratuita de Gemini en Ajustes');
       onOpenSettings();
       return;
     }
-    if (wordCount < 10) {
+    if (tasks.some((t) => countWords(texts[t.id]) < MIN_WORDS_TO_EVALUATE)) {
       showToast('Escribe al menos unas frases antes de evaluar');
       return;
     }
     setBusy(true);
     try {
-      const result = await evaluateSchreiben({
-        apiKey: state.settings.geminiApiKey,
-        model: state.settings.geminiModel,
-        task,
-        userText
-      });
-      update((p) => ({ evals: { ...p.evals, [task.id]: result } }));
-      const pct = Math.round((result.totalScore / result.maxScore) * 100);
-      recordExamAttempt({
-        modelId: exam.id,
-        modelTitle: `${exam.title} · A${task.number}`,
-        module: 'schreiben',
-        score: result.totalScore,
-        maxScore: result.maxScore,
-        percentage: pct,
-        passed: result.passed,
-        durationSec: DURATION_SEC - secondsLeft,
-        feedbackSummary: result.summary
-      });
-      result.keyMistakes?.slice(0, 4).forEach((m) => {
-        logError({
-          category: m.category || 'G',
-          source: `Schreiben A${task.number}`,
-          prompt: `Revisión de redacción: ${task.title}`,
-          userAnswer: m.original,
-          correctAnswer: m.fix,
-          explanation: m.reason
+      for (const current of tasks) {
+        const result = await evaluateSchreiben({
+          apiKey: state.settings.geminiApiKey,
+          model: state.settings.geminiModel,
+          task: current,
+          userText: texts[current.id]
         });
-      });
-      showToast(`Evaluación lista: ${result.totalScore}/${result.maxScore}`);
+        update((p) => ({ evals: { ...p.evals, [current.id]: result } }));
+        const pct = Math.round((result.totalScore / result.maxScore) * 100);
+        recordExamAttempt({
+          modelId: exam.id,
+          modelTitle: `${exam.title} · A${current.number}`,
+          module: 'schreiben',
+          score: result.totalScore,
+          maxScore: result.maxScore,
+          percentage: pct,
+          passed: result.passed,
+          durationSec: DURATION_SEC - secondsLeft,
+          feedbackSummary: result.summary
+        });
+        result.keyMistakes?.slice(0, 4).forEach((m) => {
+          logError({
+            category: m.category || 'G',
+            source: `Schreiben A${current.number}`,
+            prompt: `Revisión de redacción: ${current.title}`,
+            userAnswer: m.original,
+            correctAnswer: m.fix,
+            explanation: m.reason
+          });
+        });
+        showToast(`Evaluación lista: ${result.totalScore}/${result.maxScore}`);
+      }
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Error evaluando con Gemini');
     } finally {
@@ -107,17 +133,45 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
         onExit={onExit}
         onRestart={restart}
         confirmRestart={Object.keys(texts).length > 0}
-        canRestart={!busy && (timeUp || Object.keys(texts).length > 0)}
+        canRestart={!busy && (closed || Object.keys(texts).length > 0)}
+        onFinish={closed || busy ? undefined : handleFinish}
+        finishQuestion={
+          emptyTasks === exam.schreiben.length
+            ? undefined
+            : emptyTasks > 0
+              ? `¿Finalizar con ${emptyTasks} sin escribir?`
+              : '¿Finalizar el intento?'
+        }
         secondsLeft={secondsLeft}
       />
 
-      {timeUp && (
-        <div className="p-4 rounded-2xl border bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 flex items-start gap-2 text-sm">
-          <Clock className="w-5 h-5 shrink-0 text-amber-600" />
-          <p>
-            <strong>Tiempo terminado.</strong> Como en el examen, ya no puedes cambiar los textos, pero sí evaluarlos
-            con la IA.
-          </p>
+      {closed && (
+        <div id="resultado" className="p-4 rounded-2xl border bg-amber-50 border-amber-200 dark:bg-amber-950/40 dark:border-amber-800 space-y-3">
+          <div className="flex items-start gap-2 text-sm">
+            {finished ? (
+              <Flag className="w-5 h-5 shrink-0 text-amber-600" />
+            ) : (
+              <Clock className="w-5 h-5 shrink-0 text-amber-600" />
+            )}
+            <p>
+              <strong>{finished ? 'Intento finalizado.' : 'Tiempo terminado.'}</strong> Como en el examen, ya no puedes
+              cambiar los textos, pero sí corregirlos con la IA.
+            </p>
+          </div>
+          {pendingTasks.length > 0 && (
+            <button
+              onClick={() => handleEvaluate(pendingTasks)}
+              disabled={busy}
+              className="min-h-[48px] px-5 inline-flex items-center gap-2 rounded-xl bg-brand-600 text-white font-bold disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+              {busy
+                ? 'Corrigiendo…'
+                : pendingTasks.length === 1
+                  ? `Corregir la Aufgabe ${pendingTasks[0].number}`
+                  : `Corregir los ${pendingTasks.length} textos`}
+            </button>
+          )}
         </div>
       )}
 
@@ -194,7 +248,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
                 {task.redemittel.map((r, i) => (
                   <button
                     key={i}
-                    disabled={timeUp}
+                    disabled={closed}
                     onClick={() => setText((text) => (text ? `${text}\n` : '') + r)}
                     lang="de"
                     className="w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-300 font-medium"
@@ -231,7 +285,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
             lang="de"
             aria-label="Tu texto en alemán"
             value={userText}
-            readOnly={timeUp}
+            readOnly={closed}
             onChange={(e) => setText(() => e.target.value)}
             placeholder="Escribe aquí tu texto en alemán"
             className="w-full p-5 rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-900 dark:border-slate-300 leading-relaxed"
@@ -240,7 +294,7 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
       </div>
 
       <button
-        onClick={handleEvaluate}
+        onClick={() => handleEvaluate([task])}
         disabled={busy}
         className="w-full sm:w-auto sm:px-8 h-[60px] flex items-center justify-center gap-2.5 rounded-xl bg-brand-600 text-white font-bold text-lg disabled:opacity-60"
       >

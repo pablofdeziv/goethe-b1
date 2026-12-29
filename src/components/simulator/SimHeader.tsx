@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Clock, RotateCcw, X } from 'lucide-react';
+import { Clock, Flag, RotateCcw, X } from 'lucide-react';
 
 interface Props {
   title: string;
@@ -8,6 +8,10 @@ interface Props {
   /** Con respuestas a medias, reiniciar pide un segundo toque. */
   confirmRestart: boolean;
   canRestart: boolean;
+  /** Termina el intento sin esperar al reloj. Sin esta función no hay botón. */
+  onFinish?: () => void;
+  /** Pregunta del segundo toque. Si falta, se finaliza al primero. */
+  finishQuestion?: string;
   secondsLeft?: number;
   children?: React.ReactNode;
 }
@@ -18,24 +22,35 @@ export function SimHeader({
   onRestart,
   confirmRestart,
   canRestart,
+  onFinish,
+  finishQuestion,
   secondsLeft,
   children
 }: Props) {
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<'restart' | 'finish' | null>(null);
 
   useEffect(() => {
     if (!asking) return;
-    const id = window.setTimeout(() => setAsking(false), 4000);
+    const id = window.setTimeout(() => setAsking(null), 4000);
     return () => window.clearTimeout(id);
   }, [asking]);
 
   const handleRestart = () => {
-    if (confirmRestart && !asking) {
-      setAsking(true);
+    if (confirmRestart && asking !== 'restart') {
+      setAsking('restart');
       return;
     }
-    setAsking(false);
+    setAsking(null);
     onRestart();
+  };
+
+  const handleFinish = () => {
+    if (finishQuestion && asking !== 'finish') {
+      setAsking('finish');
+      return;
+    }
+    setAsking(null);
+    onFinish?.();
   };
 
   return (
@@ -58,11 +73,22 @@ export function SimHeader({
             <button
               onClick={handleRestart}
               className={`min-h-[44px] px-2.5 inline-flex items-center gap-1.5 rounded-xl text-sm font-semibold ${
-                asking ? 'bg-rose-600 text-white' : 'text-slate-500'
+                asking === 'restart' ? 'bg-rose-600 text-white' : 'text-slate-500'
               }`}
             >
               <RotateCcw className="w-4 h-4" />
-              <span className={asking ? '' : 'sr-only sm:not-sr-only'}>{asking ? '¿Borrar lo escrito?' : 'Empezar de nuevo'}</span>
+              <span className={asking === 'restart' ? '' : 'sr-only sm:not-sr-only'}>{asking === 'restart' ? '¿Borrar lo escrito?' : 'Empezar de nuevo'}</span>
+            </button>
+          )}
+          {onFinish && (
+            <button
+              onClick={handleFinish}
+              className={`min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-xl border-2 text-sm font-bold ${
+                asking === 'finish' ? 'bg-brand-600 border-brand-600 text-white' : 'border-slate-900 dark:border-slate-300'
+              }`}
+            >
+              <Flag className="w-4 h-4" />
+              {asking === 'finish' ? finishQuestion : 'Finalizar'}
             </button>
           )}
           {secondsLeft !== undefined && (

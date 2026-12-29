@@ -112,6 +112,17 @@ export function HoerenSim({ exam, onExit }: Props) {
     showToast(`${secondsLeft === 0 ? 'Tiempo terminado. ' : ''}Hören corregido: ${correctCount}/${maxItems}`);
   };
 
+  const unanswered = maxItems - allItems.filter((it) => answers[it.id]).length;
+
+    if (unanswered === maxItems) {
+      handleStop();
+      showToast('No habías respondido nada: el intento no se guarda');
+      onExit();
+      return;
+    }
+    handleSubmit();
+  };
+
   // Como en el examen real: al acabarse el tiempo se corrige lo que haya.
   useEffect(() => {
     if (secondsLeft === 0 && !submitted) handleSubmit();
@@ -198,6 +209,14 @@ export function HoerenSim({ exam, onExit }: Props) {
         onRestart={() => { handleStop(); setShowTranscript({}); restart(); }}
         confirmRestart={!submitted}
         canRestart={submitted || Object.keys(answers).length > 0}
+        onFinish={submitted ? undefined : handleFinish}
+        finishQuestion={
+          unanswered === maxItems
+            ? undefined
+            : unanswered > 0
+              ? `¿Finalizar con ${unanswered} sin responder?`
+              : '¿Finalizar y corregir?'
+        }
         secondsLeft={secondsLeft}
       />
 
@@ -223,7 +242,7 @@ export function HoerenSim({ exam, onExit }: Props) {
         <div id="resultado" className={`p-4 rounded-2xl border flex items-center justify-between ${passed ? 'bg-emerald-50 border-emerald-200 dark:bg-emerald-950/40' : 'bg-rose-50 border-rose-200 dark:bg-rose-950/40'}`}>
           <div>
             <p className="font-bold">{passed ? '¡Aprobado (Bestanden)!' : 'Necesita más práctica auditiva'}</p>
-            <p className="text-xs text-slate-600 dark:text-slate-300">{correctCount}/{maxItems} ({pct}%) · Umbral: 18/30</p>
+            <p className="text-xs text-slate-600 dark:text-slate-300">{correctCount}/{maxItems} ({pct}%) · Umbral: 18/30{unanswered > 0 && ` · ${unanswered} sin responder`}</p>
           </div>
           {passed ? <CheckCircle2 className="w-7 h-7 text-emerald-600" /> : <XCircle className="w-7 h-7 text-rose-600" />}
         </div>
