@@ -23,6 +23,7 @@ import {
 } from '../../services/audio';
 import { useExamDraft } from '../../services/examDrafts';
 import { SimHeader } from './SimHeader';
+import { useExamTranslation } from './ExamTranslation';
 import {
   evaluateSprechen,
   generateReversePresentationFeedback,
@@ -70,6 +71,7 @@ function hasWork(d: SprechenDraft): boolean {
 }
 
 export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
+  const { toggle, es } = useExamTranslation(exam);
   const { state, speak, recordExamAttempt, showToast } = useAppStore();
   const [draft, update, restartDraft] = useExamDraft<SprechenDraft>(
     exam.id,
@@ -414,14 +416,16 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
         ))}
       </div>
 
+      {toggle}
+
       {/* TEIL 1 */}
       {part === 1 && (
         <div className="max-w-3xl space-y-5">
           <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-            <h2 lang="de" className="font-bold text-xl">{exam.sprechen.t1.title}</h2>
-            <p lang="de">{exam.sprechen.t1.situation}</p>
+            <h2 lang="de" className="font-bold text-xl">{exam.sprechen.t1.title}{es(exam.sprechen.t1.title)}</h2>
+            <p lang="de">{exam.sprechen.t1.situation}{es(exam.sprechen.t1.situation)}</p>
             <ul lang="de" className="list-disc pl-5 font-medium space-y-1">
-              {exam.sprechen.t1.bullets.map((b, i) => <li key={i}>{b}</li>)}
+              {exam.sprechen.t1.bullets.map((b, i) => <li key={i}>{b}{es(b)}</li>)}
             </ul>
           </div>
 
@@ -436,7 +440,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-medium">{h.text}</p>
+                  <p className="font-medium">{h.text}{es(h.text)}</p>
                   {h.role === 'partner' && (
                     <button onClick={() => speak(h.text)} className="shrink-0 p-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700">
                       <Volume2 className="w-5 h-5" />
@@ -488,7 +492,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
                 }`}
               >
-                Tema {idx + 1}: {tp.title}
+                Tema {idx + 1}: {tp.title}{es(tp.title)}
               </button>
             ))}
           </div>
@@ -618,7 +622,7 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-slate-500">Modo inverso (Escucha + Feedback)</p>
-                <h3 lang="de" className="font-bold text-lg">{exam.sprechen.t3ReversePresentation.topic}</h3>
+                <h3 lang="de" className="font-bold text-lg">{exam.sprechen.t3ReversePresentation.topic}{es(exam.sprechen.t3ReversePresentation.topic)}</h3>
               </div>
               <button
                 onClick={() => speak(exam.sprechen.t3ReversePresentation.text)}

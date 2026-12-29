@@ -4,6 +4,7 @@ import type { AudioLine, ExamModel } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 import { useCountdown, useExamDraft } from '../../services/examDrafts';
 import { SimHeader } from './SimHeader';
+import { useExamTranslation } from './ExamTranslation';
 import { useLinePlayer } from '../practice/useLinePlayer';
 
 interface Props {
@@ -25,6 +26,7 @@ const RF_LABELS: Record<string, string> = { R: 'Richtig', F: 'Falsch' };
 const OFFICIAL_PLAYS: Record<1 | 2 | 3 | 4, number> = { 1: 2, 2: 1, 3: 1, 4: 2 };
 
 export function HoerenSim({ exam, onExit }: Props) {
+  const { toggle, es } = useExamTranslation(exam);
   const { recordExamAttempt, logError, showToast } = useAppStore();
   const [draft, update, restart] = useExamDraft<HoerenDraft>(
     exam.id,
@@ -131,6 +133,7 @@ export function HoerenSim({ exam, onExit }: Props) {
           <div className="min-w-0">
             <p lang="de" className="text-lg font-bold">
               {title}
+              {es(title)}
             </p>
             <p className="text-sm text-slate-500">
               {trainingMode ? `Escuchado ${used} ${used === 1 ? 'vez' : 'veces'}` : `Escuchado ${used} de ${maxPlays}`}
@@ -242,6 +245,8 @@ export function HoerenSim({ exam, onExit }: Props) {
         ))}
       </div>
 
+      {toggle}
+
       {/* Teil 1 */}
       {part === 1 && (
         <div className="max-w-3xl space-y-4">
@@ -249,7 +254,7 @@ export function HoerenSim({ exam, onExit }: Props) {
             <div key={clip.id} className="space-y-2.5 p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               {renderAudioControls(clip.id, clip.lines, OFFICIAL_PLAYS[1], clip.title)}
               <div className="space-y-1.5 pt-1">
-                <p lang="de" className="font-medium">{clip.rfItem.statement}</p>
+                <p lang="de" className="font-medium">{clip.rfItem.statement}{es(clip.rfItem.statement)}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {(['R', 'F'] as const).map((o) => {
                     const id = `${clip.id}-rf`;
@@ -275,7 +280,7 @@ export function HoerenSim({ exam, onExit }: Props) {
                 {submitted && <p className="text-sm text-slate-600 dark:text-slate-300">{clip.rfItem.explanation}</p>}
               </div>
               <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <p lang="de" className="font-medium">{clip.mcItem.question}</p>
+                <p lang="de" className="font-medium">{clip.mcItem.question}{es(clip.mcItem.question)}</p>
                 {(['a', 'b', 'c'] as const).map((k) => {
                   const id = `${clip.id}-mc`;
                   const chosen = answers[id] === k;
@@ -292,7 +297,7 @@ export function HoerenSim({ exam, onExit }: Props) {
                         'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-300'
                       }`}
                     >
-                      <span className="font-bold uppercase mr-1">{k})</span> {clip.mcItem.options[k]}
+                      <span className="font-bold uppercase mr-1">{k})</span> {clip.mcItem.options[k]}{es(clip.mcItem.options[k])}
                     </button>
                   );
                 })}
@@ -309,7 +314,7 @@ export function HoerenSim({ exam, onExit }: Props) {
           {renderAudioControls('t2', exam.hoeren.t2.lines, OFFICIAL_PLAYS[2], exam.hoeren.t2.title)}
           {exam.hoeren.t2.items.map((it) => (
             <div key={it.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-              <p lang="de" className="font-medium">{it.question}</p>
+              <p lang="de" className="font-medium">{it.question}{es(it.question)}</p>
               {(['a', 'b', 'c'] as const).map((k) => {
                 const chosen = answers[it.id] === k;
                 const right = submitted && it.answer === k;
@@ -325,7 +330,7 @@ export function HoerenSim({ exam, onExit }: Props) {
                       'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 hover:border-slate-900 dark:hover:border-slate-300'
                     }`}
                   >
-                    <span className="font-bold uppercase mr-1">{k})</span> {it.options[k]}
+                    <span className="font-bold uppercase mr-1">{k})</span> {it.options[k]}{es(it.options[k])}
                   </button>
                 );
               })}
@@ -341,7 +346,7 @@ export function HoerenSim({ exam, onExit }: Props) {
           {renderAudioControls('t3', exam.hoeren.t3.lines, OFFICIAL_PLAYS[3], exam.hoeren.t3.title)}
           {exam.hoeren.t3.items.map((it, idx) => (
             <div key={it.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-              <p lang="de" className="font-medium">{idx + 1}. {it.statement}</p>
+              <p lang="de" className="font-medium">{idx + 1}. {it.statement}{es(it.statement)}</p>
               <div className="grid grid-cols-2 gap-2">
                 {(['R', 'F'] as const).map((o) => {
                   const chosen = answers[it.id] === o;
@@ -374,13 +379,13 @@ export function HoerenSim({ exam, onExit }: Props) {
         <div className="max-w-3xl space-y-3">
           {renderAudioControls('t4', exam.hoeren.t4.lines, OFFICIAL_PLAYS[4], exam.hoeren.t4.title)}
           <div className="grid grid-cols-3 gap-2 text-xs font-bold">
-            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">a: {exam.hoeren.t4.speakers.a}</div>
-            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">b: {exam.hoeren.t4.speakers.b}</div>
-            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">c: {exam.hoeren.t4.speakers.c}</div>
+            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">a: {exam.hoeren.t4.speakers.a}{es(exam.hoeren.t4.speakers.a)}</div>
+            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">b: {exam.hoeren.t4.speakers.b}{es(exam.hoeren.t4.speakers.b)}</div>
+            <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center">c: {exam.hoeren.t4.speakers.c}{es(exam.hoeren.t4.speakers.c)}</div>
           </div>
           {exam.hoeren.t4.items.map((it, idx) => (
             <div key={it.id} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
-              <p lang="de" className="font-medium">{idx + 1}. {it.statement}</p>
+              <p lang="de" className="font-medium">{idx + 1}. {it.statement}{es(it.statement)}</p>
               <div className="grid grid-cols-3 gap-2">
                 {(['a', 'b', 'c'] as const).map((k) => {
                   const chosen = answers[it.id] === k;

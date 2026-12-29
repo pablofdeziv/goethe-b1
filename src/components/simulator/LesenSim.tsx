@@ -4,6 +4,7 @@ import type { ExamModel } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 import { useCountdown, useExamDraft } from '../../services/examDrafts';
 import { SimHeader } from './SimHeader';
+import { useExamTranslation } from './ExamTranslation';
 
 interface Props {
   exam: ExamModel;
@@ -20,6 +21,7 @@ interface LesenDraft {
 const RF_LABELS: Record<string, string> = { R: 'Richtig', F: 'Falsch' };
 
 export function LesenSim({ exam, onExit }: Props) {
+  const { toggle, es } = useExamTranslation(exam);
   const { recordExamAttempt, logError, showToast } = useAppStore();
   const [draft, update, restart] = useExamDraft<LesenDraft>(
     exam.id,
@@ -196,6 +198,8 @@ export function LesenSim({ exam, onExit }: Props) {
         ))}
       </div>
 
+      {toggle}
+
       {/* Teil 1 */}
       {part === 1 && (
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 lg:items-start">
@@ -213,7 +217,7 @@ export function LesenSim({ exam, onExit }: Props) {
                 className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5"
               >
                 <p lang="de" className="font-medium">
-                  {idx + 1}. {it.statement}
+                  {idx + 1}. {it.statement}{es(it.statement)}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {(['R', 'F'] as const).map((opt) => {
@@ -265,7 +269,7 @@ export function LesenSim({ exam, onExit }: Props) {
                     className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
                   >
                     <p lang="de" className="font-medium">
-                      {it.question}
+                      {it.question}{es(it.question)}
                     </p>
                     <div className="space-y-1.5">
                       {(['a', 'b', 'c'] as const).map((k) => {
@@ -287,7 +291,7 @@ export function LesenSim({ exam, onExit }: Props) {
                             }`}
                           >
                             <span className="font-bold uppercase mr-1.5">{k})</span>
-                            {it.options[k]}
+                            {it.options[k]}{es(it.options[k])}
                           </button>
                         );
                       })}
@@ -328,7 +332,7 @@ export function LesenSim({ exam, onExit }: Props) {
                 className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
               >
                 <p lang="de" className="font-medium">
-                  {idx + 1}. {it.situation}
+                  {idx + 1}. {it.situation}{es(it.situation)}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {[...exam.lesen.t3.ads.map((a) => a.letter), '0'].map((opt) => {
@@ -369,7 +373,7 @@ export function LesenSim({ exam, onExit }: Props) {
       {part === 4 && (
         <div className="max-w-3xl space-y-4">
           <h2 lang="de" className="text-xl font-bold">
-            {exam.lesen.t4.question}
+            {exam.lesen.t4.question}{es(exam.lesen.t4.question)}
           </h2>
           {exam.lesen.t4.items.map((it) => (
             <div
@@ -430,7 +434,7 @@ export function LesenSim({ exam, onExit }: Props) {
                 className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2"
               >
                 <p lang="de" className="font-medium">
-                  {it.question}
+                  {it.question}{es(it.question)}
                 </p>
                 <div className="space-y-1.5">
                   {(['a', 'b', 'c'] as const).map((k) => {
@@ -452,7 +456,7 @@ export function LesenSim({ exam, onExit }: Props) {
                         }`}
                       >
                         <span className="font-bold uppercase mr-1.5">{k})</span>
-                        {it.options[k]}
+                        {it.options[k]}{es(it.options[k])}
                       </button>
                     );
                   })}

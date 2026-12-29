@@ -6,6 +6,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { evaluateSchreiben } from '../../services/gemini';
 import { useCountdown, useExamDraft } from '../../services/examDrafts';
 import { SimHeader } from './SimHeader';
+import { useExamTranslation } from './ExamTranslation';
 
 interface Props {
   exam: ExamModel;
@@ -23,6 +24,7 @@ interface SchreibenDraft {
 const DURATION_SEC = 60 * 60;
 
 export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
+  const { toggle, es } = useExamTranslation(exam);
   const { state, recordExamAttempt, logError, showToast } = useAppStore();
   const [draft, update, restart] = useExamDraft<SchreibenDraft>(
     exam.id,
@@ -138,6 +140,8 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
         ))}
       </div>
 
+      {toggle}
+
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-12 lg:items-start">
         {/* Prompt card */}
         <div className="p-5 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
@@ -151,10 +155,14 @@ export function SchreibenSim({ exam, onExit, onOpenSettings }: Props) {
           </div>
           <p lang="de" className="leading-relaxed">
             {task.prompt}
+            {es(task.prompt)}
           </p>
           <ul lang="de" className="list-disc pl-5 space-y-1.5 font-medium">
             {task.bullets.map((b, i) => (
-              <li key={i}>{b}</li>
+              <li key={i}>
+                {b}
+                {es(b)}
+              </li>
             ))}
           </ul>
 
