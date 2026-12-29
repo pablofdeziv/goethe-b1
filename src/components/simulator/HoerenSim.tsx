@@ -114,6 +114,7 @@ export function HoerenSim({ exam, onExit }: Props) {
 
   const unanswered = maxItems - allItems.filter((it) => answers[it.id]).length;
 
+  const handleFinish = () => {
     if (unanswered === maxItems) {
       handleStop();
       showToast('No habías respondido nada: el intento no se guarda');
