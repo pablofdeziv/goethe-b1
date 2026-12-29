@@ -352,13 +352,11 @@ export async function evaluateSchreiben(params: {
 }): Promise<SchreibenEvaluation> {
   const { apiKey, model, task, userText } = params;
   const maxTotal = task.maxPoints;
-  const maxByKey = {
-    erfuellung: Math.round(maxTotal * 0.28),
-    kohaerenz: Math.round(maxTotal * 0.24),
-    wortschatz: Math.round(maxTotal * 0.24),
-    strukturen: 0
-  };
-  maxByKey.strukturen = maxTotal - maxByKey.erfuellung - maxByKey.kohaerenz - maxByKey.wortschatz;
+  // Reparto oficial: 10 por criterio en las tareas de 40 puntos y 4, 4, 6 y 6 en la de 20.
+  const maxByKey =
+    maxTotal === 40
+      ? { erfuellung: 10, kohaerenz: 10, wortschatz: 10, strukturen: 10 }
+      : { erfuellung: 4, kohaerenz: 4, wortschatz: 6, strukturen: 6 };
   const prompt = `Evalúa esta redacción del Goethe-Zertifikat B1 (Schreiben Aufgabe ${task.number}, máximo ${maxTotal} puntos) como examinador oficial del Goethe-Institut para un hispanohablante.
 
 Consigna:
@@ -372,7 +370,7 @@ Texto del estudiante:
 ${userText}
 """
 
-El texto tiene ${userText.trim().split(/\s+/).length} palabras. Puntúa con el rigor del examen real, sin regalar puntos: si falta un punto obligatorio o el texto se queda claramente corto, baja "erfuellung" y dilo en su comentario. Señala en keyMistakes todos los errores, no solo algunos.
+El texto tiene ${userText.trim().split(/\s+/).length} palabras. Puntúa con el rigor del examen real, sin regalar puntos: si falta un punto obligatorio o el texto se queda claramente corto, baja "erfuellung" y dilo en su comentario. Si tiene menos de la mitad de las palabras pedidas o no trata el tema, los cuatro criterios valen 0, como en el examen. Señala en keyMistakes todos los errores, no solo algunos.
 
 Devuelve ÚNICAMENTE este JSON (los comentarios y summary en español):
 {

@@ -6,7 +6,7 @@ import { isUnitSkipped } from '../services/placement';
 import { pendingUnits } from '../services/studyPlan';
 import { todayISODate } from '../services/sync';
 import { EXTRA_SESSION, POSTPONED_SESSION, addDays, daysUntil, isDayMarker, isScheduled, scheduleOf, studyStreak, toDate, todayStatus } from '../services/studySchedule';
-import { ERROR_CATEGORY_LABELS, type ErrorCategory, type PlanTarget, type PlanTask, type TabId } from '../types';
+import { ERROR_CATEGORY_LABELS, type ErrorCategory, type ExamAttempt, type PlanTarget, type PlanTask, type TabId } from '../types';
 import { PlanForecastCard, PlanForm } from './practice/StudyPlanCard';
 import { ExpressSessionModal } from './ExpressSessionModal';
 import { German } from './German';
@@ -19,9 +19,10 @@ interface Props {
   onOpenUnit: (unitId: string) => void;
   /** Sin unidad, el repaso que mezcla varias. */
   onReview: (unitId?: string) => void;
+  onOpenGuide: (module: ExamAttempt['module']) => void;
 }
 
-export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onReview }: Props) {
+export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onReview, onOpenGuide }: Props) {
   const { state, dueCards, dueErrors, todayPlan, togglePlanTask, showToast, resolveError, deleteError, convertErrorToCard } =
     useAppStore();
 
@@ -74,6 +75,7 @@ export function DashboardView({ onNavigate, onOpenFundamentals, onOpenUnit, onRe
     if (target.view === 'errors') setSession('errors');
     else if (target.view === 'unit') onOpenUnit((target as { unitId: string }).unitId);
     else if (target.view === 'review') onReview((target as { unitId?: string }).unitId);
+    else if (target.view === 'guide') onOpenGuide((target as { module: ExamAttempt['module'] }).module);
     else onNavigate(target.view);
   };
 

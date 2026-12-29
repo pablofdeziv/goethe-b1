@@ -19,6 +19,7 @@ import { GymView, type ReviewRequest } from './components/GymView';
 import { VocabView } from './components/VocabView';
 import { FlashcardsView } from './components/FlashcardsView';
 import { SimulatorView } from './components/SimulatorView';
+import { ExamGuideView } from './components/ExamGuideView';
 import { ProgressView } from './components/ProgressView';
 import { AccountModal } from './components/AccountModal';
 import { PlacementView } from './components/practice/PlacementView';
@@ -30,7 +31,7 @@ import { SwissView } from './components/practice/SwissView';
 import { WritingView } from './components/practice/WritingView';
 import { COURSE_UNITS } from './data/units';
 import { isReviewPending } from './services/unitReview';
-import type { ComprehensionExercise, DrillMode, LevelFilter, TabId } from './types';
+import type { ComprehensionExercise, DrillMode, ExamAttempt, LevelFilter, TabId } from './types';
 
 type NavId = 'home' | 'course' | 'gym' | 'words' | 'simulator';
 
@@ -47,6 +48,7 @@ const navIdOf = (tab: TabId): NavId => {
   if (tab === 'vocab' || tab === 'flashcards') return 'words';
   if (tab === 'talk' || tab === 'comprehension' || tab === 'dictation' || tab === 'speaking' || tab === 'writing' || tab === 'swiss')
     return 'gym';
+  if (tab === 'guide') return 'simulator';
   if (tab === 'progress' || tab === 'placement') return 'home';
   return tab;
 };
@@ -75,6 +77,10 @@ function AppShell() {
   const [review, setReview] = useState<ReviewRequest | null>(null);
   /** Lectura o audio abierto desde su unidad; al salir se vuelve a ella. */
   const [unitExercise, setUnitExercise] = useState<ComprehensionExercise | null>(null);
+
+  const [guideModule, setGuideModule] = useState<ExamAttempt['module']>('schreiben');
+  /** Simulacro que se abre al terminar su guía. */
+  const [examModule, setExamModule] = useState<ExamAttempt['module'] | undefined>(undefined);
 
   // Cada pantalla se abre desde arriba, no a la altura de la anterior.
   useEffect(() => {
@@ -108,11 +114,22 @@ function AppShell() {
     setCourseUnitId(undefined);
     setReview(null);
     setUnitExercise(null);
+    setExamModule(undefined);
     setCameFromHome(tab === 'home');
     setTab(next);
   };
 
   const leavePractice = () => openTab(cameFromHome ? 'home' : 'gym');
+
+  const handleOpenGuide = (module: ExamAttempt['module']) => {
+    openTab('guide');
+    setGuideModule(module);
+  };
+
+  const handleStartExam = (module: ExamAttempt['module']) => {
+    openTab('simulator');
+    setExamModule(module);
+  };
 
   const handleOpenUnit = (unitId: string) => {
     setCourseSubTab(COURSE_UNITS.find((u) => u.id === unitId)?.cefrLevel || 'B1');
@@ -258,7 +275,7 @@ function AppShell() {
             </div>
           )}
           {tab === 'home' && (
-            <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} onReview={handleReview} />
+            <DashboardView onNavigate={openTab} onOpenFundamentals={handleOpenFundamentals} onOpenUnit={handleOpenUnit} onReview={handleReview} onOpenGuide={handleOpenGuide} />
           )}
           {tab === 'progress' && <ProgressView onBack={() => openTab('home')} />}
           {tab === 'placement' && <PlacementView onBack={() => openTab('home')} />}
@@ -303,7 +320,21 @@ function AppShell() {
           )}
           {tab === 'writing' && <WritingView onBack={leavePractice} onOpenSettings={() => openModal('settings')} />}
           {tab === 'swiss' && <SwissView onBack={leavePractice} />}
-          {tab === 'simulator' && <SimulatorView onOpenSettings={() => openModal('settings')} />}
+          {tab === 'simulator' && (
+            <SimulatorView
+              onOpenSettings={() => openModal('settings')}
+              onOpenGuide={handleOpenGuide}
+              initialModule={examModule}
+            />
+          )}
+          {tab === 'guide' && (
+            <ExamGuideView
+              key={guideModule}
+              module={guideModule}
+              onBack={() => openTab(cameFromHome ? 'home' : 'simulator')}
+              onStartExam={handleStartExam}
+            />
+          )}
         </main>
       </div>
 

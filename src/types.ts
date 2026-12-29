@@ -5,6 +5,7 @@ export type TabId =
   | 'vocab'
   | 'flashcards'
   | 'simulator'
+  | 'guide'
   | 'dictation'
   | 'talk'
   | 'comprehension'
@@ -134,6 +135,8 @@ export type PlanTarget =
   | { view: 'unit'; unitId: string }
   /** Práctica de conversación de una unidad; la corta es para sesiones con poco tiempo. */
   | { view: 'talk'; unitId: string; short: boolean }
+  /** Cómo se hace un módulo del examen. */
+  | { view: 'guide'; module: ExamAttempt['module'] }
   /** Lectura o audio con preguntas de examen. */
   | { view: 'comprehension'; exerciseId: string }
   /** Repaso de una unidad o, sin `unitId`, el que mezcla varias. */

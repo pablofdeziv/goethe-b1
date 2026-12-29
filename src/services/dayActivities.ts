@@ -18,6 +18,7 @@ const TASK_LABELS: Record<string, string> = {
   gym: 'Práctica de frases',
   swiss: 'Vida en Suiza',
   mixed: 'Repaso mezclado',
+  ...Object.fromEntries(Object.entries(MODULE_LABELS).map(([id, label]) => [`guide:${id}`, `Cómo se hace ${label}`])),
   ...Object.fromEntries(Object.entries(MODULE_LABELS).map(([id, label]) => [id, `Simulacro de ${label}`]))
 };
 

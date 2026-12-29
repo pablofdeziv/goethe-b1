@@ -22,6 +22,7 @@ const FINITE = words(`
   stimmt sorgt fehlt freut freust interessiert wohnt wohnst arbeitet arbeitest lebt lernt lernst übt spielt
   fragt sagt sagte macht machte tut tat lohnt streitet hofft glaubt meint ankam ankamen ankommst anhält aussieht
   kümmert funktioniert findest beträgt enthält umzieht berät stört kennst nennst spart zahlt kauft sucht reist trägt verdient
+  musstest konntest wolltest meinst ausgibt abschafft
 `);
 
 // Pueden ser también participio: solo cuentan si la oración no tiene ya otro verbo conjugado.
@@ -38,6 +39,7 @@ const FIRST_PERSON = words(`
   komme konzentriere kümmere kreuze lade lasse laufe lebe lege lerne lese mache melde miete möchte nehme nenne
   packe prüfe rufe sage schicke schlafe schlage schreibe schwimme sehe spare spreche stehe stelle suche treibe treffe
   trinke träume übe überlege unterschreibe verstehe warte wandere wasche widerspreche wiederhole wohne ziehe halte sende stimme schaue fasse berichte
+  zeige erzähle frühstücke esse
 `);
 
 // Plural idéntico al infinitivo: solo cuentan si no hay otro verbo conjugado ni un «zu» delante.

@@ -3,6 +3,7 @@ import type { CourseUnit, ExamAttempt, PlanTarget, PlanTask, StartLevel, StudyPl
 import { countSessions, daysUntil, scheduleOf, secondsOn, sessionsPerWeek, timedDays, toDate, todayStatus } from './studySchedule';
 import { todayISODate } from './sync';
 import { COMPREHENSION_TASK_ID, comprehensionDetail, comprehensionMinutes, pickComprehension, waitingComprehension } from './comprehension';
+import { guideMinutes, guideTaskId, isFirstGuide } from './examGuide';
 import { activePlacement, unitPlacement } from './placement';
 import { TALK_SHORT_MINUTES, TALK_TASK_ID, pickTalkUnit, talkLesson, talkMinutes } from './talk';
 import { MIXED_TASK_ID, completedDate, daysSinceMixed, dueUnits, mixedUnits, reviewTaskId } from './unitReview';
@@ -302,6 +303,17 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
     const module = extraTurn ? modulesByWeakness(past)[0] : EXAM_ROTATION[turn % (EXAM_MODULES.length + 1)];
     examModule = module;
     const fullTime = left >= MODULE_MINUTES[module];
+    // Antes del simulacro, cómo se hace ese módulo. Si el simulacro cabía entero, no se parte por el repaso:
+    // la sesión se alarga lo que haga falta.
+    const firstGuide = isFirstGuide(state, module, today);
+    add(
+      guideTaskId(module),
+      `${firstGuide ? 'Aprende' : 'Repasa'} cómo se hace ${MODULE_LABELS[module]}`,
+      firstGuide ? 'Qué piden, cómo repartir el tiempo y qué frases usar' : 'Estructura, frases y trampas, antes del simulacro',
+      guideMinutes(firstGuide),
+      { view: 'guide', module }
+    );
+    const examMinutes = Math.max(10, left);
     add(
       module,
       `Simulacro de ${MODULE_LABELS[module]}`,
@@ -310,7 +322,7 @@ export function buildDailyPlan(state: UserPersistedState, dueErrors: number, due
         : extraTurn
           ? 'Es tu módulo más flojo'
           : 'Cada módulo se aprueba por separado',
-      fullTime ? MODULE_MINUTES[module] : left,
+      fullTime ? MODULE_MINUTES[module] : examMinutes,
       { view: 'simulator' },
       state.examHistory.some((a) => a.module === module && isToday(a.completedAt))
     );

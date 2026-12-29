@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Sparkles, Loader2 } from 'lucide-react';
+import { BookOpen, Sparkles, Loader2 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
+import type { ExamAttempt } from '../types';
 import { StudyBar } from './StudyBar';
 import { DEFAULT_EXAM_MODEL } from '../data/examModels';
 import { generateAIExamModel } from '../services/gemini';
@@ -12,14 +13,24 @@ import { SprechenSim } from './simulator/SprechenSim';
 
 interface Props {
   onOpenSettings: () => void;
+  onOpenGuide: (module: ExamAttempt['module']) => void;
+  /** Módulo que se abre directamente al llegar desde su guía. */
+  initialModule?: ExamAttempt['module'];
 }
 
-type ActiveModule = 'lesen' | 'hoeren' | 'schreiben' | 'sprechen' | null;
+type ActiveModule = ExamAttempt['module'] | null;
 
-export function SimulatorView({ onOpenSettings }: Props) {
+export function SimulatorView({ onOpenSettings, onOpenGuide, initialModule }: Props) {
   const { state, allExams, addAIExam, showToast } = useAppStore();
-  const [selectedExamId, setSelectedExamId] = useState(allExams[0]?.id || DEFAULT_EXAM_MODEL.id);
-  const [activeMod, setActiveMod] = useState<ActiveModule>(null);
+  const [selectedExamId, setSelectedExamId] = useState(() => {
+    // Desde la guía se entra directo: el examen que esté a medias o, si no, uno en el que ese módulo no se haya hecho.
+    const pending =
+      initialModule &&
+      (allExams.find((e) => hasExamDraft(e.id, initialModule)) ||
+        allExams.find((e) => !state.examHistory.some((a) => a.modelId === e.id && a.module === initialModule)));
+    return (pending || allExams[0])?.id || DEFAULT_EXAM_MODEL.id;
+  });
+  const [activeMod, setActiveMod] = useState<ActiveModule>(initialModule || null);
   const [aiBusy, setAiBusy] = useState(false);
 
   const activeExam = allExams.find((e) => e.id === selectedExamId) || DEFAULT_EXAM_MODEL;
@@ -74,7 +85,9 @@ export function SimulatorView({ onOpenSettings }: Props) {
     <div className="space-y-8 animate-fade-up">
       <div className="space-y-2">
         <h1 className="text-3xl font-bold">Examen</h1>
-        <p className="text-slate-500">Goethe-Zertifikat B1. Cada parte se aprueba por separado con 60 de 100.</p>
+        <p className="text-slate-500">
+          Goethe-Zertifikat B1. Cada parte se aprueba por separado con 60 de 100. Antes de tu primer simulacro, lee cómo se hace.
+        </p>
       </div>
 
       <div role="group" aria-label="Modelo de examen" className="flex gap-2 overflow-x-auto no-scrollbar">
@@ -99,41 +112,48 @@ export function SimulatorView({ onOpenSettings }: Props) {
           const best = attempts.length ? Math.max(...attempts.map((a) => a.percentage)) : null;
           const inProgress = hasExamDraft(activeExam.id, m.id);
           return (
-            <button
-              key={m.id}
-              onClick={() => setActiveMod(m.id)}
-              className="group w-full text-left py-6 border-t border-slate-200 dark:border-slate-800 grid gap-x-10 gap-y-4 md:grid-cols-[1fr_300px] md:items-center"
-            >
-              <span className="space-y-1">
-                <span className="flex flex-wrap items-center gap-3">
-                  <strong lang="de" className="text-xl group-hover:underline underline-offset-4">
-                    {m.title}
-                  </strong>
-                  {inProgress && <span className="px-2 bg-sign text-ink font-semibold">Continuar</span>}
+            <div key={m.id} className="border-t border-slate-200 dark:border-slate-800 pb-3">
+              <button
+                onClick={() => setActiveMod(m.id)}
+                className="group w-full text-left pt-6 pb-2 grid gap-x-10 gap-y-4 md:grid-cols-[1fr_300px] md:items-center"
+              >
+                <span className="space-y-1">
+                  <span className="flex flex-wrap items-center gap-3">
+                    <strong lang="de" className="text-xl group-hover:underline underline-offset-4">
+                      {m.title}
+                    </strong>
+                    {inProgress && <span className="px-2 bg-sign text-ink font-semibold">Continuar</span>}
+                  </span>
+                  <span className="block">{m.desc}</span>
+                  <span className="block text-sm text-slate-500">{m.meta}</span>
                 </span>
-                <span className="block">{m.desc}</span>
-                <span className="block text-sm text-slate-500">{m.meta}</span>
-              </span>
-              <span className="space-y-1.5">
-                <span className="block text-sm">
-                  {best === null ? (
-                    'Sin hacer todavía'
-                  ) : (
-                    <>
-                      Mejor nota: <strong>{best} de 100</strong>
-                    </>
-                  )}
+                <span className="space-y-1.5">
+                  <span className="block text-sm">
+                    {best === null ? (
+                      'Sin hacer todavía'
+                    ) : (
+                      <>
+                        Mejor nota: <strong>{best} de 100</strong>
+                      </>
+                    )}
+                  </span>
+                  {/* La línea roja marca el 60 que hace falta para aprobar */}
+                  <span className="relative block h-3 bg-slate-200 dark:bg-slate-800">
+                    <span
+                      className={`block h-full ${(best ?? 0) >= 60 ? 'bg-emerald-600' : 'bg-sign'}`}
+                      style={{ width: `${best ?? 0}%` }}
+                    />
+                    <span className="absolute -inset-y-1 left-[60%] w-[3px] bg-rose-600" />
+                  </span>
                 </span>
-                {/* La línea roja marca el 60 que hace falta para aprobar */}
-                <span className="relative block h-3 bg-slate-200 dark:bg-slate-800">
-                  <span
-                    className={`block h-full ${(best ?? 0) >= 60 ? 'bg-emerald-600' : 'bg-sign'}`}
-                    style={{ width: `${best ?? 0}%` }}
-                  />
-                  <span className="absolute -inset-y-1 left-[60%] w-[3px] bg-rose-600" />
-                </span>
-              </span>
-            </button>
+              </button>
+              <button
+                onClick={() => onOpenGuide(m.id)}
+                className="min-h-[44px] inline-flex items-center gap-2 font-semibold underline underline-offset-4"
+              >
+                <BookOpen className="w-4 h-4" /> Cómo se hace {m.title}
+              </button>
+            </div>
           );
         })}
       </div>
