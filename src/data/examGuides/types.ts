@@ -16,6 +16,13 @@ export interface GuideStep {
   alt?: string[];
 }
 
+/** Línea de una plantilla general. Los huecos se escriben con «___» en los dos idiomas. */
+export interface TemplateLine {
+  role: string;
+  de: string;
+  es: string;
+}
+
 /** Ejemplo pequeño de una trampa típica de Lesen o Hören. */
 export interface GuideTrap {
   text?: string;
@@ -37,6 +44,8 @@ export interface GuidePart {
   mistakes: string[];
   /** Enunciado del ejemplo resuelto. */
   task?: { prompt: string; bullets: string[] };
+  /** Esqueleto que sirve para cualquier tema. */
+  template?: { tip: string; lines: TemplateLine[] };
   structure?: GuideStep[];
   trap?: GuideTrap;
   phrases?: GuidePhrase[];

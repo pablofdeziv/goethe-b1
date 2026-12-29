@@ -29,7 +29,7 @@ export const LESEN_GUIDE: ExamGuide = {
       title: 'Un blog o un correo',
       minutes: '10 min',
       points: 6,
-      what: 'Un texto personal y seis afirmaciones. Marcas «Richtig» o «Falsch».',
+      what: 'Un texto personal y seis afirmaciones. Marcas «Richtig» (verdadero) o «Falsch» (falso).',
       steps: [
         'Lee las dos primeras frases para saber de qué va.',
         'Lee las seis afirmaciones y subraya la palabra clave de cada una.',
@@ -40,11 +40,18 @@ export const LESEN_GUIDE: ExamGuide = {
         'Marcar «Richtig» porque aparecen las mismas palabras: el contexto puede decir lo contrario.',
         'Contestar con lo que tú sabes y no con lo que pone.'
       ],
+      phrases: [
+        { de: 'zum ersten Mal', es: 'por primera vez' },
+        { de: 'immer noch', es: 'todavía' },
+        { de: 'nicht mehr', es: 'ya no' },
+        { de: 'zum Glück', es: 'por suerte' },
+        { de: 'Ich hatte Angst, dass …, aber …', es: 'Tenía miedo de que …, pero … (al final no pasó)' }
+      ],
       trap: {
         text: 'Eigentlich wollte ich mit dem Auto fahren, aber dann habe ich doch den Zug genommen.',
         question: '„Sie ist mit dem Auto gefahren.“ ¿Richtig o Falsch?',
         answer: 'Falsch',
-        why: '«Eigentlich wollte ich» anuncia un plan que no se cumplió. Lo que vale viene después de «aber».'
+        why: '«Eigentlich wollte ich» (en principio quería) anuncia un plan que no se cumplió. Lo que vale viene después de «aber» (pero).'
       }
     },
     {
@@ -64,11 +71,18 @@ export const LESEN_GUIDE: ExamGuide = {
         'Atascarte aquí. Si una pregunta te lleva más de tres minutos, marca algo y sigue.',
         'Dar por hecho que las preguntas van en el orden del texto: a veces no.'
       ],
+      phrases: [
+        { de: 'immer mehr / immer weniger', es: 'cada vez más / cada vez menos' },
+        { de: 'die meisten', es: 'la mayoría' },
+        { de: 'laut einer Umfrage', es: 'según una encuesta' },
+        { de: 'Das Ziel ist, …', es: 'El objetivo es … (suele responder a la idea general)' },
+        { de: 'allerdings', es: 'aunque, eso sí (introduce una pega)' }
+      ],
       trap: {
         text: 'Die meisten Kunden sind mit den Preisen zufrieden. Nur die Öffnungszeiten finden viele zu kurz.',
         question: 'Was kritisieren viele Kunden? a) die Preise, b) die Öffnungszeiten, c) das Personal',
         answer: 'b) die Öffnungszeiten',
-        why: 'Los precios también aparecen, pero con «zufrieden». La crítica está en «zu kurz».'
+        why: 'Los precios también aparecen, pero con «zufrieden» (contentos). La crítica está en «zu kurz» (demasiado corto).'
       }
     },
     {
@@ -88,11 +102,18 @@ export const LESEN_GUIDE: ExamGuide = {
         'Elegir por el tema sin mirar el día, la edad o el precio.',
         'Forzar una pareja. Una persona, y solo una, se queda con 0.'
       ],
+      phrases: [
+        { de: 'ab 6 Jahren', es: 'a partir de 6 años' },
+        { de: 'für Anfänger / für Fortgeschrittene', es: 'para principiantes / para nivel avanzado' },
+        { de: 'kostenlos', es: 'gratis' },
+        { de: 'ohne Anmeldung', es: 'sin inscripción' },
+        { de: 'täglich außer sonntags', es: 'todos los días menos los domingos' }
+      ],
       trap: {
         text: 'Tanzen für Kinder ab 6 Jahren, Mittwoch und Freitag, 16 Uhr.',
         question: 'Nina sucht am Wochenende einen Tanzkurs für ihren Sohn (8). ¿Le sirve este anuncio?',
         answer: 'No',
-        why: 'Coinciden el baile y la edad, pero no el día: miércoles y viernes no son «Wochenende».'
+        why: 'Coinciden el baile y la edad, pero no el día: miércoles y viernes no son «Wochenende» (fin de semana).'
       }
     },
     {
@@ -101,12 +122,12 @@ export const LESEN_GUIDE: ExamGuide = {
       title: 'Opiniones a favor o en contra',
       minutes: '15 min',
       points: 7,
-      what: 'Siete personas opinan sobre un tema. Decides si cada una está a favor («Ja») o en contra («Nein»).',
+      what: 'Siete personas opinan sobre un tema. Decides si cada una está a favor («Ja», sí) o en contra («Nein», no).',
       steps: [
-        'Lee muy bien la pregunta. Si es «¿estás a favor de prohibirlo?», «Ja» significa que lo prohibirías.',
+        'Lee muy bien la pregunta. Si te preguntan por una prohibición («Verbot»), «Ja» significa que lo prohibirías.',
         'Escribe al lado qué significa cada respuesta, por ejemplo «Ja = prohibir».',
-        'Busca la conclusión de cada persona, que suele estar al final o después de «aber» y «trotzdem».',
-        'Fíjate en las palabras que valoran: «zum Glück», «leider», «übertrieben», «sinnvoll».'
+        'Busca la conclusión de cada persona, que suele estar al final o después de «aber» (pero) y «trotzdem» (aun así).',
+        'Fíjate en las palabras que valoran: «zum Glück» (por suerte), «leider» (por desgracia), «übertrieben» (exagerado), «sinnvoll» (útil, con sentido).'
       ],
       mistakes: [
         'Confundir estar a favor de algo con estar a favor de prohibirlo.',
@@ -116,7 +137,7 @@ export const LESEN_GUIDE: ExamGuide = {
         text: 'Natürlich stört es, wenn jemand im Restaurant laut telefoniert. Aber man kann den Leuten doch nicht alles vorschreiben.',
         question: 'Ist die Person für ein Handyverbot im Restaurant? ¿Ja o Nein?',
         answer: 'Nein',
-        why: 'La primera frase parece a favor de prohibir. La opinión real viene después de «aber».'
+        why: 'La primera frase parece a favor de prohibir. La opinión real viene después de «aber» (pero).'
       },
       phrases: [
         { de: 'Das finde ich übertrieben.', es: 'Me parece exagerado. (en contra)' },
@@ -135,15 +156,22 @@ export const LESEN_GUIDE: ExamGuide = {
       steps: [
         'Lee la pregunta y después solo los subtítulos, para saber en qué apartado mirar.',
         'Lee ese apartado con calma: la respuesta está en un solo sitio.',
-        'Mira si es una obligación («müssen»), un permiso («dürfen») o una prohibición («nicht dürfen»).',
+        'Mira si es una obligación («müssen», tener que), un permiso («dürfen», poder) o una prohibición («nicht dürfen», no poder).',
         'Las palabras largas se leen desde el final: «Fahrradkeller» es un sótano («Keller») para bicicletas.'
       ],
-      mistakes: ['Leer el reglamento entero palabra por palabra.', 'No ver las excepciones: «außer», «nur», «erst ab», «spätestens».'],
+      mistakes: ['Leer el reglamento entero palabra por palabra.', 'No ver las excepciones: «außer» (excepto), «nur» (solo), «erst ab» (no antes de), «spätestens» (como muy tarde).'],
+      phrases: [
+        { de: 'Es ist verboten, … zu …', es: 'Está prohibido …' },
+        { de: 'Man darf nur …', es: 'Solo se puede …' },
+        { de: 'mindestens / höchstens', es: 'como mínimo / como máximo' },
+        { de: 'Wenden Sie sich an …', es: 'Diríjase a …' },
+        { de: 'innerhalb von drei Tagen', es: 'en un plazo de tres días' }
+      ],
       trap: {
         text: 'Besucher melden sich bitte an der Rezeption an. Nach 22 Uhr ist kein Besuch erlaubt.',
         question: 'Besucher a) dürfen über Nacht bleiben, b) müssen sich anmelden, c) brauchen einen Schlüssel.',
         answer: 'b) müssen sich anmelden',
-        why: '«Melden sich bitte an» es una norma, aunque no aparezca «müssen».'
+        why: '«Melden sich bitte an» (se registran, por favor) es una norma, aunque no aparezca «müssen» (tener que).'
       }
     }
   ],

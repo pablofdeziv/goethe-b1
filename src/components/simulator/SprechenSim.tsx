@@ -10,6 +10,7 @@ import {
   Clock,
   Play
 } from 'lucide-react';
+import { REDEMITTEL_ES } from '../../data/redemittelEs';
 import type { ExamModel, SprechenEvaluation } from '../../types';
 import { useAppStore } from '../../store/useAppStore';
 import {
@@ -35,11 +36,11 @@ interface Props {
 }
 
 const RESCUE_PHRASES = [
-  'Einen Moment bitte, ich überlege kurz.',
-  'Mir fällt das Wort gerade nicht ein, ich meine das Ding für …',
-  'Entschuldigung, könnten Sie die Frage bitte wiederholen?',
-  'Könnten Sie bitte etwas langsamer sprechen?',
-  'Also, was ich eigentlich sagen wollte, ist …'
+  { de: 'Einen Moment bitte, ich überlege kurz.', es: 'Un momento, por favor, estoy pensando.' },
+  { de: 'Mir fällt das Wort gerade nicht ein, ich meine das Ding für …', es: 'Ahora no me sale la palabra, me refiero a la cosa para …' },
+  { de: 'Entschuldigung, könnten Sie die Frage bitte wiederholen?', es: 'Perdone, ¿podría repetir la pregunta, por favor?' },
+  { de: 'Könnten Sie bitte etwas langsamer sprechen?', es: '¿Podría hablar un poco más despacio, por favor?' },
+  { de: 'Also, was ich eigentlich sagen wollte, ist …', es: 'Bueno, lo que en realidad quería decir es …' }
 ];
 
 interface DialogueTurn {
@@ -377,11 +378,16 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
           <p className="font-bold">Frases para salir del paso:</p>
           {RESCUE_PHRASES.map((p) => (
             <button
-              key={p}
-              onClick={() => speak(p)}
-              className="w-full min-h-[44px] flex items-center justify-between gap-2 border-t border-ink/25 text-left font-semibold"
+              key={p.de}
+              onClick={() => speak(p.de)}
+              className="w-full min-h-[44px] py-2 flex items-center justify-between gap-2 border-t border-ink/25 text-left font-semibold"
             >
-              <span>{p}</span>
+              <span>
+                <span lang="de">{p.de}</span>
+                <span lang="es" className="block text-sm font-normal">
+                  {p.es}
+                </span>
+              </span>
               <Volume2 className="w-5 h-5 shrink-0" />
             </button>
           ))}
@@ -526,13 +532,18 @@ export function SprechenSim({ exam, onExit, onOpenSettings }: Props) {
               <div key={idx} className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
                 <h3 lang="de" className="text-lg font-bold">{sl.title}</h3>
                 <p lang="de">{sl.prompt}</p>
-                <div className="flex flex-wrap gap-1">
+                <ul className="space-y-1.5">
                   {sl.redemittel.map((r) => (
-                    <span key={r} className="text-sm px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">
-                      {r}
-                    </span>
+                    <li key={r} className="px-3 py-2 rounded-md bg-slate-100 dark:bg-slate-800">
+                      <span lang="de">{r}</span>
+                      {REDEMITTEL_ES[r] && (
+                        <span lang="es" className="block text-sm font-normal text-slate-600 dark:text-slate-300">
+                          {REDEMITTEL_ES[r]}
+                        </span>
+                      )}
+                    </li>
                   ))}
-                </div>
+                </ul>
                 <input
                   value={notes[`${topicIdx}-${idx}`] || ''}
                   onChange={(e) => update((p) => ({ notes: { ...p.notes, [`${topicIdx}-${idx}`]: e.target.value } }))}

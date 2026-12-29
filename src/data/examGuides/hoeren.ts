@@ -27,7 +27,7 @@ export const HOEREN_GUIDE: ExamGuide = {
       title: 'Cinco mensajes cortos',
       minutes: 'Dos veces',
       points: 10,
-      what: 'Avisos, mensajes de voz o radio. En cada uno hay una pregunta de «Richtig» o «Falsch» y otra de opciones a, b y c.',
+      what: 'Avisos, mensajes de voz o radio. En cada uno hay una pregunta de «Richtig» (verdadero) o «Falsch» (falso) y otra de opciones a, b y c.',
       steps: [
         'En los 10 segundos, lee la primera pregunta y las palabras que cambian en a, b y c.',
         'Primera escucha: la idea general, para «Richtig» o «Falsch».',
@@ -35,13 +35,20 @@ export const HOEREN_GUIDE: ExamGuide = {
         'Atiende a la primera frase: dice quién habla y dónde.'
       ],
       mistakes: ['Marcar el primer número o la primera hora que oyes: a menudo la corrigen después.', 'Pensar en el mensaje anterior cuando ya empieza el siguiente.'],
+      phrases: [
+        { de: 'Achtung, eine Änderung!', es: '¡Atención, un cambio!' },
+        { de: 'verspätet sich um 20 Minuten', es: 'se retrasa 20 minutos' },
+        { de: 'Bitte rufen Sie zurück.', es: 'Por favor, devuelva la llamada.' },
+        { de: 'Der Termin wird verschoben.', es: 'La cita se aplaza.' },
+        { de: 'statt', es: 'en lugar de' }
+      ],
       trap: {
         audio: [
           { speaker: 'B', speakerName: 'Durchsage', text: 'Der Zug nach Basel fährt heute nicht um 10 Uhr 15, sondern erst um 10 Uhr 40. Bitte gehen Sie zu Gleis 7.' }
         ],
         question: 'Wann fährt der Zug? a) um 10.15 Uhr, b) um 10.40 Uhr, c) um 10.07 Uhr',
         answer: 'b) um 10.40 Uhr',
-        why: 'Con «nicht …, sondern …» la buena es la segunda. El 7 es la vía.'
+        why: 'Con «nicht …, sondern …» (no …, sino …) la buena es la segunda. El 7 es la vía.'
       }
     },
     {
@@ -55,16 +62,23 @@ export const HOEREN_GUIDE: ExamGuide = {
         'Usa los 60 segundos enteros: lee la introducción e imagina la situación.',
         'Subraya una palabra en la pregunta y otra en cada opción.',
         'Marca mientras escuchas. No habrá segunda vez.',
-        'Las palabras como «zuerst», «danach» y «zum Schluss» te dicen por dónde va.'
+        'Las palabras como «zuerst» (primero), «danach» (después) y «zum Schluss» (para terminar) te dicen por dónde va.'
       ],
       mistakes: ['Querer entenderlo todo y perder el hilo.', 'Elegir la opción que repite una palabra del audio sin comprobar la frase.'],
+      phrases: [
+        { de: 'Zuerst …, danach …, zum Schluss …', es: 'Primero …, después …, para terminar …' },
+        { de: 'Hier sehen Sie …', es: 'Aquí ven ustedes …' },
+        { de: 'Wichtig ist, dass …', es: 'Es importante que …' },
+        { de: 'Bitte denken Sie daran, … zu …', es: 'Por favor, acuérdense de …' },
+        { de: 'Treffpunkt ist um drei am Eingang.', es: 'El punto de encuentro es a las tres en la entrada.' }
+      ],
       trap: {
         audio: [
           { speaker: 'B', speakerName: 'Führerin', text: 'Normalerweise beginnen wir im Garten. Heute regnet es aber, deshalb gehen wir zuerst in die Bibliothek.' }
         ],
         question: 'Wo beginnt die Führung heute? a) im Garten, b) in der Bibliothek, c) im Café',
         answer: 'b) in der Bibliothek',
-        why: '«Normalerweise» avisa de que hoy es distinto. La respuesta va detrás de «heute».'
+        why: '«Normalerweise» (normalmente) avisa de que hoy es distinto. La respuesta va detrás de «heute» (hoy).'
       }
     },
     {
@@ -76,10 +90,17 @@ export const HOEREN_GUIDE: ExamGuide = {
       what: 'Dos personas hablan de algo cotidiano. Siete afirmaciones de «Richtig» o «Falsch».',
       steps: [
         'En los 60 segundos, subraya en cada afirmación quién hace qué y cuándo.',
-        'Decide qué palabra haría falsa la frase: «immer», «allein», «schon».',
+        'Decide qué palabra haría falsa la frase: «immer» (siempre), «allein» (solo), «schon» (ya).',
         'Sigue el orden: si ya hablan de la siguiente, déjala y avanza.'
       ],
-      mistakes: ['Confundir a las dos personas: a quién le pasa importa tanto como qué pasa.', 'No oír la reacción: un «Leider nicht» cambia toda la frase anterior.'],
+      mistakes: ['Confundir a las dos personas: a quién le pasa importa tanto como qué pasa.', 'No oír la reacción: un «Leider nicht» (por desgracia no) cambia toda la frase anterior.'],
+      phrases: [
+        { de: 'Ach, wirklich?', es: '¿Ah, de verdad?' },
+        { de: 'Eigentlich schon, aber …', es: 'En principio sí, pero … (al final es que no)' },
+        { de: 'Das hat leider nicht geklappt.', es: 'Por desgracia no salió bien.' },
+        { de: 'Stimmt!', es: '¡Es verdad!' },
+        { de: 'Auf keinen Fall!', es: '¡Ni hablar!' }
+      ],
       trap: {
         audio: [
           { speaker: 'A', speakerName: 'Jan', text: 'Und, hast du die Stelle bekommen?' },
@@ -105,7 +126,7 @@ export const HOEREN_GUIDE: ExamGuide = {
       ],
       mistakes: [
         'Olvidar al moderador: también puede ser la respuesta.',
-        'Elegir a quien solo contesta «Genau!». Vale quien dice la idea.',
+        'Elegir a quien solo contesta «Genau!» (¡exacto!). Vale quien dice la idea.',
         'Marcar a quien repite la palabra para llevar la contraria.'
       ],
       trap: {
@@ -115,7 +136,7 @@ export const HOEREN_GUIDE: ExamGuide = {
         ],
         question: '„Jedes Kind sollte ein Hobby haben.“ ¿Quién lo dice, el moderador o Frau Lenz?',
         answer: 'Frau Lenz',
-        why: 'Empieza dando la razón, pero su opinión viene después de «aber ich finde».'
+        why: 'Empieza dando la razón, pero su opinión viene después de «aber ich finde» (pero a mí me parece).'
       },
       phrases: [
         { de: 'Da bin ich anderer Meinung.', es: 'Ahí no estoy de acuerdo.' },

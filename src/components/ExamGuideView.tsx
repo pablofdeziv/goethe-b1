@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ExternalLink, Loader2, Square, Volume2, X } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { EXAM_GUIDES, type ExamGuide, type ExamModuleId, type GuidePart } from '../data/examGuides';
+import { guideEs } from '../data/examGuides/translations';
 import { guideTaskId, isFirstGuide } from '../services/examGuide';
 import { shuffle } from '../services/drillUtils';
 import type { AudioLine } from '../types';
@@ -59,6 +60,29 @@ export function ExamGuideView({ module, onBack, onStartExam }: Props) {
   );
 }
 
+/** Traducción debajo del texto alemán. */
+function Es({ children }: { children: string | undefined }) {
+  if (!children) return null;
+  return (
+    <span lang="es" className="block text-base font-normal whitespace-pre-line text-slate-600 dark:text-slate-300">
+      {children}
+    </span>
+  );
+}
+
+function SpeakButton({ text, label }: { text: string; label: string }) {
+  const { speak } = useAppStore();
+  return (
+    <button
+      onClick={() => speak(text)}
+      aria-label={label}
+      className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border-2 border-slate-300 dark:border-slate-700"
+    >
+      <Volume2 className="w-4 h-4" />
+    </button>
+  );
+}
+
 function Bullets({ items }: { items: string[] }) {
   return (
     <ul className="list-disc pl-5 space-y-1.5">
@@ -99,6 +123,9 @@ function GuideScreen({ guide, onReview }: { guide: ExamGuide; onReview: () => vo
 
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Parte por parte</h2>
+        <p className="text-slate-600 dark:text-slate-300">
+          {guide.module === 'schreiben' ? '«Aufgabe» significa tarea.' : '«Teil» significa parte.'}
+        </p>
         <div role="group" aria-label="Parte del examen" className="flex gap-2 overflow-x-auto no-scrollbar">
           {guide.parts.map((p, i) => (
             <button
@@ -149,7 +176,8 @@ function GuideScreen({ guide, onReview }: { guide: ExamGuide; onReview: () => vo
       <section className="space-y-1">
         <h2 className="font-bold">De dónde sale</h2>
         <p className="text-slate-600 dark:text-slate-300">
-          Formato, puntos y criterios son del Goethe-Institut. Los ejemplos y las estructuras están escritos para esta web.
+          Formato, puntos y criterios son del Goethe-Institut. Las plantillas siguen el orden en que coinciden varios profesores y webs de
+          preparación; las frases y los ejemplos están escritos para esta web.
         </p>
         <ul>
           {guide.sources.map((s) => (
@@ -177,7 +205,6 @@ function SourceLink({ label, url }: { label: string; url: string }) {
 }
 
 function PartDetail({ part }: { part: GuidePart }) {
-  const { speak } = useAppStore();
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -198,16 +225,41 @@ function PartDetail({ part }: { part: GuidePart }) {
         <Bullets items={part.mistakes} />
       </div>
 
+      {part.template && (
+        <div className={CARD}>
+          <h3 className="text-xl font-bold">Plantilla para cualquier tema</h3>
+          <p>
+            Apréndete estas frases por separado y rellena los huecos con la tarea que te toque. Un texto entero de memoria casi nunca encaja.
+          </p>
+          <p>{part.template.tip}</p>
+          <ol className="divide-y divide-slate-200 dark:divide-slate-800">
+            {part.template.lines.map((l) => (
+              <li key={l.role} className="py-3 space-y-1">
+                <p className="text-sm font-semibold text-slate-500">{l.role}</p>
+                <p lang="de" className="text-lg font-semibold whitespace-pre-line">
+                  {l.de}
+                </p>
+                <Es>{l.es}</Es>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {part.structure && (
         <div className={CARD}>
-          <h3 className="text-xl font-bold">La estructura, con un ejemplo</h3>
+          <h3 className="text-xl font-bold">{part.template ? 'Un ejemplo con esa estructura' : 'La estructura, con un ejemplo'}</h3>
           {part.task && (
             <div lang="de" className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1.5">
               <p>{part.task.prompt}</p>
+              <Es>{guideEs(part.task.prompt)}</Es>
               {part.task.bullets.length > 0 && (
                 <ul className="list-disc pl-5">
                   {part.task.bullets.map((b) => (
-                    <li key={b}>{b}</li>
+                    <li key={b}>
+                      {b}
+                      <Es>{guideEs(b)}</Es>
+                    </li>
                   ))}
                 </ul>
               )}
@@ -218,27 +270,26 @@ function PartDetail({ part }: { part: GuidePart }) {
               <li key={s.role} className="py-3 space-y-1">
                 <p className="text-sm font-semibold text-slate-500">{s.role}</p>
                 <div className="flex items-start gap-3">
-                  <p className="flex-1 text-lg whitespace-pre-line">
-                    <German>{s.de}</German>
-                  </p>
-                  <button
-                    onClick={() => speak(s.de)}
-                    aria-label={`Escuchar: ${s.role}`}
-                    className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border-2 border-slate-300 dark:border-slate-700"
-                  >
-                    <Volume2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex-1 space-y-1">
+                    <p className="text-lg whitespace-pre-line">
+                      <German>{s.de}</German>
+                    </p>
+                    <Es>{guideEs(s.de)}</Es>
+                  </div>
+                  <SpeakButton text={s.de} label={`Escuchar: ${s.role}`} />
                 </div>
                 {s.alt && (
-                  <p className="text-slate-600 dark:text-slate-300">
-                    También:{' '}
-                    {s.alt.map((a, i) => (
-                      <React.Fragment key={a}>
-                        {i > 0 && ' · '}
-                        <span lang="de">{a}</span>
-                      </React.Fragment>
-                    ))}
-                  </p>
+                  <div className="pt-1">
+                    <p className="text-sm text-slate-500">También puedes decir:</p>
+                    <ul className="space-y-1.5 pt-1">
+                      {s.alt.map((a) => (
+                        <li key={a}>
+                          <span lang="de">{a}</span>
+                          <Es>{guideEs(a)}</Es>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
               </li>
             ))}
@@ -250,7 +301,7 @@ function PartDetail({ part }: { part: GuidePart }) {
 
       {part.phrases && (
         <div className={CARD}>
-          <h3 className="text-xl font-bold">Frases que ayudan</h3>
+          <h3 className="text-xl font-bold">{part.structure ? 'Más frases útiles' : 'Palabras y frases que dan la pista'}</h3>
           <ul className="space-y-2">
             {part.phrases.map((p) => (
               <li key={p.de}>
@@ -269,16 +320,27 @@ function PartDetail({ part }: { part: GuidePart }) {
 
 function TrapCard({ trap }: { trap: NonNullable<GuidePart['trap']> }) {
   const [open, setOpen] = useState(false);
+  const [translated, setTranslated] = useState(false);
   return (
     <div className={CARD}>
       <h3 className="text-xl font-bold">Una trampa típica</h3>
       {trap.text && (
-        <p lang="de" className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800">
-          {trap.text}
-        </p>
+        <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800 space-y-1">
+          <p lang="de">{trap.text}</p>
+          {open || translated ? (
+            <Es>{guideEs(trap.text)}</Es>
+          ) : (
+            <button onClick={() => setTranslated(true)} className="min-h-[44px] font-semibold underline underline-offset-4">
+              Ver la traducción
+            </button>
+          )}
+        </div>
       )}
       {trap.audio && <TrapAudio lines={trap.audio} showText={open} />}
-      <p className="font-semibold">{trap.question}</p>
+      <div>
+        <p className="font-semibold">{trap.question}</p>
+        <Es>{guideEs(trap.question)}</Es>
+      </div>
       {open ? (
         <div className="space-y-1">
           <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{trap.answer}</p>
@@ -316,6 +378,7 @@ function TrapAudio({ lines, showText }: { lines: AudioLine[]; showText: boolean 
           {lines.map((l) => (
             <p key={l.text}>
               <strong>{l.speakerName}:</strong> {l.text}
+              <Es>{guideEs(l.text)}</Es>
             </p>
           ))}
         </div>

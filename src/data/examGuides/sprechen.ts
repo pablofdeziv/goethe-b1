@@ -41,11 +41,21 @@ export const SPRECHEN_GUIDE: ExamGuide = {
         'Antes de acabar, resume lo que habéis decidido.'
       ],
       mistakes: [
-        'Contestar solo «Ja, gut».',
+        'Contestar solo «Ja, gut» (sí, bien).',
         'Leer los puntos en voz alta uno detrás de otro.',
         'Hablar tanto que la otra persona no pueda. Si se queda en blanco, ayúdala con una pregunta.',
         'Acabar sin un plan concreto.'
       ],
+      template: {
+        tip: 'Repite las cuatro primeras líneas con cada punto de la hoja y usa la última una sola vez, para acabar.',
+        lines: [
+          { role: 'Proponer', de: 'Ich schlage vor, dass wir ___. Was meinst du?', es: 'Propongo que ___. ¿Qué opinas?' },
+          { role: 'Decir que no', de: 'Das ist eine gute Idee, aber am ___ kann ich leider nicht.', es: 'Es buena idea, pero el ___ por desgracia no puedo.' },
+          { role: 'Dar otra idea', de: 'Wie wäre es mit ___?', es: '¿Qué tal ___?' },
+          { role: 'Aceptar y repartir', de: 'Einverstanden! Ich kann ___, und du kannst ___.', es: '¡De acuerdo! Yo puedo ___, y tú puedes ___.' },
+          { role: 'Resumir', de: 'Also, wir treffen uns am ___ um ___ Uhr. Ich ___, und du ___.', es: 'Entonces, quedamos el ___ a las ___. Yo ___, y tú ___.' }
+        ]
+      },
       task: { prompt: 'Ein Freund hat eine neue Wohnung. Planen Sie zusammen eine kleine Überraschungsparty für ihn.', bullets: ['Wann?', 'Was mitbringen?', 'Wer macht was?'] },
       structure: [
         { role: 'Proponer', de: 'Ich schlage vor, dass wir am Samstagabend feiern. Was meinst du?', alt: ['Wie wäre es, wenn wir …?', 'Wir könnten …'] },
@@ -64,7 +74,7 @@ export const SPRECHEN_GUIDE: ExamGuide = {
       steps: [
         'Elige el tema del que tengas algo que contar, no el más interesante.',
         'Apunta 3 o 4 palabras por lámina. Si escribes frases, acabarás leyéndolas.',
-        'Di en voz alta cuándo cambias de parte: «Jetzt komme ich zu …».',
+        'Di en voz alta cuándo cambias de parte: «Jetzt komme ich zu …» (ahora paso a …).',
         'Calcula unos 40 segundos por lámina en las tres centrales.',
         'El ejemplo de abajo es el esqueleto y dura poco más de un minuto. Alarga las láminas 2, 3 y 4 con detalles tuyos hasta llegar a 3 minutos.',
         'Si te equivocas, corrígete solo cuando cambie el sentido y sigue.'
@@ -75,6 +85,16 @@ export const SPRECHEN_GUIDE: ExamGuide = {
         'Quedarte callado buscando una palabra. Descríbela con otras.',
         'Terminar sin dar las gracias ni invitar a preguntar.'
       ],
+      template: {
+        tip: 'La primera y la última lámina valen casi tal cual para cualquier tema. En las otras tres, añade detalles tuyos.',
+        lines: [
+          { role: 'Lámina 1: tema y orden', de: 'Ich möchte heute über das Thema „___“ sprechen. Zuerst erzähle ich von meiner Erfahrung, dann von der Situation in meinem Heimatland. Danach nenne ich Vor- und Nachteile und sage meine Meinung.', es: 'Hoy me gustaría hablar sobre el tema «___». Primero cuento mi experiencia, luego la situación en mi país. Después nombro ventajas y desventajas y doy mi opinión.' },
+          { role: 'Lámina 2: tu experiencia', de: 'Ich beginne mit meiner persönlichen Erfahrung. Ich selbst ___. Das finde ich ___, weil ___.', es: 'Empiezo con mi experiencia personal. Yo mismo ___. Eso me parece ___, porque ___.' },
+          { role: 'Lámina 3: tu país', de: 'Jetzt komme ich zur Situation in meinem Heimatland. In Spanien ist es so, dass viele Leute ___. Ein Beispiel dafür ist ___.', es: 'Ahora paso a la situación en mi país. En España ocurre que mucha gente ___. Un ejemplo de ello es ___.' },
+          { role: 'Lámina 4: a favor, en contra y opinión', de: 'Nun nenne ich die Vor- und Nachteile. Ein Vorteil ist, dass ___. Ein Nachteil ist, dass ___. Ich bin der Meinung, dass ___.', es: 'Ahora nombro las ventajas y las desventajas. Una ventaja es que ___. Una desventaja es que ___. Opino que ___.' },
+          { role: 'Lámina 5: cierre', de: 'Das war meine Präsentation. Vielen Dank fürs Zuhören! Haben Sie noch Fragen?', es: 'Esta ha sido mi presentación. ¡Muchas gracias por escuchar! ¿Tienen alguna pregunta?' }
+        ]
+      },
       task: { prompt: '„Ist ein gutes Frühstück wichtig?“', bullets: [] },
       structure: [
         {
@@ -113,11 +133,19 @@ export const SPRECHEN_GUIDE: ExamGuide = {
       what: 'Después de cada presentación, quien escucha da su opinión y hace una pregunta. Tú haces las dos cosas y contestas a las que te hagan.',
       steps: [
         'Mientras tu compañero presenta, apunta un detalle que te llame la atención.',
-        'Di algo bueno y concreto, y después haz una pregunta abierta: «Wie …?», «Warum …?», «Was …?».',
+        'Di algo bueno y concreto, y después haz una pregunta abierta: «Wie …?» (¿cómo?), «Warum …?» (¿por qué?), «Was …?» (¿qué?).',
         'Contesta con dos o tres frases: respuesta, razón y ejemplo.',
         'Si no entiendes una pregunta, pide que la repitan. Es normal.'
       ],
       mistakes: ['Relajarte porque ya has presentado: aquí hay 16 puntos.', 'Contestar con una palabra.', 'Hacer una pregunta que ya ha respondido.'],
+      template: {
+        tip: 'Las dos primeras líneas las usas tú con tu compañero. La tercera, cuando te pregunten a ti.',
+        lines: [
+          { role: 'Opinar', de: 'Vielen Dank für deine Präsentation! Sie hat mir gut gefallen. Besonders interessant fand ich, dass ___.', es: '¡Muchas gracias por tu presentación! Me ha gustado. Me ha parecido muy interesante que ___.' },
+          { role: 'Preguntar', de: 'Ich habe noch eine Frage: Was denkst du über ___?', es: 'Tengo una pregunta: ¿qué piensas sobre ___?' },
+          { role: 'Contestar', de: 'Das ist eine gute Frage. Ich denke, dass ___, weil ___.', es: 'Es una buena pregunta. Pienso que ___, porque ___.' }
+        ]
+      },
       structure: [
         { role: 'Opinar', de: 'Vielen Dank für deine Präsentation! Besonders interessant fand ich, was du über das Frühstück in deinem Land erzählt hast.', alt: ['Deine Präsentation hat mir gut gefallen.', 'Für mich war neu, dass …'] },
         { role: 'Preguntar', de: 'Ich habe noch eine Frage: Was isst du am Wochenende zum Frühstück?', alt: ['Mich würde interessieren, wie …'] },
@@ -180,8 +208,8 @@ export const SPRECHEN_GUIDE: ExamGuide = {
   quiz: [
     {
       question: 'Tu compañero propone el sábado y te parece bien. ¿Qué contestas?',
-      options: ['«Einverstanden!», añado algo y pregunto por el siguiente punto', 'Solo «Ja, gut»', 'Nada, espero a que siga'],
-      answer: '«Einverstanden!», añado algo y pregunto por el siguiente punto',
+      options: ['«Einverstanden!» (¡de acuerdo!), añado algo y pregunto por el siguiente punto', 'Solo «Ja, gut» (sí, bien)', 'Nada, espero a que siga'],
+      answer: '«Einverstanden!» (¡de acuerdo!), añado algo y pregunto por el siguiente punto',
       explanation: 'La interacción puntúa: reacciona, aporta y devuelve la palabra.'
     },
     {
@@ -200,13 +228,16 @@ export const SPRECHEN_GUIDE: ExamGuide = {
       question: 'No te sale una palabra. ¿Qué haces?',
       options: ['La describo con otras palabras', 'Me callo hasta que la recuerde', 'La digo en español'],
       answer: 'La describo con otras palabras',
-      explanation: 'Por ejemplo: «Das ist ein Ding, mit dem man …». Lo importante es no parar.'
+      explanation: 'Por ejemplo: «Das ist ein Ding, mit dem man …» (es una cosa con la que se …). Lo importante es no parar.'
     }
   ],
   sources: [
     { label: 'Goethe-Institut: examen modelo interactivo de Sprechen, con puntos', url: 'https://bfu.goethe.de/b1_mod/sprechen.php' },
     { label: 'Goethe-Institut: examen de práctica con los criterios de los examinadores', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/B1_Uebungssatz_Erwachsene.pdf' },
     { label: 'Goethe-Institut Praga: consejos para preparar B1 a C1', url: 'https://goethe.de/resources/files/pdf328/gi-tipps_pruefungsvorbereitung-v1.pdf' },
+    { label: 'Lingogrind: esquema del diálogo para planear', url: 'https://www.lingogrind.com/blog/goethe-b1-speaking-part-1-planning' },
+    { label: 'Deutsch-Vorbereitung: presentación lámina a lámina', url: 'https://deutsch-vorbereitung.com/114-blog-artikel.html' },
+    { label: 'Deutsch1: frases para cada lámina', url: 'https://deutsch1.net/blog/b1-muendliche-pruefung/' },
     { label: 'Certium: puntos y fallos en Sprechen', url: 'https://certium.ai/de/guide/goethe-b1-sprechen' }
   ]
 };

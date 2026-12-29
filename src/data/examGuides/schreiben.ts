@@ -44,10 +44,22 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       ],
       mistakes: [
         'Olvidar un punto. Cuesta más que varios fallos de gramática.',
-        'Mezclar «du» y «Sie».',
-        'Describir cuando piden una razón: «begründen» necesita un «weil» o un «denn».',
+        'Mezclar «du» (tú) y «Sie» (usted).',
+        'Describir cuando piden una razón: «begründen» necesita un «weil» o un «denn» (los dos significan «porque»).',
         'Pasar de 100 palabras: no da más puntos y te quita tiempo.'
       ],
+      template: {
+        tip: 'Después de «weil» (porque), el verbo va al final: «weil ich keine Zeit habe». El punto 1 sirve para contar algo pasado; si te piden otra cosa, cambia esa frase.',
+        lines: [
+          { role: 'Saludo', de: 'Liebe ___, (chica) / Lieber ___, (chico)', es: 'Querida ___: / Querido ___:' },
+          { role: 'Entrada', de: 'wie geht es dir? Mir geht es gut.', es: '¿cómo estás? Yo estoy bien.' },
+          { role: 'Punto 1: describir', de: '___ war sehr schön. Zuerst haben wir ___, und danach haben wir ___.', es: '___ estuvo muy bien. Primero ___, y después ___.' },
+          { role: 'Punto 2: dar una razón', de: 'Am besten hat mir ___ gefallen, weil ___.', es: 'Lo que más me gustó fue ___, porque ___.' },
+          { role: 'Punto 3: proponer', de: 'Hast du am ___ Zeit? Wir könnten zusammen ___.', es: '¿Tienes tiempo el ___? Podríamos ___ juntos.' },
+          { role: 'Cierre', de: 'Ich freue mich auf deine Antwort.', es: 'Espero tu respuesta.' },
+          { role: 'Despedida', de: 'Liebe Grüße\n___', es: 'Un abrazo\n___ (tu nombre)' }
+        ]
+      },
       task: {
         prompt: 'Sie waren am Samstag auf einem Konzert. Ihr Freund Tom konnte nicht mitkommen, weil er arbeiten musste. Schreiben Sie ihm eine E-Mail.',
         bullets: [
@@ -96,18 +108,29 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       points: 40,
       what: 'Un comentario de unas 80 palabras sobre un tema. Lees la opinión de otra persona y escribes la tuya.',
       steps: [
-        'En el modelo oficial no hay puntos que te guíen: solo pone «Schreiben Sie nun Ihre Meinung». La estructura la pones tú.',
+        'En el modelo oficial no hay puntos que te guíen: solo pone «Schreiben Sie nun Ihre Meinung» (escriba ahora su opinión). La estructura la pones tú.',
         'Decide en un minuto si estás a favor o en contra. Elige lo que sepas decir en alemán, aunque no sea lo que piensas.',
         'Apunta una razón, un ejemplo tuyo y un argumento del otro lado.',
         'Escribe en este orden: reacción, opinión y razón, ejemplo, la otra cara y conclusión.',
-        'Une las ideas con «weil», «deshalb», «trotzdem» o «zum Beispiel».'
+        'Une las ideas con «weil» (porque), «deshalb» (por eso), «trotzdem» (aun así) o «zum Beispiel» (por ejemplo).'
       ],
       mistakes: [
         'Hablar del tema sin decir qué opinas tú.',
-        'Escribirlo como un correo. Es un comentario: no necesita «Liebe …» ni «Viele Grüße».',
-        'Poner el verbo mal después del conector: con «weil» y «dass» va al final; después de «deshalb» y «trotzdem» va justo detrás.',
-        'Repetir «Ich finde» en cada frase.'
+        'Escribirlo como un correo. Es un comentario: no necesita saludo ni despedida.',
+        'Poner el verbo mal después del conector: con «weil» (porque) y «dass» (que) va al final; después de «deshalb» (por eso) y «trotzdem» (aun así) va justo detrás.',
+        'Repetir «Ich finde» (me parece) en cada frase.'
       ],
+      template: {
+        tip: 'Todos los huecos que siguen a «dass» (que) son una frase con el verbo al final: «dass Bargeld wichtig ist».',
+        lines: [
+          { role: 'Reaccionar', de: 'Ich habe den Kommentar von ___ gelesen und finde das Thema sehr interessant.', es: 'He leído el comentario de ___ y el tema me parece muy interesante.' },
+          { role: 'Opinión', de: 'Ich bin der Meinung, dass ___.', es: 'Opino que ___.' },
+          { role: 'Razón', de: 'Ein wichtiger Grund ist, dass ___.', es: 'Una razón importante es que ___.' },
+          { role: 'Ejemplo', de: 'In meinem Heimatland ist es zum Beispiel so, dass ___.', es: 'En mi país, por ejemplo, ocurre que ___.' },
+          { role: 'La otra cara', de: 'Einerseits stimmt es, dass ___. Andererseits darf man nicht vergessen, dass ___.', es: 'Por un lado es verdad que ___. Por otro, no hay que olvidar que ___.' },
+          { role: 'Conclusión', de: 'Deshalb denke ich, dass ___.', es: 'Por eso pienso que ___.' }
+        ]
+      },
       task: {
         prompt: 'Im Forum einer Online-Zeitung lesen Sie diesen Kommentar von Leon: „Bargeld braucht heute niemand mehr. Man kann doch überall mit der Karte oder dem Handy bezahlen!“ Schreiben Sie nun Ihre Meinung.',
         bullets: []
@@ -154,7 +177,7 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       points: 20,
       what: 'Un mensaje de unas 40 palabras, de «Sie». Lo habitual es disculparse, explicar el motivo o pedir algo con educación.',
       steps: [
-        'Mira a quién escribes y si es hombre o mujer: «Sehr geehrter Herr …», «Sehr geehrte Frau …».',
+        'Mira a quién escribes y si es hombre o mujer: «Sehr geehrter Herr …» (estimado señor …) o «Sehr geehrte Frau …» (estimada señora …).',
         'Escribe el motivo en la primera o la segunda frase.',
         'Da una razón concreta con «weil».',
         'Termina con una petición educada y la despedida completa.',
@@ -162,10 +185,21 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       ],
       mistakes: [
         'Dejarla para el final y quedarte sin tiempo: son 20 puntos por 40 palabras.',
-        'Usar «du», «dein» o «Liebe Grüße».',
-        'Escribir «sie» o «ihnen» en minúscula cuando hablas de usted.',
+        'Usar «du» (tú), «dein» (tu) o «Liebe Grüße» (un abrazo).',
+        'Escribir en minúscula «Sie» (usted) o «Ihnen» (a usted).',
         'Olvidar el saludo o la despedida: también cuentan.'
       ],
+      template: {
+        tip: 'Con usted todo va en mayúscula: «Sie» (usted), «Ihnen» (a usted), «Ihr» (su).',
+        lines: [
+          { role: 'Saludo', de: 'Sehr geehrte Frau ___, / Sehr geehrter Herr ___,', es: 'Estimada señora ___: / Estimado señor ___:' },
+          { role: 'Motivo y razón', de: 'leider kann ich am ___ nicht kommen, weil ich ___ muss.', es: 'por desgracia no puedo ir el ___, porque tengo que ___.' },
+          { role: 'Disculpa', de: 'Das tut mir sehr leid.', es: 'Lo siento mucho.' },
+          { role: 'Petición', de: 'Könnten Sie mir bitte ___? / Könnten wir einen neuen Termin finden?', es: '¿Podría usted ___, por favor? / ¿Podríamos buscar otra fecha?' },
+          { role: 'Cierre', de: 'Vielen Dank für Ihr Verständnis.', es: 'Muchas gracias por su comprensión.' },
+          { role: 'Despedida', de: 'Mit freundlichen Grüßen\n___', es: 'Atentamente\n___ (nombre y apellido)' }
+        ]
+      },
       task: {
         prompt: 'Sie machen einen Kochkurs, aber am Dienstag können Sie nicht kommen. Schreiben Sie an den Kursleiter, Herrn Vogel. Entschuldigen Sie sich höflich und berichten Sie, warum Sie nicht kommen können.',
         bullets: []
@@ -190,9 +224,9 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
   ],
   finalCheck: [
     '¿He respondido a todo lo que piden?',
-    '¿El verbo está en segunda posición, y al final después de «weil», «dass» y «wenn»?',
+    '¿El verbo está en segunda posición, y al final después de «weil» (porque), «dass» (que) y «wenn» (si, cuando)?',
     '¿Los sustantivos llevan mayúscula?',
-    '¿Uso solo «du» o solo «Sie» en todo el texto?',
+    '¿Uso solo «du» (tú) o solo «Sie» (usted) en todo el texto?',
     '¿Llego a unas 80, 80 y 40 palabras?',
     'Después del saludo con coma, ¿sigo en minúscula? Y después de «Grüße», ¿sin coma?'
   ],
@@ -235,7 +269,7 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       question: 'En la Aufgabe 1 no sabes cómo decir uno de los tres puntos. ¿Qué haces?',
       options: ['Lo respondo con una frase sencilla', 'Lo salto y escribo más de los otros dos', 'Lo escribo en inglés'],
       answer: 'Lo respondo con una frase sencilla',
-      explanation: 'Un punto sin responder baja la nota de Erfüllung. Una frase simple ya cuenta.'
+      explanation: 'Un punto sin responder baja la nota de Erfüllung (cumplir la tarea). Una frase simple ya cuenta.'
     },
     {
       question: '¿Qué pasa si escribes 30 palabras en una tarea de 80?',
@@ -254,16 +288,20 @@ export const SCHREIBEN_GUIDE: ExamGuide = {
       explanation: 'Tiene que quedar claro qué opinas tú, y cerrar con una conclusión.'
     },
     {
-      question: '¿Dónde va el verbo después de «trotzdem»?',
+      question: '¿Dónde va el verbo después de «trotzdem» (aun así)?',
       options: ['Justo detrás', 'Al final de la frase', 'Delante'],
       answer: 'Justo detrás',
-      explanation: '«Trotzdem sollte man …». Al final va con «weil», «dass», «wenn» u «obwohl».'
+      explanation: '«Trotzdem sollte man …» (aun así se debería …). Al final va con «weil» (porque), «dass» (que), «wenn» (si) u «obwohl» (aunque).'
     }
   ],
   sources: [
     { label: 'Goethe-Institut: examen modelo interactivo de Schreiben, con puntos', url: 'https://bfu.goethe.de/b1_mod/schreiben.php' },
     { label: 'Goethe-Institut: examen de práctica con los criterios de los examinadores', url: 'https://www.goethe.de/pro/relaunch/prf/materialien/B1/B1_Uebungssatz_Erwachsene.pdf' },
     { label: 'Goethe-Institut Praga: consejos para preparar B1 a C1', url: 'https://goethe.de/resources/files/pdf328/gi-tipps_pruefungsvorbereitung-v1.pdf' },
-    { label: 'Test German: 15 errores en Schreiben', url: 'https://www.testgerman.de/blog/goethe-b1-schreiben-15-mistakes-that-cost-you-points-and-how-to-fix-each-one/' }
+    { label: 'Test German: 15 errores en Schreiben', url: 'https://www.testgerman.de/blog/goethe-b1-schreiben-15-mistakes-that-cost-you-points-and-how-to-fix-each-one/' },
+    { label: 'Heylama: plantillas para las tres tareas', url: 'https://www.heylama.com/blog/goethe-b1-schreiben' },
+    { label: 'Goethecoach: estructura de los dos correos', url: 'https://goethecoach.de/en/writing-letters-b1.html' },
+    { label: 'Home Studies: frases para las tareas 2 y 3', url: 'https://www.homestudies.ch/wp-content/uploads/2023/08/Goethe-B1-Schreiben-Teil-23.pdf' },
+    { label: 'Lingviko: bloques de frases para correos', url: 'https://www.lingviko.com/blog/b1-brief-schreiben' }
   ]
 };

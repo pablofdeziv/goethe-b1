@@ -4,6 +4,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { WRITING_PROMPTS } from '../../data/writingPrompts';
 import { evaluateSchreiben } from '../../services/gemini';
 import { todayISODate } from '../../services/sync';
+import { REDEMITTEL_ES } from '../../data/redemittelEs';
 import type { SchreibenEvaluation, UserPersistedState } from '../../types';
 import { PracticeHeader } from './PracticeHeader';
 
@@ -139,7 +140,14 @@ export function WritingView({ onBack, onOpenSettings }: Props) {
           </summary>
           <ul lang="de" className="space-y-1.5 pt-1">
             {prompt.redemittel.map((r) => (
-              <li key={r}>{r}</li>
+              <li key={r}>
+                {r}
+                {REDEMITTEL_ES[r] && (
+                  <span lang="es" className="block text-sm font-normal text-slate-600 dark:text-slate-300">
+                    {REDEMITTEL_ES[r]}
+                  </span>
+                )}
+              </li>
             ))}
           </ul>
         </details>
